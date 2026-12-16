@@ -1,0 +1,56 @@
+/* Shared 1920 × 1080 UI grid: 12 × 126px columns, 24px gutters,
+   72px outer margins. Artwork deliberately remains full bleed.
+   Inner column edges: 72,222,372,522,672,822,972,1122,1272,1422,1572,1722. */
+#composition{--grid-margin:72px;--grid-gap:24px;--grid-column:126px;--grid-step:150px;--header-height:96px}
+.header{height:var(--header-height);padding:0 var(--grid-margin);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--grid-gap)}
+.logo-button{grid-column:1 / 3;grid-row:1;width:100%;height:84px;display:flex;justify-content:flex-start;align-items:center}
+.logo-button img{width:auto;max-width:100%;height:80px}
+.header nav{grid-column:3 / 6;grid-row:1;display:grid;grid-template-columns:1fr 1fr;gap:var(--grid-gap)}
+.nav-tab{min-width:0;width:100%;font-size:32px;padding:8px 12px}
+.header #satisfaction{position:static;grid-column:6 / 9;grid-row:1;width:100%;height:50px;gap:16px}
+.header .serotonin-track{width:auto;flex:1;min-width:0}
+.header-right{grid-column:10 / 13;grid-row:1;margin:0;justify-content:flex-end;gap:24px}
+#live-screen{inset:var(--header-height) 0 0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:756px 1fr;column-gap:var(--grid-gap);padding:0 var(--grid-margin)}
+.live-stage-slot{position:relative;grid-column:1 / 10;grid-row:1;left:auto;top:auto;width:calc(100% + var(--grid-margin));height:100%;margin-left:calc(-1 * var(--grid-margin))}
+.chat-panel{position:relative;grid-column:10 / 13;grid-row:1;inset:auto;width:auto;height:100%;padding:24px 0;overflow:visible;background:none;display:flex;flex-direction:column;isolation:isolate;min-height:0}
+.chat-panel:before{content:'';position:absolute;inset:0 calc(-1 * var(--grid-margin)) 0 calc(-1 * var(--grid-gap));background:linear-gradient(90deg,#fff8bb,white 28%);z-index:-1}
+.chat-heading h1{font-size:44px}.fiction-label{margin-left:0}
+#chat-feed{flex:1;min-height:0;height:auto;margin-top:24px;gap:16px}
+.live-deals{position:relative;grid-column:1 / 10;grid-row:2;inset:auto;width:auto;height:auto;gap:24px;padding:24px 0 56px;align-content:start}
+.deal-card{min-width:0;grid-template-columns:136px minmax(0,1fr) 220px;gap:16px;height:144px}
+.deal-picture{width:136px;height:122px}.deal-info h2{font-size:28px}.deal-info strong{font-size:40px}.deal-actions .sale-banner{font-size:30px}.see-more,.buy-now{font-size:21px}
+.chat-composer{position:relative;grid-column:10 / 13;grid-row:2;inset:auto;width:auto;height:auto;padding:24px 0 56px}
+#chat-input{font-size:21px}.audience{margin:24px 0 0}
+#shop-screen{inset:var(--header-height) 0 0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--grid-gap);padding:24px var(--grid-margin) 0}
+.glitter-gutter{display:none}
+.shop-center{grid-column:2 / 12;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:var(--grid-gap);padding:0;position:relative;isolation:isolate}
+.shop-center:before{content:'';position:absolute;inset:-24px -24px 0;background:white;z-index:-1}
+.shop-sidebar{grid-column:1 / 4}.catalog{grid-column:4 / 11}
+.live-preview{height:300px}#shop-stage-slot{height:241px}
+.deals-heading{width:100%;height:72px;line-height:64px;margin:24px 0}
+.voucher{height:124px;margin:24px 0}.voucher>span{left:24px;top:20px;width:112px;height:84px;font-size:32px}.voucher>div{left:152px;top:20px}.voucher h3{font-size:24px}.voucher p,.voucher small{font-size:11px}.voucher>button.round-plus{right:16px;bottom:14px;width:34px;height:34px;min-width:34px}
+.catalog-heading{height:72px;margin:0;gap:24px}.catalog-heading h1{font-size:60px;letter-spacing:3px}.product-search-field{width:360px}
+.product-grid{scrollbar-gutter:auto;scrollbar-width:none}.product-grid::-webkit-scrollbar{display:none}
+/* Keep sale ribbons and keyboard focus inside each grid tile's bounds. */
+.product-card .discount{left:4px;top:20px;width:112px;transform:rotate(-20deg)}
+.product-card.highlight{outline-offset:-8px}.product-card h2{font-size:30px}
+.product-card .round-plus:focus-visible{outline-offset:0}
+.dialogue{left:972px;width:876px;padding-left:48px;padding-right:48px}
+.counter-crt{left:72px}
+.scene-tools{right:72px;top:24px;gap:24px}
+body[data-view=live] .utility-controls,body[data-view=shop] .utility-controls,body[data-view=reception] .utility-controls,body[data-view=ending] .utility-controls{left:72px;bottom:16px}
+body[data-view=ending] .scene-tools{left:372px;bottom:16px;gap:24px}
+.receipt-controls{right:72px;bottom:16px;gap:16px}
+body[data-view=ending]:has(#signal-intro:not([hidden])) .scene-tools{left:auto;right:72px;top:24px;bottom:auto}
+body[data-view=ending]:has(#signal-intro:not([hidden])) .utility-controls{left:auto;right:216px;top:32px;bottom:auto}
+/* CTA copy uses the central four grid columns, within the laptop screen. */
+.reflection-copy{left:672px;width:576px;top:332px}.reflection-copy h1{font-size:36px}#reflection-second{font-size:30px}#ending-support{font-size:24px}
+#cart-drawer{width:672px;padding:24px 72px 24px 17px}.drawer-heading{gap:24px}
+
+/* Smaller search artwork with clear space inside the input border. */
+.product-search-field .asset-icon{width:30px;height:30px;right:10px}
+
+/* Compact reward meter, aligned to the same header grid column. */
+.header #satisfaction{width:360px;height:42px;gap:12px}
+.header .pixel-heart{width:40px;height:38px}
+.header .serotonin-track{height:36px}

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 235.61 235.61">
+  <defs>
+    <style>
+      .cls-1 {
+        stroke: #fff;
+        stroke-width: 16px;
+      }
+
+      .cls-1, .cls-2 {
+        fill: #ea33b7;
+      }
+
+      .cls-1, .cls-3 {
+        stroke-miterlimit: 10;
+      }
+
+      .cls-4 {
+        letter-spacing: 0em;
+      }
+
+      .cls-5 {
+        filter: url(#outer-glow-2);
+      }
+
+      .cls-6 {
+        filter: url(#outer-glow-3);
+      }
+
+      .cls-7 {
+        filter: url(#outer-glow-1);
+      }
+
+      .cls-2 {
+        font-family: BrittiSansTrial-BoldItalic, 'Britti Sans Trial';
+        font-size: 37.81px;
+        font-style: italic;
+        font-weight: 700;
+      }
+
+      .cls-8 {
+        fill: #fff;
+      }
+
+      .cls-3 {
+        fill: url(#linear-gradient);
+        stroke: #ea33b7;
+        stroke-width: 2px;
+      }
+
+      .cls-9 {
+        letter-spacing: 0em;
+      }
+
+      .cls-10 {
+        letter-spacing: 0em;
+      }
+
+      .cls-11 {
+        letter-spacing: -.01em;
+      }
+
+      .cls-12 {
+        letter-spacing: 0em;
+      }
+
+      .cls-13 {
+        letter-spacing: 0em;
+      }
+    </style>
+    <linearGradient id="linear-gradient" x1="117.8" y1="1" x2="117.8" y2="234.61" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0e2bf5"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <filter id="outer-glow-1" x="0" y=".57" width="234" height="235" filterUnits="userSpaceOnUse">
+      <feOffset dx="0" dy="0"/>
+      <feGaussianBlur result="blur" stdDeviation="9"/>
+      <feFlood flood-color="#f0f" flood-opacity=".84"/>
+      <feComposite in2="blur" operator="in"/>
+      <feComposite in="SourceGraphic"/>
+    </filter>
+    <filter id="outer-glow-2" x="12" y="13.57" width="211" height="211" filterUnits="userSpaceOnUse">
+      <feOffset dx="0" dy="0"/>
+      <feGaussianBlur result="blur-2" stdDeviation="19"/>
+      <feFlood flood-color="#f0f" flood-opacity=".89"/>
+      <feComposite in2="blur-2" operator="in"/>
+      <feComposite in="SourceGraphic"/>
+    </filter>
+    <filter id="outer-glow-3" x="-13" y="46.57" width="263" height="147" filterUnits="userSpaceOnUse">
+      <feOffset dx="0" dy="0"/>
+      <feGaussianBlur result="blur-3" stdDeviation="9"/>
+      <feFlood flood-color="#f0f" flood-opacity=".84"/>
+      <feComposite in2="blur-3" operator="in"/>
+      <feComposite in="SourceGraphic"/>
+    </filter>
+  </defs>
+  <g id="online">
+    <g>
+      <rect class="cls-3" x="1" y="1" width="233.61" height="233.61"/>
+      <g>
+        <g class="cls-7">
+          <circle class="cls-1" cx="117.04" cy="117.98" r="81.88"/>
+        </g>
+        <g class="cls-5">
+          <circle class="cls-8" cx="117.04" cy="119.22" r="47.97"/>
+        </g>
+        <g class="cls-6">
+          <rect class="cls-8" x="16.3" y="94.09" width="204.38" height="52.12" rx="9.4" ry="9.4" transform="translate(-23.59 29.1) rotate(-12.75)"/>
+          <text class="cls-2" transform="translate(39.6 149.7) rotate(-12.29)"><tspan class="cls-9" x="0" y="0">S</tspan><tspan class="cls-12" x="25.22" y="0">o</tspan><tspan class="cls-11" x="47.18" y="0">l</tspan><tspan class="cls-4" x="56.75" y="0">d </tspan><tspan class="cls-13" x="88.96" y="0">O</tspan><tspan class="cls-10" x="117.57" y="0">u</tspan><tspan x="138.22" y="0">t !</tspan></text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

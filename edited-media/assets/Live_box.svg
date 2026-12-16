@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 502.41 360.15">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #b7e44a;
+      }
+
+      .cls-2 {
+        font-family: Commonsans-Regular, Commonsans;
+        font-size: 24px;
+      }
+
+      .cls-2, .cls-3 {
+        fill: #6911f5;
+      }
+
+      .cls-4 {
+        fill: none;
+        stroke: #0e2bf5;
+        stroke-miterlimit: 10;
+        stroke-width: 5px;
+      }
+    </style>
+  </defs>
+  <g id="online">
+    <rect class="cls-3" x=".22" y="2.05" width="502.19" height="358.1" rx="12" ry="12"/>
+    <rect class="cls-4" x="2.5" y="2.5" width="496.56" height="307.29" rx="12" ry="12"/>
+    <rect class="cls-1" x="17.49" y="11.33" width="87.12" height="33.19" rx="12" ry="12"/>
+    <text class="cls-2" transform="translate(40.53 36.89)"><tspan x="0" y="0">Live</tspan></text>
+  </g>
+</svg>

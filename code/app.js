@@ -1,0 +1,272 @@
+(() => {
+ 'use strict';
+ // AI-assisted revision: confirmed orders are the receipt's only data source;
+ // purchase reward, signal pressure and the final reflection share that lifecycle.
+ const cfg=SEROTONIN_CONFIG,$=id=>document.getElementById(id),fmt=n=>new Intl.NumberFormat('vi-VN').format(n),money=n=>`${fmt(n)} VND`;
+ const motionMedia=matchMedia('(prefers-reduced-motion: reduce)'),timers=new Set(),sounds=new Set();
+ const model={view:'reception',phase:'idle',playing:false,seed:getSerotoninSeed(),adds:0,purchasedCount:0,purchaseHistory:[],orders:[],breakdownPending:false,featured:'fish',elapsed:0,mouthOpen:false,hostSpeaking:false,speechSerial:0,endingStage:null,endingElapsed:0,imprints:[],reduced:motionMedia.matches};
+ let random=makeSerotoninRandom(model.seed),artwork=null,artworkPromise,ticker=null,lastTick=0,nextChat=0,nextDeal=12000,speechUntil=0,nextSpeech=0,nextMouth=0,speechStart=0,lastLine=-1,speechRandom=makeSerotoninRandom(model.seed^0x74ba91),sessionStarted=false,cart=new Map(),historyMessages=[],deals=['fish','shoes'];
+ let soundEnabled=false,audioContext,filter,master,checkoutPhase='cart',receipt=null,addBannerTimer=null,voucher=null,cartReturnFocus=null,onReturn=null,returnPosition=null,dialogueComplete=false,receptionRun=0,toastTimer=null,typingIndex=0;
+ const getProduct=id=>cfg.products.find(p=>p.id===id);
+ const receiptArt=createSerotoninReceipt(model),satisfaction=createSerotoninSatisfaction();
+ let nextScreenLag=0,lagRandom=makeSerotoninRandom(model.seed^0x43bf91),screenLagBeats=0;
+ let endingTimer=null,endingLast=0,endingRun=0,reflectionStarted=0,transitionStarted=0;
+ const reflectionLines=['Do you really want these things,','or the version of yourself they promised?','Leave it in your cart overnight. See if you still want it tomorrow.'];
+ const reflectionIds=['reflection-first','reflection-second','ending-support'];
+ function stopEndingSequence(){endingRun++;if(endingTimer)clearInterval(endingTimer);endingTimer=null;}
+
+ let chatBeat=0,chatRandom=makeSerotoninRandom(model.seed^0x195b81);
+ const catalogue=createSerotoninCatalogue({products:cfg.products,getSeed:()=>model.seed});
+ const schedule=(fn,delay)=>{const id=setTimeout(()=>{timers.delete(id);fn();},delay);timers.add(id);return id;};
+ function clearScheduled(){for(const id of timers)clearTimeout(id);timers.clear();toastTimer=null;addBannerTimer=null;hideAddBanner();document.querySelectorAll('.cart-flight').forEach(e=>e.remove());$('toast').hidden=true;}
+ function resize(){const scale=Math.min(innerWidth/1920,innerHeight/1080);$('composition').style.transform=`scale(${scale})`;}
+ function setMotion(value){model.reduced=value;if(value){clearScreenLag();if(model.view==='reception'&&document.querySelector('.scene-piece'))settleReception();}$('composition').classList.toggle('reduced-motion',value);$('motion-toggle').setAttribute('aria-pressed',String(value));$('motion-toggle').textContent=value?'Reduced motion':'Reduce motion';if(model.phase==='ending'&&model.endingStage==='receipt')receiptArt.resume();}
+ function stopAudio(){for(const a of sounds){a.pause();a.currentTime=0;a._source?.disconnect();}sounds.clear();}
+ function audioSetup(){if(!soundEnabled)return;try{if(!audioContext){audioContext=new (window.AudioContext||window.webkitAudioContext)();master=audioContext.createGain();master.gain.value=.3;master.connect(audioContext.destination);filter=audioContext.createBiquadFilter();filter.type='lowpass';filter.connect(master);}audioContext.resume().catch(()=>{});if(filter)filter.frequency.value=16000/(1+model.adds*.8);}catch{announce('Audio is unavailable in this browser.');}}
+ function play(name,level=.5){if(!soundEnabled||document.hidden)return;audioSetup();const a=new Audio(cfg.sounds[name]);a.volume=Math.min(.8,level);a.playbackRate=name==='confirm'?1:Math.max(.6,1-model.adds*.02);if(audioContext){a._source=audioContext.createMediaElementSource(a);a._source.connect(name==='confirm'?master:filter);}sounds.add(a);const dispose=()=>{sounds.delete(a);a._source?.disconnect();};a.onended=dispose;a.onerror=()=>{dispose();announce('A sound file could not load.');};a.play().catch(dispose);}
+ function announce(text){$('a11y-status').textContent=text;}
+ function toast(text){if(toastTimer){clearTimeout(toastTimer);timers.delete(toastTimer);}$('toast').textContent=text;$('toast').hidden=false;toastTimer=schedule(()=>{$('toast').hidden=true;toastTimer=null;},2200);announce(text);}
+ function setRoute(view,mode='push'){model.view=view;document.body.dataset.view=view;for(const id of ['reception','experience','ending','departure'])$(id).hidden=id!==(view==='live'||view==='shop'?'experience':view);$('broadcast').hidden=!(view==='live'||view==='shop');if(mode==='push'&&location.hash!==`#${view}`)history.pushState({view},'',`#${view}`);else if(mode==='replace')history.replaceState({view},'',`#${view}`);}
+ function pauseSession(){clearScreenLag();model.playing=false;model.mouthOpen=false;model.hostSpeaking=false;if(ticker)clearInterval(ticker);ticker=null;artwork?.stop();stopAudio();}
+ // Reception is one cancellable entrance timeline. Both mouth poses share the walking body.
+ function stopReceptionMotion(){
+  $('reception').getAnimations({subtree:true}).forEach(a=>a.cancel());
+ }
+ function revealReceptionCRT(){
+  const crt=document.querySelector('.counter-crt');
+  if(crt.classList.contains('on-stage'))return;
+  crt.classList.add('on-stage');
+  if(!model.reduced)crt.animate([{transform:'translateX(-650px)',opacity:0},{transform:'translateX(12px)',opacity:1,offset:.86},{transform:'translateX(0)',opacity:1}],{duration:850,easing:'cubic-bezier(.2,.7,.3,1)'});
+ }
+ function settleReception(){
+  receptionRun++;stopReceptionMotion();$('reception').classList.add('intro-complete');
+  document.querySelectorAll('#reception .scene-piece').forEach(e=>e.classList.add('on-stage'));
+  $('reception-character').classList.add('arrived');$('dialogue').hidden=false;finishDialogue();
+ }
+ function reception(mode='push'){
+  if(model.breakdownPending){failSignal();return;}
+  if(model.phase==='failure'||model.phase==='ending'){showEnding(mode);return;}
+  closeCart(false);pauseSession();clearScheduled();stopReceptionMotion();receptionRun++;setRoute('reception',mode);
+  const scene=$('reception'),character=$('reception-character'),body=character.querySelector('.reception-body');
+  scene.classList.remove('intro-complete');
+  const pieces=[...scene.querySelectorAll('.shelves,.sold-sticker,.sale-sticker,.counter,.counter-crt')];
+  pieces.forEach(e=>{e.classList.add('scene-piece');e.classList.remove('on-stage');});
+  character.classList.remove('arrived','speaking');$('dialogue').hidden=true;$('reception-actions').hidden=true;$('dialogue-text').textContent='';$('skip-dialogue').hidden=false;typingIndex=0;
+  const run=receptionRun,valid=()=>run===receptionRun&&model.view==='reception';
+  const later=(fn,ms)=>schedule(()=>{if(valid())fn();},ms);
+  const reveal=(selector,frames,duration)=>{const e=scene.querySelector(selector);e.classList.add('on-stage');if(!model.reduced)e.animate(frames,{duration,easing:'cubic-bezier(.2,.7,.3,1)'});};
+  const init=async()=>{
+   await Promise.all([...scene.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+   if(!valid())return;
+   if(model.reduced){settleReception();return;}
+   later(()=>reveal('.shelves',[{transform:'translateX(-1120px)'},{transform:'translateX(0)'}],750),350);
+   const rng=makeSerotoninRandom(model.seed^0x7ac912);
+   const stickers=['.sold-one','.sale-one','.sold-two','.sale-two','.sale-three','.sold-three'];
+   stickers.forEach((selector,i)=>{
+    const e=scene.querySelector(selector),base=parseFloat(getComputedStyle(e).getPropertyValue('--sticker-angle'))||0,amplitude=3.5+rng()*2;
+    const duration=1500+rng()*900;
+    later(()=>{
+     e.classList.add('on-stage');
+     const slap=e.animate([{transform:`rotate(${base-15}deg) scale(1.8)`,opacity:0},{transform:`rotate(${base+3}deg) scale(.91)`,opacity:1,offset:.48},{transform:`rotate(${base-2}deg) scale(1.04)`,opacity:1,offset:.73},{transform:`rotate(${base}deg) scale(1)`,opacity:1}],{duration:390,easing:'ease-out'});
+     slap.onfinish=()=>{
+      if(!valid())return;
+      // Short directional kicks and small rebounds, separated by uneven holds.
+      const beats=[[0,0],[.12,0],[.17,1.12],[.23,.9],[.43,.9],[.48,-1.1],[.55,-.85],[.76,-.85],[.81,.5],[.87,.3],[.94,.3],[1,0]];
+      e.animate(beats.map(([offset,n])=>({transform:`rotate(${base+n*amplitude}deg) translateY(${-Math.abs(n)*1.5}px)`,offset,easing:'cubic-bezier(.12,.8,.2,1)'})),{duration,iterations:Infinity});
+     };
+    },1000+i*180);
+   });
+   later(()=>reveal('.counter',[{transform:'translateY(355px)'},{transform:'translateY(0)'}],650),1700);
+   later(()=>{
+    character.classList.add('arrived');
+    character.animate([{transform:'translateX(900px)'},{transform:'translateX(0)'}],{duration:2300,easing:'linear'});
+    body.animate([{transform:'translateY(0) rotate(-.5deg)'},{transform:'translateY(-13px) rotate(.5deg)',offset:.45},{transform:'translateY(0) rotate(-.5deg)'}],{duration:330,iterations:7,easing:'ease-in-out'});
+   },1950);
+   later(()=>{
+    scene.classList.add('intro-complete');$('dialogue').hidden=false;
+    $('dialogue').animate([{opacity:0,transform:'translateY(15px) scale(.97)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:280,easing:'ease-out'});
+    if(dialogueComplete)finishDialogue();else typeDialogue(run);
+   },4300);
+  };init();
+ }
+ function typeDialogue(run){
+  if(run!==receptionRun||model.view!=='reception'||typingIndex>=cfg.receptionLine.length)return;
+  const text=cfg.receptionLine;typingIndex++;const visible=text.slice(0,typingIndex);$('dialogue-text').textContent=visible;
+  if(visible.toLowerCase().includes('livestream'))revealReceptionCRT();
+  const char=text[typingIndex-1],pause=/[,.!?]/.test(char);$('reception-character').classList.toggle('speaking',!pause&&Math.floor(typingIndex/3)%2===0);
+  if(typingIndex>=text.length){finishDialogue();return;}schedule(()=>typeDialogue(run),pause?230:27);
+ }
+ function finishDialogue(){
+  // Keep the entrance token intact so sticker sway survives the end of speech.
+  typingIndex=cfg.receptionLine.length;$('dialogue-text').textContent=cfg.receptionLine;$('reception-character').classList.remove('speaking');$('skip-dialogue').hidden=true;$('reception-actions').hidden=false;dialogueComplete=true;revealReceptionCRT();announce(cfg.receptionLine);
+ }
+ function ensureSession(){if(sessionStarted)return;sessionStarted=true;model.phase='active';model.elapsed=0;nextChat=450;nextDeal=cfg.livePacing.dealMin;addMessage('club host','Welcome to our Mega Live Sale! ✦');addMessage('peach.exe','Fishy clipsy is calling my name 💗');addMessage('mimi','I’m just here to look…');speak();renderDeals();}
+ function startTicker(){if(ticker)return;lastTick=performance.now();ticker=setInterval(()=>{const now=performance.now();if(!model.playing||document.hidden){lastTick=now;return;}const dt=Math.min(400,now-lastTick);model.elapsed+=dt;satisfaction.tick(dt);updateScreenLag(now);lastTick=now;if(model.phase==='active'){
+    if(model.elapsed>=nextSpeech)speak();model.hostSpeaking=model.elapsed<speechUntil;
+    if(!model.hostSpeaking)model.mouthOpen=false;
+    else if(model.elapsed>=nextMouth){const phrasePause=(model.elapsed-speechStart)%1400>1190;model.mouthOpen=phrasePause?false:!model.mouthOpen;nextMouth=model.elapsed+(phrasePause?180:model.mouthOpen?110+speechRandom()*100:70+speechRandom()*70);}
+   }else{model.mouthOpen=false;model.hostSpeaking=false;}
+   if(model.elapsed>=nextChat&&model.phase==='active'){fictionalChat();nextChat=model.elapsed+chatDelay();}
+   if(model.elapsed>=nextDeal&&model.phase==='active'){const available=cfg.products.filter(p=>!p.soldOut);const choices=available.filter(p=>p.id!==model.featured);model.featured=choices[Math.floor(random()*choices.length)].id;deals=[model.featured,available.find(p=>p.id!==model.featured).id];speak();renderDeals();nextDeal=model.elapsed+cfg.livePacing.dealMin+random()*(cfg.livePacing.dealMax-cfg.livePacing.dealMin);}
+  },100);}
+ async function shopping(view,mode='push',focusItem=null){
+  if(model.breakdownPending)return;
+  if(model.phase==='failure'||model.phase==='ending'){showEnding(mode);return;}
+  receptionRun++;stopReceptionMotion();$('reception-character').classList.remove('speaking');closeCart(false);ensureSession();setRoute(view,mode);$('live-screen').hidden=view!=='live';$('shop-screen').hidden=view!=='shop';$('live-tab').classList.toggle('active',view==='live');$('shop-tab').classList.toggle('active',view==='shop');$('live-tab').setAttribute('aria-selected',String(view==='live'));$('shop-tab').setAttribute('aria-selected',String(view==='shop'));
+  $(view==='live'?'live-stage-slot':'shop-stage-slot').append($('broadcast'));if(view==='shop')catalogue.refresh();model.playing=true;startTicker();if(!artworkPromise)artworkPromise=createSerotoninArtwork(model).then(a=>{artwork=a;return a;}).catch(e=>{toast('The live artwork could not load. Check the artwork files.');console.error(e);});
+  await artworkPromise;if(model.playing&&!document.hidden)artwork?.start();if(focusItem)catalogue.focus(focusItem);
+ }
+ function speak(){
+  const p=getProduct(model.featured),lines=[`${p.name} — your next little obsession!`,`${fmt(p.price)} VND for ${p.name}. Look at that deal!`,`A new look, a new you? ${p.name} is waiting.`,`Just one more little thing… how about ${p.name}?`,`The live price is ${fmt(p.price)} VND. Take a closer look!`,`${p.name}, a little treat for your next era.`,`You came to browse. Now ${p.name} has your attention!`,`A full cart, a fresh identity? Meet ${p.name}.`];
+  let pick=Math.floor(speechRandom()*lines.length);if(pick===lastLine)pick=(pick+1)%lines.length;lastLine=pick;
+  $('host-caption').textContent=`“${lines[pick]}”`;model.speechSerial++;speechStart=model.elapsed;speechUntil=model.elapsed+cfg.livePacing.speechMin+speechRandom()*(cfg.livePacing.speechMax-cfg.livePacing.speechMin);nextSpeech=speechUntil+cfg.livePacing.pauseMin+speechRandom()*(cfg.livePacing.pauseMax-cfg.livePacing.pauseMin);nextMouth=model.elapsed;model.hostSpeaking=true;
+ }
+
+ function chatDelay(){
+  // Alternating lulls, ordinary replies and short clusters; each duration is sampled.
+  const rhythm=cfg.livePacing.chatRhythm,phase=chatBeat++%7,range=phase===0?rhythm.lull:phase<4?rhythm.burst:rhythm.normal;
+  return range[0]+chatRandom()*(range[1]-range[0]);
+ }
+ function addMessage(name,text,own=false){const width=text.length<17?44+chatRandom()*12:text.length<45?65+chatRandom()*16:93+chatRandom()*7;historyMessages.push({name,text,own,time:model.elapsed,width:Math.round(width)});if(historyMessages.length>100)historyMessages.shift();renderChat();}
+ function renderChat(){const feed=$('chat-feed');feed.replaceChildren();const shown=historyMessages.slice(-6);for(const [i,m] of shown.entries()){const li=document.createElement('li');li.classList.toggle('own',m.own);li.classList.toggle('incoming',i===shown.length-1);li.style.setProperty('--bubble-width',m.width+'%');li.classList.toggle('long-message',m.text.length>65);const b=document.createElement('b');b.textContent=m.name;const span=document.createElement('span');span.textContent=m.text;li.append(b,span);feed.append(li);}if(feed.clientHeight){while(feed.children.length>1&&feed.firstElementChild.getBoundingClientRect().top<feed.getBoundingClientRect().top)feed.firstElementChild.remove();}feed.scrollTop=feed.scrollHeight;}
+ function fictionalChat(){const p=getProduct(model.featured),name=cfg.usernames[Math.floor(random()*cfg.usernames.length)];
+  const pool=[...cfg.comments,'omg 💗','wait…','NEED','✦ ✦ ✦','so cute!','I said I was only looking but now I am imagining a whole new outfit around {item}.','Does anyone else have three things just like this at home and still want another one?','{item} looks so good here. Will I still want it after the live ends?'];
+  let lines=pool.map(line=>line.replaceAll('{item}',p.name)).filter(line=>!historyMessages.slice(-3).some(m=>m.text===line));let line=lines[Math.floor(random()*lines.length)];if(model.adds>=10&&random()<.4)line=['Did the stream freeze for anyone else?','The signal is getting weird…','Wait, I can barely see it now'][Math.floor(random()*3)];addMessage(name,line);$('viewer-count').textContent=fmt(2400+Math.floor(random()*260));}
+ function sendChat(event){event.preventDefault();const input=$('chat-input'),value=input.value.trim();if(!value||model.phase!=='active')return;addMessage('You',value,true);input.value='';announce('Message sent.');}
+ function renderDeals(){const parent=$('live-deals');parent.replaceChildren();for(const id of deals){const p=getProduct(id),card=document.createElement('article');card.className='deal-card';card.innerHTML=`<img class="deal-picture" src="assets/redesign/${p.image}.webp" alt="${p.name}"><div class="deal-info"><h2>${p.name}</h2><s>${fmt(p.oldPrice)}</s><strong>${fmt(p.price)}</strong></div><div class="deal-actions"><span class="sale-banner">SALE ${p.sale}%</span><button class="see-more" data-see="${p.id}">See more</button><button class="buy-now" data-add="${p.id}">Buy now</button></div>`;parent.append(card);}}
+ function renderGrid(){catalogue.reset();}
+ function cartCount(){return Array.from(cart.values()).reduce((a,b)=>a+b,0);}
+ function subtotal(){return Array.from(cart).reduce((sum,[id,q])=>sum+getProduct(id).price*q,0);}
+ function totals(){const sub=subtotal(),discount=voucher==='half'&&sub>=500000?Math.round(sub*.5):0;return{sub,discount,total:sub-discount};}
+ function updateBadge(){$('cart-badge').textContent=cartCount();$('cart-toggle').setAttribute('aria-label',`Open cart, ${cartCount()} items`);}
+ function fly(source){if(model.reduced||!source)return;const r=$('composition').getBoundingClientRect(),from=source.getBoundingClientRect(),to=$('cart-toggle').getBoundingClientRect(),scale=r.width/1920;const el=document.createElement('span');el.className='cart-flight';el.textContent='+1';const x=(from.left+from.width/2-r.left)/scale,y=(from.top+from.height/2-r.top)/scale;el.style.left=x+'px';el.style.top=y+'px';$('composition').append(el);el.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(${(to.left+to.width/2-r.left)/scale-x}px,${(to.top+to.height/2-r.top)/scale-y}px) scale(.55)`,opacity:.4}],{duration:650,easing:'cubic-bezier(.15,.6,.3,1)'});schedule(()=>el.remove(),700);}
+ // Successful adds drive immediate excitement and cumulative signal pressure.
+ // Checkout alone records confirmed purchase history.
+ function hideAddBanner(){
+  $('add-banner').getAnimations({subtree:true}).forEach(a=>a.cancel());
+  $('add-banner').hidden=true;$('add-stars').replaceChildren();
+ }
+ function showAddBanner(){
+  if(addBannerTimer){clearTimeout(addBannerTimer);timers.delete(addBannerTimer);}
+  hideAddBanner();$('add-banner').hidden=false;
+  const word=$('add-word'),rng=makeSerotoninRandom(model.seed^Math.imul(model.adds,7919));
+  if(!model.reduced){
+   word.animate([{transform:'translate(-50%,-50%) scale(1.9) rotate(-15deg)',opacity:0},{transform:'translate(-50%,-50%) scale(.9) rotate(3deg)',opacity:1,offset:.14},{transform:'translate(-50%,-50%) scale(1.05) rotate(-5deg)',opacity:1,offset:.24},{transform:'translate(-50%,-50%) scale(1) rotate(-3deg)',opacity:1,offset:.36},{transform:'translate(-50%,-50%) scale(1) rotate(-3deg)',opacity:1,offset:.68},{transform:'translate(-50%,-50%) scale(.8) rotate(5deg)',opacity:0}],{duration:1050,easing:'ease-out',fill:'forwards'});
+   for(let i=0;i<20;i++){
+    const star=document.createElement('span'),angle=(i+rng()*.6)*Math.PI*2/20,distance=340+rng()*460,size=28+rng()*55;
+    star.className='add-star';star.style.width=star.style.height=`${size}px`;star.style.background=['#ffce00','#aaec00','#ffffff','#ff00ba'][i%4];$('add-stars').append(star);
+    const x=Math.cos(angle)*distance,y=Math.sin(angle)*distance*.66;
+    star.animate([{transform:'translate(-50%,-50%) scale(.15) rotate(0deg)',opacity:0},{transform:`translate(calc(-50% + ${x*.25}px),calc(-50% + ${y*.25}px)) scale(1.2) rotate(45deg)`,opacity:1,offset:.18},{transform:`translate(calc(-50% + ${x}px),calc(-50% + ${y}px)) scale(.3) rotate(${120+rng()*240}deg)`,opacity:0}],{duration:700+rng()*350,delay:30+rng()*80,easing:'cubic-bezier(.12,.65,.4,1)',fill:'both'});
+   }
+  }
+  addBannerTimer=schedule(()=>{hideAddBanner();addBannerTimer=null;},1150);
+ }
+ function clearScreenLag(){
+  $('composition').classList.remove('screen-lag');$('screen-lag-overlay').hidden=true;nextScreenLag=0;
+ }
+ function updateScreenLag(now=performance.now()){
+  if(model.adds<cfg.screenLagAt||model.reduced||!model.playing||model.phase!=='active'){clearScreenLag();return;}
+  const root=$('composition');root.classList.add('screen-lag');$('screen-lag-overlay').hidden=false;
+  if(now<nextScreenLag)return;
+  const strength=Math.min(1,(model.adds-cfg.screenLagAt+1)/8),kick=lagRandom()>.3;
+  root.style.setProperty('--lag-x',`${kick?(lagRandom()-.5)*(7+strength*14):0}px`);
+  root.style.setProperty('--lag-y',`${kick?(lagRandom()-.5)*6:0}px`);
+  root.style.setProperty('--lag-skew',`${kick?(lagRandom()-.5)*.7:0}deg`);
+  root.style.setProperty('--lag-shift',`${kick?(lagRandom()-.5)*35:0}deg`);
+  root.style.setProperty('--lag-slice',`${Math.floor(lagRandom()*95)}%`);
+  root.style.setProperty('--lag-opacity',String(kick?.13+strength*.14:.035));
+  nextScreenLag=now+100+lagRandom()*(450-strength*230);screenLagBeats++;
+ }
+ function addToCart(id,source){const p=getProduct(id);if(!p||p.soldOut||model.phase!=='active'||model.breakdownPending)return false;cart.set(id,(cart.get(id)||0)+1);model.adds++;satisfaction.add();updateScreenLag();showAddBanner();$('signal-meter').textContent=model.adds<5?'LIVE':model.adds<10?'SIGNAL UNSTABLE':'SIGNAL FADING';model.imprints.push(SerotoninPrint.stamp(p,model.adds,model.seed,model.elapsed));checkoutPhase='cart';updateBadge();play('confirm',.6);fly(source);announce(`${p.name} added. ${cartCount()} items in your cart.`);if(!$('cart-drawer').hidden)renderCart();return true;}
+ function confirmPurchase(){
+  if(checkoutPhase!=='review'||!cart.size||model.breakdownPending)return;
+  const summary=totals(),count=cartCount(),orderId=`SC-${String(model.orders.length+1).padStart(3,'0')}`;
+  let running=0,allocated=0;
+  const lines=Array.from(cart,([id,quantity],i)=>{
+   const p=getProduct(id),sub=p.price*quantity;running+=sub;
+   const next=Math.round(summary.discount*running/summary.sub),discount=next-allocated;allocated=next;
+   return Object.freeze({id:p.id,name:p.name,image:p.image,quantity,unitPrice:p.price,subtotal:sub,discount,lineTotal:sub-discount,
+    orderId,index:i+1,key:SerotoninPrint.hash(`${orderId}/${id}/${quantity}`,model.seed)});
+  });
+  const order=Object.freeze({id:orderId,...summary,count,lines:Object.freeze(lines),time:model.elapsed});
+  model.orders.push(order);model.purchaseHistory.push(...lines);model.purchasedCount+=count;
+  receipt=order;cart.clear();updateBadge();checkoutPhase='confirmed';play('confirm',.5);renderCart();
+  announce('CHỐT ĐƠN! Demo purchase confirmed. The excitement will fade. No payment taken.');
+  if(model.purchasedCount>=cfg.purchaseThreshold)failSignal();
+
+ }
+ function openCart(){if(model.phase!=='active')return;cartReturnFocus=document.activeElement;$('cart-backdrop').hidden=false;$('cart-drawer').hidden=false;renderCart();$('close-cart').focus();}
+ function closeCart(restore=true){const wasOpen=!$('cart-drawer').hidden;$('cart-backdrop').hidden=true;$('cart-drawer').hidden=true;if(restore&&wasOpen&&cartReturnFocus?.isConnected)cartReturnFocus.focus({preventScroll:true});}
+ function renderCart(){const content=$('cart-content');content.replaceChildren();const summary=totals();$('cart-totals').hidden=checkoutPhase==='confirmed';$('cart-totals').innerHTML=`<p><span>Subtotal</span><span>${money(summary.sub)}</span></p>${summary.discount?`<p><span>Demo voucher</span><span>−${money(summary.discount)}</span></p>`:''}<p class="total"><span>Total</span><span>${money(summary.total)}</span></p>`;const actions=$('checkout-actions');actions.replaceChildren();
+  if(checkoutPhase==='confirmed'){content.innerHTML=`<div class="checkout-summary"><span class="confirmation-mark">✦</span><h3>CHỐT ĐƠN!</h3><p>Demo order confirmed.</p><p>${receipt.count} items · ${money(receipt.total)}</p><p>No payment was taken. Nothing will be shipped.</p><p>Your cart is empty. The receipt remembers what you bought.</p></div>`;const b=document.createElement('button');b.textContent='Continue watching';b.onclick=()=>{checkoutPhase='cart';closeCart();};actions.append(b);return;}
+  if(checkoutPhase==='review'){const panel=document.createElement('div');panel.className='checkout-summary';panel.innerHTML='<h3>Review your demo order</h3><p>Check the items below, then confirm. This is a fictional checkout.</p>';const ul=document.createElement('ul');for(const [id,q] of cart){const li=document.createElement('li');li.textContent=`${q} × ${getProduct(id).name}`;ul.append(li);}panel.append(ul);content.append(panel);const back=document.createElement('button');back.textContent='Edit cart';back.className='secondary';back.onclick=()=>{checkoutPhase='cart';renderCart();};const confirm=document.createElement('button');confirm.id='confirm-checkout';confirm.textContent='Confirm demo order';confirm.onclick=confirmPurchase;actions.append(back,confirm);return;}
+  if(!cart.size)content.innerHTML='<p class="empty-cart">A little space for something?<br>Your cart is empty.</p>';
+  for(const [id,q] of cart){const p=getProduct(id),row=document.createElement('article');row.className='cart-row';row.dataset.id=id;row.innerHTML=`<img src="assets/redesign/${p.image}.webp" alt=""><div><h3>${p.name}</h3><p>${money(p.price*q)}</p><div class="quantity"><button data-decrease="${id}" aria-label="Decrease ${p.name} quantity">−</button><span>${q}</span><button data-add="${id}" aria-label="Increase ${p.name} quantity">+</button><button class="remove-item" data-remove="${id}">Remove</button></div></div>`;content.append(row);}
+  const checkout=document.createElement('button');checkout.id='checkout';checkout.textContent='Checkout';checkout.disabled=!cart.size;checkout.onclick=()=>{checkoutPhase='review';renderCart();};actions.append(checkout);
+ }
+ function removeItem(id,all=false){if(!cart.has(id))return;const q=cart.get(id);if(all||q===1)cart.delete(id);else cart.set(id,q-1);updateBadge();renderCart();announce('Cart updated. Confirmed purchases are unchanged.');}
+ function failSignal(){if(model.phase!=='active')return;model.phase='failure';model.breakdownPending=false;clearScreenLag();hideAddBanner();closeCart(false);$('failure-overlay').classList.remove('blackout');$('failure-overlay').hidden=false;model.mouthOpen=false;play('breakdown',.75);schedule(()=>{$('failure-overlay').classList.add('blackout');pauseSession();},Math.max(0,cfg.failureMs-cfg.blackoutMs));schedule(()=>showEnding(),cfg.failureMs);}
+ // Blackout → typed CTA held until See receipt or Back to the street.
+ // The receipt has no automatic return timer; manual reflection keeps its session.
+ function finalReflection(initial=false){
+  if(model.phase!=='ending'||(!initial&&model.endingStage!=='receipt'))return;
+  if(!endingTimer){endingLast=performance.now();endingTimer=setInterval(tickEnding,40);}
+  model.endingStage=initial?'intro-typing':'final-typing';reflectionStarted=model.endingElapsed;receiptArt.suspend();
+  $('receipt-page').hidden=true;$('receipt-page').inert=true;$('signal-intro').hidden=false;$('signal-intro').inert=false;
+  $('ending').classList.remove('receipt-visible');$('final-actions').hidden=true;
+  reflectionIds.forEach(id=>{$(id).textContent='';$(id).classList.remove('is-typing');});
+  $('ending-question').focus({preventScroll:true});announce(reflectionLines.join(' '));
+ }
+ function viewReceipt(){
+  if(!receiptArt.state.loaded||model.endingStage==='transition'||model.endingStage==='receipt')return;
+  if(!endingTimer){endingLast=performance.now();endingTimer=setInterval(tickEnding,40);}
+  model.endingStage='transition';transitionStarted=model.endingElapsed;
+  $('signal-intro').inert=true;$('receipt-page').hidden=false;$('receipt-page').inert=false;
+  receiptArt.reveal();
+  requestAnimationFrame(()=>{if(model.endingStage==='transition')$('ending').classList.add('receipt-visible');});
+ }
+ function showEnding(mode='push'){
+  if(model.phase==='ending')return;
+  model.phase='ending';model.endingStage='loading';model.endingElapsed=0;model.breakdownPending=false;
+  pauseSession();clearScheduled();stopEndingSequence();closeCart(false);const token=endingRun;
+  $('failure-overlay').hidden=true;$('failure-overlay').classList.remove('blackout');setRoute('ending',mode);
+  $('ending').classList.remove('receipt-visible');$('signal-intro').hidden=true;$('receipt-page').hidden=true;$('receipt-page').inert=true;
+  $('receipt-loading').hidden=true;$('receipt-error').hidden=true;$('receipt-save').disabled=true;$('view-receipt').disabled=true;
+  $('receipt-list').replaceChildren(...model.purchaseHistory.map(s=>{const li=document.createElement('li');li.textContent=`${s.orderId}.${s.index}. ${s.name} · quantity ${s.quantity} × ${money(s.unitPrice)} · discount ${money(s.discount)} · paid ${money(s.lineTotal)}`;return li;}));
+  if(!model.purchaseHistory.length){const li=document.createElement('li');li.textContent='No purchases. Total 0 VND.';$('receipt-list').append(li);}
+  $('receipt-pause').textContent='Pause artwork';$('receipt-pause').setAttribute('aria-pressed','false');
+  endingLast=performance.now();finalReflection(true);
+  receiptArt.start(model.purchaseHistory,{defer:true}).then(()=>{
+   if(token!==endingRun||model.phase!=='ending')return;
+   $('receipt-save').disabled=false;$('view-receipt').disabled=false;
+  }).catch(e=>{if(token!==endingRun)return;console.error(e);$('receipt-error').hidden=false;announce('The receipt could not load. You can return to the street.');});
+ }
+ function tickEnding(){
+   const now=performance.now(),dt=Math.min(100,now-endingLast);endingLast=now;if(document.hidden)return;
+   model.endingElapsed+=dt;
+   if(model.endingStage==='intro-typing'||model.endingStage==='final-typing'){
+    const totalChars=reflectionLines.join('').length;let remaining=model.reduced?totalChars:Math.floor((model.endingElapsed-reflectionStarted)/cfg.ending.typeMs);
+    reflectionLines.forEach((line,i)=>{const count=Math.max(0,Math.min(line.length,remaining));$(reflectionIds[i]).textContent=line.slice(0,count);$(reflectionIds[i]).classList.toggle('is-typing',!model.reduced&&remaining>=0&&remaining<line.length);remaining-=line.length;});
+    if(remaining>=0){
+     model.endingStage='final';$('final-actions').hidden=false;clearInterval(endingTimer);endingTimer=null;
+    }
+   }
+   if(model.endingStage==='transition'&&model.endingElapsed-transitionStarted>=cfg.ending.transitionMs){
+    model.endingStage='receipt';$('signal-intro').hidden=true;
+    $('receipt-stage').focus({preventScroll:true});announce('Your receipt. Pause the artwork to read it, or save your receipt.');
+    clearInterval(endingTimer);endingTimer=null;
+   }
+ }
+ function leaveShop(){stopEndingSequence();receiptArt.stop();const detail={shopId:cfg.shopId,completed:model.phase==='ending',adds:model.adds,orders:model.orders.length,purchasedItems:model.purchasedCount,returnPosition};pauseSession();clearScheduled();receptionRun++;stopReceptionMotion();closeCart(false);$('failure-overlay').hidden=true;setRoute('departure');model.phase='departed';window.dispatchEvent(new CustomEvent('serotonin:return',{detail}));if(onReturn){onReturn(detail);return;}if(cfg.streetUrl){location.assign(cfg.streetUrl);return;}$('departure-title').focus({preventScroll:true});}
+ function newVisit(options={}){stopEndingSequence();model.endingStage=null;model.endingElapsed=0;receiptArt.stop();pauseSession();clearScheduled();model.seed=getSerotoninSeed();lagRandom=makeSerotoninRandom(model.seed^0x43bf91);screenLagBeats=0;model.purchasedCount=0;model.purchaseHistory=[];model.orders=[];model.breakdownPending=false;satisfaction.reset();random=makeSerotoninRandom(model.seed);chatRandom=makeSerotoninRandom(model.seed^0x195b81);chatBeat=0;model.imprints=[];speechRandom=makeSerotoninRandom(model.seed^0x74ba91);nextSpeech=0;nextMouth=0;lastLine=-1;model.speechSerial=0;model.hostSpeaking=false;model.adds=0;model.featured='fish';model.elapsed=0;model.phase='idle';cart.clear();historyMessages=[];sessionStarted=false;deals=['fish','shoes'];checkoutPhase='cart';voucher=null;receipt=null;dialogueComplete=false;onReturn=typeof options.onReturn==='function'?options.onReturn:null;returnPosition=options.returnPosition??null;if(typeof options.reducedMotion==='boolean')setMotion(options.reducedMotion);if(typeof options.soundEnabled==='boolean'){soundEnabled=options.soundEnabled;updateSound();}updateBadge();renderGrid();$('signal-meter').textContent='LIVE';reception();}
+ function updateSound(){$('sound-toggle').setAttribute('aria-pressed',String(soundEnabled));$('sound-toggle').textContent=soundEnabled?'Sound on':'Sound off';if(soundEnabled){audioSetup();play('welcome',.4);}else stopAudio();}
+ document.addEventListener('click',e=>{const button=e.target.closest('button');if(!button)return;if(button.dataset.add)addToCart(button.dataset.add,button);else if(button.dataset.see)shopping('shop','push',button.dataset.see);else if(button.dataset.remove)removeItem(button.dataset.remove,true);else if(button.dataset.decrease)removeItem(button.dataset.decrease);else if(button.classList.contains('street-exit'))leaveShop();else if(button.dataset.voucher){const kind=button.dataset.voucher;voucher=kind;document.querySelectorAll('.voucher').forEach(v=>v.classList.toggle('applied',v.contains(button)));document.querySelectorAll('[data-voucher]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.voucher===kind)));$('voucher-status').textContent=kind==='club'?'Club voucher claimed. Demo offers unlock at 500,000 VND.':kind==='half'?'50% demo discount selected. Applies over 500,000 VND.':'Free shipping selected. This demo has no delivery charge.';}});
+ $('receipt-pause').onclick=()=>{const paused=receiptArt.toggle();$('receipt-pause').textContent=paused?'Animate artwork':'Pause artwork';$('receipt-pause').setAttribute('aria-pressed',String(paused));};$('receipt-save').onclick=()=>receiptArt.save();$('receipt-reflect').onclick=()=>finalReflection();$('view-receipt').onclick=viewReceipt;$('receipt-error-reflect').onclick=()=>{model.endingStage='receipt';finalReflection();};
+ $('watch-live').onclick=()=>{play('welcome',.4);shopping('live');};$('skip-dialogue').onclick=finishDialogue;$('live-tab').onclick=()=>shopping('live');$('shop-tab').onclick=()=>shopping('shop');$('back-full-live').onclick=()=>shopping('live');$('home-logo').onclick=()=>leaveShop();$('close-experience').onclick=()=>reception();$('chat-form').onsubmit=sendChat;$('product-search').oninput=renderGrid;$('cart-toggle').onclick=openCart;$('close-cart').onclick=()=>closeCart();$('cart-backdrop').onclick=()=>closeCart();$('revisit').onclick=()=>newVisit();$('sound-toggle').onclick=()=>{soundEnabled=!soundEnabled;updateSound();};$('motion-toggle').onclick=()=>setMotion(!model.reduced);motionMedia.addEventListener('change',e=>setMotion(e.matches));
+ document.addEventListener('keydown',e=>{if(document.querySelector('.club-panel[open]'))return;if(!$('cart-drawer').hidden){if(e.key==='Escape'){e.preventDefault();closeCart();}if(e.key==='Tab'){const items=Array.from($('cart-drawer').querySelectorAll('button:not(:disabled),input')).filter(x=>x.offsetParent);const first=items[0],last=items.at(-1);if(!$('cart-drawer').contains(document.activeElement)){e.preventDefault();first.focus();}else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}}else if(e.key==='Escape'&&(model.view==='live'||model.view==='shop'))reception();});
+ window.addEventListener('popstate',()=>{if(model.phase==='departed'){setRoute('departure','replace');return;}if(model.phase==='ending'||model.phase==='failure'){showEnding('replace');history.replaceState({view:'ending'},'','#ending');return;}const view=location.hash.slice(1);if(view==='live'||view==='shop')shopping(view,'none');else reception('none');});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAudio();artwork?.stop();receiptArt.suspend();}else if(model.phase==='ending'&&(model.endingStage==='receipt'||model.endingStage==='transition')){receiptArt.resume();}else if(model.playing){lastTick=performance.now();artwork?.start();}});
+ window.addEventListener('pagehide',()=>{stopEndingSequence();receiptArt.stop();pauseSession();clearScheduled();});window.addEventListener('resize',resize);window.addEventListener('serotonin:enter',e=>newVisit(e.detail||{}));
+ window.Serotonin={enter:newVisit,exit:leaveShop,getState:()=>({...model,purchaseHistory:model.purchaseHistory.map(s=>({...s})),orders:model.orders.map(o=>({...o,lines:o.lines.map(s=>({...s}))})),satisfaction:satisfaction.state,screenLag:{active:$('composition').classList.contains('screen-lag'),beats:screenLagBeats,startsAt:cfg.screenLagAt},endingTimerActive:!!endingTimer,imprints:model.imprints.map(s=>({...s})),receiptArtwork:receiptArt.state,cart:Object.fromEntries(cart),cartCount:cartCount(),subtotal:subtotal(),chat:historyMessages.map(m=>({...m})),checkoutPhase,timers:timers.size,tickerActive:!!ticker,playingAudio:sounds.size,frames:artwork?.frames,fps:artwork?.fps,ready:!!artwork,artworkLayout:artwork?.layout,catalogue:catalogue.state})};
+ satisfaction.reset();setMotion(model.reduced);resize();renderGrid();updateBadge();reception('replace');
+})();

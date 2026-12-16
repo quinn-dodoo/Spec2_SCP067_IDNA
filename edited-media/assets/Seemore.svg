@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 107.51 35.36">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #fff;
+        font-family: Commonsans-Regular, Commonsans;
+        font-size: 21.98px;
+      }
+
+      .cls-2 {
+        fill: #6911f5;
+        stroke: #b7e44a;
+        stroke-miterlimit: 10;
+        stroke-width: 3px;
+      }
+    </style>
+  </defs>
+  <g id="Livestream">
+    <g>
+      <rect class="cls-2" x="1.5" y="1.5" width="104.51" height="32.36" rx="12" ry="12"/>
+      <text class="cls-1" transform="translate(19.93 26.57) scale(.94 1)"><tspan x="0" y="0">See more</tspan></text>
+    </g>
+  </g>
+</svg>

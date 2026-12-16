@@ -1,0 +1,27 @@
+# Local operating-system and editor files
+.DS_Store
+._*
+Thumbs.db
+.vscode/
+.idea/
+.env
+.env.*
+!.env.example
+node_modules/
+__pycache__/
+*.pyc
+
+# Local assignment archives and raw authoring sources
+/*.zip
+/raw-other-media/
+/raw-sound-sources/
+/edited-media/images/
+/edited-media/fonts/
+/edited-media/*.md
+/design-documents/
+
+# Machine-specific test output; keep executable tests and fixtures
+/code/tests/*-results.json
+/code/tests/results.json
+/playwright-report/
+/test-results/

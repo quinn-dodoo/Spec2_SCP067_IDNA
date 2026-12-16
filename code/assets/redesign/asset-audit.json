@@ -1,0 +1,296 @@
+[
+  {
+    "source": "Bg_shop.svg",
+    "runtime": "Bg_shop.webp",
+    "width": 1920,
+    "height": 1082,
+    "alpha": true
+  },
+  {
+    "source": "Reception_Smile.svg",
+    "runtime": "Reception_Smile.webp",
+    "width": 840,
+    "height": 899,
+    "alpha": true
+  },
+  {
+    "source": "Reception_Talk.svg",
+    "runtime": "Reception_Talk.webp",
+    "width": 840,
+    "height": 899,
+    "alpha": true
+  },
+  {
+    "source": "Livechar_Smile.svg",
+    "runtime": "Livechar_Smile.webp",
+    "width": 900,
+    "height": 1020,
+    "alpha": true
+  },
+  {
+    "source": "Livechar_Talk.svg",
+    "runtime": "Livechar_Talk.webp",
+    "width": 900,
+    "height": 1020,
+    "alpha": true
+  },
+  {
+    "source": "Laptop.svg",
+    "runtime": "Laptop.webp",
+    "width": 1500,
+    "height": 1158,
+    "alpha": true
+  },
+  {
+    "source": "Logo.svg",
+    "runtime": "Logo.webp",
+    "width": 700,
+    "height": 193,
+    "alpha": true
+  },
+  {
+    "source": "Table.svg",
+    "runtime": "Table.webp",
+    "width": 1920,
+    "height": 342,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0460.PNG",
+    "runtime": "IMG_0460.webp",
+    "width": 720,
+    "height": 482,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0477.PNG",
+    "runtime": "IMG_0477.webp",
+    "width": 720,
+    "height": 606,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0478.PNG",
+    "runtime": "IMG_0478.webp",
+    "width": 317,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0479.PNG",
+    "runtime": "IMG_0479.webp",
+    "width": 471,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0480.PNG",
+    "runtime": "IMG_0480.webp",
+    "width": 419,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0482.PNG",
+    "runtime": "IMG_0482.webp",
+    "width": 720,
+    "height": 581,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0483.PNG",
+    "runtime": "IMG_0483.webp",
+    "width": 374,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0484.PNG",
+    "runtime": "IMG_0484.webp",
+    "width": 411,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0485.PNG",
+    "runtime": "IMG_0485.webp",
+    "width": 532,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0486.PNG",
+    "runtime": "IMG_0486.webp",
+    "width": 513,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0487.PNG",
+    "runtime": "IMG_0487.webp",
+    "width": 714,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0488.PNG",
+    "runtime": "IMG_0488.webp",
+    "width": 651,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0489.PNG",
+    "runtime": "IMG_0489.webp",
+    "width": 720,
+    "height": 598,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0490.PNG",
+    "runtime": "IMG_0490.webp",
+    "width": 720,
+    "height": 548,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0491.PNG",
+    "runtime": "IMG_0491.webp",
+    "width": 642,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0492.PNG",
+    "runtime": "IMG_0492.webp",
+    "width": 616,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0493.PNG",
+    "runtime": "IMG_0493.webp",
+    "width": 540,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0494.PNG",
+    "runtime": "IMG_0494.webp",
+    "width": 576,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0495.PNG",
+    "runtime": "IMG_0495.webp",
+    "width": 540,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0496.PNG",
+    "runtime": "IMG_0496.webp",
+    "width": 565,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0497.PNG",
+    "runtime": "IMG_0497.webp",
+    "width": 648,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0498.PNG",
+    "runtime": "IMG_0498.webp",
+    "width": 690,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0499.PNG",
+    "runtime": "IMG_0499.webp",
+    "width": 451,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0500.PNG",
+    "runtime": "IMG_0500.webp",
+    "width": 608,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0501.PNG",
+    "runtime": "IMG_0501.webp",
+    "width": 596,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0502.PNG",
+    "runtime": "IMG_0502.webp",
+    "width": 720,
+    "height": 263,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0503.PNG",
+    "runtime": "IMG_0503.webp",
+    "width": 720,
+    "height": 717,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0504.PNG",
+    "runtime": "IMG_0504.webp",
+    "width": 720,
+    "height": 555,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0505.PNG",
+    "runtime": "IMG_0505.webp",
+    "width": 664,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0506.PNG",
+    "runtime": "IMG_0506.webp",
+    "width": 584,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0507.PNG",
+    "runtime": "IMG_0507.webp",
+    "width": 354,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0508.PNG",
+    "runtime": "IMG_0508.webp",
+    "width": 632,
+    "height": 720,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0509.PNG",
+    "runtime": "IMG_0509.webp",
+    "width": 720,
+    "height": 601,
+    "alpha": true
+  },
+  {
+    "source": "edited-media/images/IMG_0510.PNG",
+    "runtime": "IMG_0510.webp",
+    "width": 550,
+    "height": 720,
+    "alpha": true
+  }
+]
