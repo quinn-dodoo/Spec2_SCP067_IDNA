@@ -21,7 +21,11 @@ __pycache__/
 /design-documents/
 
 # Machine-specific test output; keep executable tests and fixtures
-/code/tests/*-results.json
-/code/tests/results.json
+/shops/serotonin/tests/*-results.json
+/shops/serotonin/tests/results.json
 /playwright-report/
 /test-results/
+
+# Preserve ignores for local pre-refactor verification output
+/code/tests/*-results.json
+/code/tests/results.json
