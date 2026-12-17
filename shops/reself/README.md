@@ -1,7 +1,13 @@
 # Reself
 
-Owner: Nguyễn Thanh Hoài Anh. This experience has not been uploaded yet.
+Owner: Nguyễn Thanh Hoài Anh.
 
-Upload your existing website here, with `index.html` and its CSS, JavaScript, assets, fonts and optional audio. Keep all paths relative and work only in this folder on branch `shop/reself`. Do not upload a nested `.git` folder or `node_modules`.
+Reself is an interactive identity and consumption experience. `index.html` is the reception page; choosing to continue opens `mainpage.html`, where the identity artwork is generated.
 
-The landing storefront remains Coming Soon (`url: null`). Once your entry page exists and works, request a reviewed change to `landing/landing-config.js` setting its URL to `../shops/reself/index.html`. See [the contribution guide](../../CONTRIBUTING.md) for branches, pull requests and returning to the street.
+## Run locally
+
+From the repository root, run `python3 -m http.server 8000`, then visit `/shops/reself/`. The page uses relative asset paths and loads p5.js 2.3.4 from a CDN.
+
+The experience keeps its images in `assets/`, stylesheets in `css/`, fonts in `font/`, and audio in `sounds/`.
+
+The shared storefront remains unactivated in `landing/landing-config.js` pending the shop review described in the [contribution guide](../../CONTRIBUTING.md).
