@@ -132,13 +132,24 @@ body {
 }
 
 .boutique {
-  --top-bar-height: 6.4%;
+  /* IDNA at 1920 × 1080: 72px margins, twelve 126px columns, 24px gutters.
+     The two outer tracks include their adjacent gap. Unassigned art stays full bleed. */
+  --grid-margin: 3.75%;
+  --grid-gutter: 1.25%;
+  --grid-edge: calc(var(--grid-margin) - var(--grid-gutter));
+  --grid-columns: repeat(12, [col] minmax(0, 1fr));
+  --grid-space: 1.25cqw; /* Same gutter inside nested panels. */
+  --top-bar-height: 3.75cqw;
+  display: grid;
+  grid-template-columns: var(--grid-edge) var(--grid-columns) var(--grid-edge);
+  column-gap: var(--grid-gutter);
   --ribbon-width: 1.72cqw;
   --counter-top: 67.8%;
   position: relative;
-  width: min(100%, calc(100vh * 1404 / 790));
-  aspect-ratio: 1404 / 790;
-  overflow: hidden;
+  width: min(100%, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  /* Focus changes must never pan the fixed stage into the artwork bleed. */
+  overflow: clip;
   background: #5700ff;
   isolation: isolate;
   container-type: inline-size;
@@ -223,10 +234,13 @@ html[data-intro] .manifesto-track { animation-play-state: paused; }
 .top-controls {
   position: absolute;
   z-index: 6;
-  top: 1.45%;
-  right: 4.05%;
-  display: flex;
-  gap: 1.53cqw;
+  grid-column: col 12 / span 1;
+  inset: 0 0 auto;
+  height: var(--top-bar-height);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--grid-space);
+  align-items: center;
 }
 
 /* Original WISHIFY controls exported from the UI artboard, without sample text. */
@@ -241,7 +255,7 @@ html[data-intro] .manifesto-track { animation-play-state: paused; }
 
 .icon-button {
   position: relative;
-  width: 2.52cqw;
+  width: 100%;
   aspect-ratio: 123 / 120;
   border-radius: 50%;
 }
@@ -252,7 +266,7 @@ html[data-intro] .manifesto-track { animation-play-state: paused; }
 #about { background-image: url("assets/ui/info.png"); }
 .icon-button:is(:hover, [aria-expanded="true"]), .stepper:hover {
   filter: brightness(1.08) saturate(1.25);
-  scale: 1.06;
+  scale: 1.045;
 }
 .cart-count {
   position: absolute;
@@ -317,7 +331,7 @@ html[data-intro] .manifesto-track { animation-play-state: paused; }
   z-index: 3;
   pointer-events: none;
 }
-.brand { width: 5.92%; left: 1.33%; top: .61%; pointer-events: auto; }
+.brand { width: 5cqw; left: var(--grid-margin); top: calc(var(--top-bar-height) / 2); translate: 0 -50%; pointer-events: auto; }
 .brand img { width: 100%; }
 .street-link:focus-visible { outline: .18cqw solid white; outline-offset: .16cqw; }
 .popover .street-link { text-decoration: none; }
@@ -327,7 +341,7 @@ html[data-intro] .manifesto-track { animation-play-state: paused; }
   display: inline-block; margin-left: 1.8cqw; color: #f9dfff;
   font-size: 1.44cqw; text-underline-offset: .2em;
 }
-.wordmark { width: 21.27%; top: 11.88%; left: 39.03%; }
+.wordmark { width: 21.27%; top: 11.88%; left: 50%; translate: -50% 0; }
 
 .room-light {
   position: absolute;
@@ -342,19 +356,22 @@ html[data-intro] .manifesto-track { animation-play-state: paused; }
 .shelf {
   position: absolute;
   z-index: 1;
-  left: 7.74%;
-  width: 45.42%;
+  grid-column: col 1 / span 7;
+  left: 50%;
+  translate: -50% 0;
+  width: 45.42cqw;
 }
 .shelf-one { top: 36.83%; }
 .shelf-two { top: 56.32%; }
 
 .perfume-grid {
   position: absolute;
-  left: 10.91%;
-  width: 31.25%;
+  grid-column: col 2 / span 4;
+  inset-inline: 0;
+  column-gap: var(--grid-space);
   height: 17.4%;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: end;
 }
 .perfume-grid-top { bottom: 62.55%; }
@@ -363,7 +380,9 @@ html[data-intro] .manifesto-track { animation-play-state: paused; }
 .perfume {
   position: relative;
   z-index: 2;
-  width: 100%;
+  /* Keep the original glass size, centred over a one-column label. */
+  justify-self: center;
+  width: calc(100% + var(--grid-space));
   height: 100%;
   min-width: 0;
   padding: 0;
@@ -433,9 +452,8 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   display: flex;
   justify-content: space-between;
   align-items: center;
-  left: 4%;
+  inset-inline: calc(var(--grid-space) / 2);
   bottom: 0;
-  width: 92%;
   height: 1.92cqw;
   padding: 0 .28cqw;
   border: .15cqw solid #fff7db;
@@ -562,9 +580,11 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
 .purchase {
   position: absolute;
   z-index: 5;
-  left: 6.85%;
-  top: 84.15%;
-  width: 14.5%;
+  grid-column: col 1 / span 3;
+  left: 50%;
+  top: 88.05%;
+  translate: -50% -50%;
+  width: calc((200% - var(--grid-space)) / 3);
   height: 7.8%;
   --cap: 2.90cqw;
   font-size: 1.91cqw;
@@ -573,13 +593,13 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
 .speech {
   position: absolute;
   z-index: 5;
-  left: 24.2%;
-  right: 1.52%;
+  grid-column: col 4 / span 9;
+  inset-inline: 0;
   top: 78.35%;
   bottom: 2.25%;
   display: flex;
   align-items: center;
-  padding: 1.3cqw 3.82cqw 1.3cqw 3.1cqw;
+  padding: 1.3cqw 3.5cqw 1.3cqw 2.5cqw;
   background: url("assets/ui/speech.svg") center / 100% 100% no-repeat;
 }
 
@@ -602,10 +622,10 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   flex-direction: column;
   justify-content: flex-start;
   align-items: flex-start;
-  gap: .9cqw;
-  padding-block: 1.3cqw 1cqw;
+  gap: .86cqw;
+  padding-block: var(--grid-space) 1cqw;
 }
-.speech[data-question] p { line-height: 1.32; }
+.speech[data-question] p { font-size: 1.48cqw; line-height: 1.34; }
 /* Reserve every line from the first keystroke, including during previews. */
 #speech-text > span { display: block; min-height: 1lh; }
 .speech [data-writing]::after {
@@ -623,10 +643,10 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   from { opacity: 0; translate: 0 .18cqw; }
   to { opacity: 1; translate: 0 0; }
 }
-#replies { display: flex; align-items: center; gap: .9cqw; }
+#replies { display: flex; align-items: center; gap: .85cqw; max-width: 100%; }
 #replies .pill {
-  font-size: 1.48cqw;
-  padding: .36em 1.08em;
+  font-size: 1.44cqw;
+  padding: .36em 1em;
   min-height: 2.24em;
   --cap: 1.4em;
 }
@@ -644,11 +664,12 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
 .popover {
   position: absolute;
   z-index: 7;
-  top: 7%;
-  right: 3.8%;
+  grid-column: col 10 / span 3;
+  top: calc(var(--top-bar-height) + var(--grid-space) / 2);
+  right: 0;
   display: grid;
   gap: max(5px, .85cqw);
-  width: max(135px, 21cqw);
+  width: max(min(175px, 80cqw), 100%);
   max-height: 68%;
   overflow: auto;
   padding: max(7px, 1.2cqw);
@@ -661,7 +682,7 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
 
 .popover p { margin: 0; }
 .popover .icon-button { width: max(25px, 3.5cqw); }
-.menu-actions { display: flex; gap: max(6px, .8cqw); }
+.menu-actions { display: flex; justify-content: center; gap: max(6px, var(--grid-space)); }
 .popover input { width: 100%; padding: .4em .6em; color: var(--violet); border: 1px solid var(--lime); border-radius: 999px; font: inherit; }
 .cart-items { display: grid; gap: .6cqw; margin: 0; padding: 0; list-style: none; }
 .cart-items li { display: grid; grid-template-columns: 1fr auto auto; gap: .45em; align-items: center; }
@@ -675,7 +696,7 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
 @media (prefers-reduced-motion: reduce) {
   .backdrop { width: 100%; }
   .manifesto {
-    inset: 0 12% auto 9%;
+    inset: 0 12% auto;
     width: auto;
     height: var(--top-bar-height);
     display: grid;

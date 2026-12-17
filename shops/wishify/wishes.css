@@ -156,7 +156,7 @@
 .nozzle { position: absolute; top: 4.1%; left: 49.55%; width: 0; height: 0; }
 .wish-spray { position: absolute; width: 100%; height: 100%; inset: 0; pointer-events: none; z-index: 4; }
 .boutique > .wish-spray {
-  mask-image: linear-gradient(transparent 6.4%, black 14%, black 62%, transparent 67.8%);
+  mask-image: linear-gradient(transparent var(--top-bar-height), black 14%, black 62%, transparent 67.8%);
 }
 
 .perfume.is-sampled:not(.is-hot, .is-locked) .vial { transform: scale(1.08); }
