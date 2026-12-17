@@ -1,0 +1,131 @@
+/* About and play instructions share a single scrolling region on small screens. */
+.project-panel {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(92vw, 89rem);
+  max-width: none;
+  max-height: 91dvh;
+  border: 2px solid white;
+  border-radius: clamp(19px, 2.6vw, 40px);
+  padding: 0;
+  overflow: hidden;
+  font: 400 clamp(16px, 1.52vw, 22px)/1.38 var(--body);
+  color: #440dc6;
+  background: #fffdf8;
+  box-shadow: 0 0 0 3px var(--violet);
+  color-scheme: light;
+}
+.project-panel[open] { display: flex; flex-direction: column; animation: unroll .25s ease-out; }
+.project-panel::backdrop { background: #150841ac; }
+@keyframes unroll { from { opacity: 0; translate: 0 1.3rem; } }
+.project-header {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: .72em 3.5em;
+  background: linear-gradient(var(--pink), #ed2bba 49%, var(--violet));
+}
+#project-title {
+  display: flex;
+  align-items: center;
+  gap: .65em;
+  margin: 0;
+  color: white;
+  font: 400 clamp(25px, 3.6vw, 56px)/1.04 var(--display);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+#project-title::before, #project-title::after {
+  content: "";
+  width: .48em;
+  aspect-ratio: 1;
+  background: #fff8bc;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+.panel-close {
+  position: absolute;
+  right: 1.4em;
+  width: clamp(34px, 3.5vw, 51px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(white, var(--lime) 72%);
+  color: var(--violet);
+  border: 2px solid var(--violet);
+  box-shadow: 0 0 0 2px white;
+  cursor: pointer;
+}
+.project-header form { position: absolute; right: .3em; display: flex; align-items: center; }
+.panel-close svg { display: block; width: 69%; margin: auto; }
+.panel-close:hover { background: white; }
+.panel-close:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+.project-content {
+  display: grid;
+  grid-template-columns: 40% 60%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pink) #ffeaf7;
+}
+.project-content:focus-visible { outline: 2px dashed var(--violet); outline-offset: -4px; }
+.project-content section { padding: clamp(22px, 2.8vw, 40px); }
+.project-content h2 {
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--violet);
+  margin: 0 0 1em;
+  font: 400 1.28em/1.12 var(--display);
+}
+.project-content p { margin: 1em 0 0; }
+.concept { background: linear-gradient(145deg,#fff8f7, #ffdcf1 80%,#fff4fd); }
+.concept .question { font: 400 1.66em/1.17 var(--display); margin: 0; }
+.concept [lang] { white-space: nowrap; }
+.question em { font-style: normal; color: #db0085; }
+.how-to ol { margin: 0; padding: 0; list-style: none; counter-reset: steps; }
+.how-to li {
+  position: relative;
+  padding-left: 2.5em;
+  margin: 0 0 1.05em;
+  counter-increment: steps;
+}
+.how-to li::before {
+  content: counter(steps);
+  display: grid;
+  place-items: center;
+  position: absolute;
+  left: 0;
+  top: -.05em;
+  width: 1.78em;
+  aspect-ratio: 1;
+  background: linear-gradient(#fcffd0, var(--lime) 64%);
+  box-shadow: 1px 2px var(--violet);
+  border-radius: 50%;
+  font: 400 1em/1 var(--display);
+}
+.menu-hint { padding-top: .8em; border-top: 1px dashed #c193f7; }
+.project-footer {
+  padding: .9em clamp(22px,2.8vw,40px);
+  background: var(--violet);
+  color: white;
+  display: flex;
+  gap: .5em 2em;
+  align-items: center;
+  justify-content: space-between;
+  font-size: .84em;
+}
+.project-footer span:first-child { font-family: var(--display); color: #ebff8c; }
+@media (max-width: 860px) {
+  .project-content { display: block; }
+  .project-content section { padding: 1.3em; }
+  .project-header { padding: .85em 3.8em; }
+  .project-footer { flex-direction: column; align-items: flex-start; font-size: .8em; }
+  #project-title::before, #project-title::after { display: none; }
+  .panel-close { right: .8em; }
+}
+@media (max-height: 500px) {
+  .project-header { padding-block: .5rem; min-height: 3.25rem; }
+  .project-footer { padding-block: .4rem; }
+  .project-panel { max-height: 95dvh; }
+}

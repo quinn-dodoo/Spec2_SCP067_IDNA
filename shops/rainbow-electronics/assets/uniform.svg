@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 690">
+  <defs>
+    <linearGradient id="coat">
+      <stop stop-color="#1c0c68"/><stop offset=".14" stop-color="#002bff"/>
+      <stop offset=".32" stop-color="#5700ff"/><stop offset=".5" stop-color="#3109bd"/>
+      <stop offset=".68" stop-color="#5700ff"/><stop offset=".86" stop-color="#002bff"/>
+      <stop offset="1" stop-color="#1c0c68"/>
+    </linearGradient>
+    <linearGradient id="silk" x1=".1" y1="0" x2=".7" y2=".95">
+      <stop stop-color="#ff00c3"/><stop offset=".36" stop-color="#5700ff"/>
+      <stop offset=".72" stop-color="#002bff"/><stop offset="1" stop-color="#150e40"/>
+    </linearGradient>
+    <linearGradient id="neck" x2="0" y2="1">
+      <stop stop-color="#5700ff"/><stop offset=".23" stop-color="#ff00c3"/>
+      <stop offset=".5" stop-color="#ffe1f3"/><stop offset=".75" stop-color="#fff"/>
+      <stop offset="1" stop-color="#ffcaed"/>
+    </linearGradient>
+    <linearGradient id="lapel" x2=".24" y2="1">
+      <stop stop-color="#ff89dc"/><stop offset=".51" stop-color="#ff00c3"/><stop offset="1" stop-color="#6300fc"/>
+    </linearGradient>
+    <linearGradient id="piping">
+      <stop stop-color="#ffce00"/><stop offset=".43" stop-color="#fff8c8"/>
+      <stop offset=".74" stop-color="#ffcf00"/><stop offset="1" stop-color="#ff8a48"/>
+    </linearGradient>
+    <linearGradient id="button" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".53" stop-color="#ffce00"/><stop offset="1" stop-color="#ff49bb"/>
+    </linearGradient>
+    <g id="sleeve">
+      <path fill="url(#silk)" d="M145 690H4C9 599 24 553 79 535Q120 572 145 690Z"/>
+      <path fill="url(#lapel)" d="M6 670Q13 556 79 535Q53 552 37 599Q22 650 6 670Z"/>
+    </g>
+    <g id="collar">
+      <path d="M247 459C285 463 341 491 360 515V571C310 558 278 529 250 482Z" fill="url(#lapel)"/>
+      <path d="M247 459Q309 466 360 515V531Q303 482 248 471Z" fill="#ffedf9"/>
+      <path d="M248 471Q303 482 360 531V571Q288 547 250 482" fill="none" stroke="url(#piping)" stroke-width="5"/>
+    </g>
+    <g id="fastener">
+      <path fill="none" stroke="url(#piping)" stroke-linecap="round" stroke-width="6"
+        d="M-7 0H-54C-80 0-68-23-53-13L-33 0L-53 13C-68 23-80 0-54 0
+           M7 0H54C80 0 68-23 53-13L33 0L53 13C68 23 80 0 54 0"/>
+      <circle r="11.8" fill="url(#button)"/>
+    </g>
+    <pattern id="screen" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="scale(1.65)">
+      <path fill="#a254ff" d="M0 0h1v1H0zM2 2h1v1H2z"/>
+      <path fill="#140624" d="M0 2h1v1H0zM2 0h1v1H2z"/>
+    </pattern>
+  </defs>
+  <!-- A shop jacket with a stand collar and paired knotted fasteners. -->
+  <path fill="#28088b" d="M246 459Q357 419 474 459L449 513H271Z"/>
+  <path fill="url(#neck)" d="M327 294H393Q387 444 417 493L360 532L303 493Q333 444 327 294Z"/>
+  <path fill="url(#coat)" d="M4 690C9 599 24 553 79 535L251 480L360 514L469 480L641 535C696 553 711 599 716 690Z"/>
+  <use href="#sleeve"/>
+  <use href="#sleeve" transform="translate(720 0) scale(-1 1)"/>
+  <path fill="url(#screen)" opacity=".85" d="M4 690C9 599 24 553 79 535L251 480L360 514L469 480L641 535C696 553 711 599 716 690Z"/>
+  <path fill="url(#screen)" opacity=".55" d="M327 294H393Q387 444 417 493L360 532L303 493Q333 444 327 294Z"/>
+  <path d="M360 541V690" stroke="#ff00c3" stroke-width="16"/>
+  <path d="M360 541V690" stroke="#ffde76" stroke-width="3"/>
+  <use href="#collar"/>
+  <use href="#collar" transform="translate(720 0) scale(-1 1)"/>
+  <use href="#fastener" transform="translate(360 541) scale(.34)"/>
+  <use href="#fastener" transform="translate(360 602) scale(.83)"/>
+  <use href="#fastener" transform="translate(360 663) scale(.83)"/>
+</svg>
