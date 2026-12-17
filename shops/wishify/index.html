@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en" data-intro="waiting">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ff00c8" />
+    <title>WISHIFY</title>
+    <meta name="author" content="Trần Thanh Tâm" />
+    <link rel="icon" href="assets/LOGO.svg" />
+    <link rel="stylesheet" href="../../shared/fonts.css" />
+    <link rel="preload" as="image" href="assets/cloud-bank.svg" media="(prefers-reduced-motion: no-preference)" />
+    <link rel="preload" as="image" href="assets/intro-clouds.svg" media="(prefers-reduced-motion: no-preference)" />
+    <link rel="preload" as="image" href="assets/wish-motifs.svg" />
+    <link rel="preload" as="image" href="assets/ui/gloss-hover.png" />
+    <link rel="preload" as="image" href="assets/ui/lime.png" />
+    <link rel="stylesheet" href="styles.css?v=speech-3" />
+    <link rel="stylesheet" href="wishes.css?v=portrait-1" />
+    <link rel="stylesheet" href="ritual.css?v=portrait-1" />
+    <script src="effects.js?v=portrait-1" defer></script>
+    <script src="particles.js?v=portrait-1" defer></script>
+    <script src="desire.js?v=portrait-1" defer></script>
+    <script src="portrait.js?v=portrait-1" defer></script>
+    <script src="generative.js?v=portrait-1" defer></script>
+    <script src="factory.js?v=portrait-1" defer></script>
+    <script src="ritual.js?v=portrait-1" defer></script>
+    <script src="reflection.js?v=portrait-1" defer></script>
+    <script src="overload.js?v=portrait-1" defer></script>
+    <script src="prayer.js?v=portrait-1" defer></script>
+    <script src="boutique.js?v=portrait-1" defer></script>
+  </head>
+  <body>
+    <div class="shop-entrance" id="shop-entrance">
+      <div class="clouds" aria-hidden="true">
+        <!-- The back clouds overlap across the centre, even on a tall screen. -->
+        <img class="cloud bank west" src="assets/cloud-bank.svg" alt="" style="--x: 23vw; --y: 12%; --lift: -12vh; --tilt: -7deg; --delay: 1120ms" />
+        <img class="cloud bank east" src="assets/cloud-bank.svg" alt="" style="--x: 76vw; --y: 7%; --lift: -8vh; --tilt: 5deg; --delay: 970ms" />
+        <img class="cloud bank east" src="assets/cloud-bank.svg" alt="" style="--x: 79vw; --y: 90%; --lift: 15vh; --tilt: -8deg; --delay: 1260ms" />
+        <img class="cloud bank west" src="assets/cloud-bank.svg" alt="" style="--x: 21vw; --y: 91%; --lift: 10vh; --tilt: 7deg; --delay: 1020ms" />
+        <img class="cloud bank west" src="assets/cloud-bank.svg" alt="" style="--x: 24vw; --y: 52%; --lift: -3vh; --tilt: 4deg; --delay: 740ms" />
+        <img class="cloud bank east" src="assets/cloud-bank.svg" alt="" style="--x: 74vw; --y: 49%; --lift: 6vh; --tilt: -6deg; --delay: 860ms" />
+
+        <img class="cloud plume east" src="assets/intro-clouds.svg" alt="" style="--x: 78vw; --y: 18%; --lift: -13vh; --tilt: -9deg; --delay: 690ms" />
+        <img class="cloud plume west" src="assets/intro-clouds.svg" alt="" style="--x: 14vw; --y: 23%; --lift: -6vh; --tilt: 8deg; --delay: 530ms" />
+        <img class="cloud plume west" src="assets/intro-clouds.svg" alt="" style="--x: 29vw; --y: 79%; --lift: 12vh; --tilt: -11deg; --delay: 980ms" />
+        <img class="cloud plume east" src="assets/intro-clouds.svg" alt="" style="--x: 82vw; --y: 81%; --lift: 8vh; --tilt: 4deg; --delay: 430ms" />
+
+        <img class="cloud wisp west" src="assets/cloud-wisp.svg" alt="" style="--x: 31vw; --y: 4%; --lift: -8vh; --tilt: -6deg; --delay: 360ms" />
+        <img class="cloud wisp east" src="assets/cloud-wisp.svg" alt="" style="--x: 63vw; --y: 96%; --lift: 6vh; --tilt: -5deg; --delay: 1240ms" />
+        <img class="cloud wisp east" src="assets/cloud-wisp.svg" alt="" style="--x: 76vw; --y: 52%; --lift: -9vh; --tilt: 7deg; --delay: 1430ms" />
+        <img class="cloud wisp west trailing-wisp" src="assets/cloud-wisp.svg" alt="" style="--x: 24vw; --y: 44%; --lift: 7vh; --tilt: 3deg; --delay: 1580ms" />
+        <img class="cloud plume west close-cloud" src="assets/intro-clouds.svg" alt="" style="--x: 45vw; --y: 48%; --lift: 7vh; --tilt: -3deg; --delay: 250ms" />
+      </div>
+      <button class="skip-intro" type="button">Skip intro</button>
+    </div>
+
+    <svg class="art-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <filter id="fashion-lens" x="-25%" y="-25%" width="150%" height="150%">
+          <feTurbulence type="fractalNoise" baseFrequency=".009 .014" numOctaves="1" seed="8" result="warping" />
+          <feDisplacementMap in="SourceGraphic" in2="warping" scale="12" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+
+              <linearGradient id="palm" x2=".9" y2=".25"><stop stop-color="#ff00c0"/><stop offset=".42" stop-color="#ff94d5"/><stop offset=".8" stop-color="#fff7ee"/><stop offset="1" stop-color="#ffbee2"/></linearGradient>
+              <linearGradient id="cuff" x2=".2" y2="1"><stop stop-color="white"/><stop offset=".5" stop-color="#c6ff23"/><stop offset="1" stop-color="#99c800"/></linearGradient>
+              <g id="offering" stroke="white" stroke-width="1.7" stroke-linejoin="round">
+                <path fill="url(#palm)" d="M74 123Q84 105 93 78L108 40Q111 33 116 38L124 22Q128 14 134 21L139 11Q144 3 149 12L150 19Q158 11 158 27L158 92Q163 120 136 143L122 161Z"/>
+                <path d="M150 19L144 73M134 21L122 71M116 38L105 74M158 70Q145 65 137 87Q119 97 116 117M137 87L149 67" stroke="#fb1aaf" stroke-linecap="round" fill="none"/>
+                <path fill="url(#cuff)" d="M68 110L138 152L121 177L48 135Z"/>
+                <path fill="white" d="M91 125L92 137L103 145L90 143L81 150L83 138L75 131L86 133Z"/>
+              </g>
+      </defs>
+    </svg>
+
+    <main class="boutique" aria-label="WISHIFY">
+      <img class="backdrop" src="assets/background-proportional.svg?v=curtain-2" alt="" />
+      <div class="room-light" aria-hidden="true"></div>
+      <div class="top-gradient" aria-hidden="true"></div>
+      <a class="brand street-link" href="../../landing/index.html" aria-label="Back to the street" title="Back to the street"><img src="assets/LOGO.svg" alt="IDNA" /></a>
+      <img class="wordmark" src="assets/wishify.svg" alt="WISHIFY" />
+
+      <nav class="top-controls" aria-label="Boutique controls">
+        <button class="icon-button" id="cart-toggle" type="button" aria-label="Shopping bag" aria-controls="cart-panel" aria-expanded="false">
+          <span class="cart-count" hidden></span>
+        </button>
+        <button class="icon-button" id="menu-toggle" type="button" aria-label="Menu" aria-controls="menu-panel" aria-expanded="false">
+        </button>
+      </nav>
+
+      <div class="manifesto">
+        <div class="manifesto-track">
+          <p><span>Recognise the pattern.</span> <span>Question the consumption.</span> <span>Redefine your worth beyond material possessions.</span></p>
+        </div>
+      </div>
+
+      <img class="shelf shelf-one" src="assets/shelf.svg" alt="" />
+      <img class="shelf shelf-two" src="assets/shelf.svg" alt="" />
+      <div class="perfume-grid perfume-grid-top" aria-label="Wishes on the top shelf"></div>
+      <div class="perfume-grid perfume-grid-bottom" aria-label="Wishes on the lower shelf"></div>
+
+      <div class="mascot-stage" aria-hidden="true">
+        <div class="mascot">
+          <div class="mascot-body">
+            <img class="torso" src="assets/character-body.webp" alt="" />
+            <img class="hand" src="assets/character-body.webp" alt="" />
+          </div>
+          <div class="mascot-head">
+            <img class="mascot-face" src="assets/chac-head.svg" alt="" />
+            <img class="mascot-earring mascot-earring-left" src="assets/earing.svg" alt="" />
+            <img class="mascot-earring mascot-earring-right" src="assets/earing2.svg" alt="" />
+            <svg class="mascot-eyes" viewBox="0 0 447.2 322.78">
+              <defs>
+                <path id="mascot-eye-left" d="M166.5 228H209C208.7 241.5 199.3 250.3 185.2 250.3C169.3 250.3 161.7 242.5 166.5 228Z" />
+                <path id="mascot-eye-right" d="M260 225.4H302.5C307.3 239.9 299.7 247.7 283.8 247.7C269.7 247.7 260.3 238.9 260 225.4Z" />
+                <clipPath id="mascot-eye-mask-left"><use href="#mascot-eye-left" /></clipPath>
+                <clipPath id="mascot-eye-mask-right"><use href="#mascot-eye-right" /></clipPath>
+                <radialGradient id="iris-lime">
+                  <stop stop-color="#bdcc45" />
+                  <stop offset=".43" stop-color="#bfce47" />
+                  <stop offset=".77" stop-color="#e4e9b1" />
+                  <stop offset="1" stop-color="#fff" />
+                </radialGradient>
+              </defs>
+              <g fill="#ff00c3" stroke="#ff00e3" stroke-width=".8">
+                <use href="#mascot-eye-left" /><use href="#mascot-eye-right" />
+              </g>
+              <g clip-path="url(#mascot-eye-mask-left)">
+                <circle class="mascot-iris" cx="187.5" cy="233.5" r="10.7" fill="url(#iris-lime)" />
+              </g>
+              <g clip-path="url(#mascot-eye-mask-right)">
+                <circle class="mascot-iris" cx="282" cy="230.9" r="10.7" fill="url(#iris-lime)" />
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="reception-desk" aria-hidden="true"><img src="assets/reception-desk.svg" alt="" /></div>
+      <button class="pill pill-gloss purchase" id="purchase" type="button" aria-disabled="true" aria-describedby="speech-text">Purchase</button>
+      <div class="speech">
+        <p id="speech-text" role="status" aria-atomic="true"></p>
+        <button id="show-full-text" type="button" aria-label="Show the full message now" hidden></button>
+        <div id="replies" role="group" aria-label="Reply to the receptionist" aria-describedby="speech-text" hidden></div>
+      </div>
+
+      <canvas id="claim-rain" width="1404" height="790" hidden aria-hidden="true"></canvas>
+
+      <section class="popover" id="menu-panel" aria-label="Boutique menu" hidden>
+        <div class="menu-actions">
+          <button class="icon-button" id="search-toggle" type="button" aria-controls="search-field" aria-expanded="false" aria-label="Find a wish"></button>
+          <button class="icon-button" id="about" type="button" aria-label="About the boutique"></button>
+        </div>
+        <input id="search-field" type="search" aria-label="Filter wishes" placeholder="Find a wish" hidden />
+        <a class="pill pill-violet street-link" href="../../landing/index.html">Back to the street</a>
+        <button class="pill pill-violet" id="browse" type="button">Browse wishes</button>
+        <button class="pill pill-violet" id="sound" type="button" aria-pressed="true">Sound on</button>
+        <button class="pill pill-pink" id="clear" type="button">Reset selection</button>
+        <button class="pill pill-violet" id="new-player" type="button">New player</button>
+      </section>
+
+      <section class="popover" id="cart-panel" aria-label="Shopping bag" hidden>
+        <p id="cart-summary">Your bag is empty.</p>
+        <ul class="cart-items" id="cart-items"></ul>
+        <button class="pill pill-violet" id="cart-browse" type="button">Browse wishes</button>
+      </section>
+      <dialog id="entry" aria-labelledby="entry-title" aria-describedby="entry-note">
+        <button type="button" id="close-entry" aria-label="Back to the shop">×</button>
+        <svg class="entry-hands" viewBox="0 0 320 180" aria-hidden="true">
+          <g class="palm-left"><use href="#offering"/></g>
+          <g transform="translate(320) scale(-1 1)"><g class="palm-left"><use href="#offering"/></g></g>
+        </svg>
+        <h2 id="entry-title">Claim <span></span></h2>
+        <p>Move to stir the temple. Bring your palms together to make your wish.</p>
+        <p id="entry-note" role="status">The camera follows your hands until reflection. Stop it anytime. Video stays on this device.</p>
+        <div class="entry-actions">
+          <button type="button" class="pill pill-gloss" id="allow-camera" autofocus>Use camera</button>
+          <button type="button" class="pill pill-violet" id="orb-only">Use the orb instead</button>
+        </div>
+      </dialog>
+      <section class="experience" id="experience" role="dialog" aria-modal="true" aria-label="Wish ritual" tabindex="-1" hidden>
+        <div class="temple-bar">
+          <div class="top-gradient"></div>
+          <a class="brand street-link" href="../../landing/index.html" aria-label="Back to the street" title="Back to the street"><img src="assets/LOGO.svg" alt="IDNA" /></a>
+          <span></span>
+        </div>
+        <canvas id="temple" width="1806" height="1014" aria-hidden="true"></canvas>
+        <button class="dream-stage" type="button" aria-label="Hold the golden orb to claim your wish" aria-describedby="prayer-hint"></button>
+        <div class="production-cue" hidden>
+          <span id="production-tally"></span>
+          <span id="factory-hint" role="status"></span>
+        </div>
+        <div class="prayer-controls">
+          <button id="break-loop" type="button" class="pill pill-gloss" hidden>View receipt</button>
+          <button type="button" class="pill pill-gloss" id="return">Back to shop</button>
+          <button type="button" class="pill pill-gloss" id="camera" aria-pressed="false" title="Hand tracking runs on this device">Use camera</button>
+        </div>
+        <p id="prayer-hint" role="status" hidden></p>
+        <div class="prayer-cue" hidden>
+          <svg viewBox="0 0 320 180" aria-hidden="true">
+
+            <g class="palm-left"><use href="#offering"/></g>
+            <g transform="translate(320) scale(-1 1)"><g class="palm-left"><use href="#offering"/></g></g>
+          </svg>
+          <div class="cue-copy" role="status"><strong></strong><span></span></div>
+        </div>
+        <div class="notification-rush" hidden></div>
+        <div class="reflection-timer" hidden>
+          <span class="next-label" role="status"></span>
+          <button type="button" class="pill pill-gloss" id="extend-play">Keep playing</button>
+        </div>
+        <section class="bill-stage" aria-label="Your wish receipt" hidden>
+          <div class="receipt-holder">
+            <button type="button" class="portrait-print" aria-label="Enlarge your desire portrait">
+              <canvas width="1620" height="2160" role="img" aria-label="Your wish receipt"></canvas>
+            </button>
+            <article class="bill">
+              <div class="paper-header">THE BLESSING FACTORY™</div>
+              <div class="paper-content"></div>
+              <div class="barcode" aria-hidden="true"></div>
+              <div class="serial"></div>
+            </article>
+            <div class="print-actions">
+              <button type="button" class="pill pill-violet" id="flip-ticket">Order details</button>
+              <a class="pill pill-gloss save-print" download>Save PNG</a>
+            </div>
+          </div>
+          <div class="reflection-copy">
+            <p class="chapter"></p>
+            <h2 tabindex="-1"></h2>
+            <div class="story"></div>
+            <p class="question"></p>
+            <div class="reflection-actions" role="group" aria-label="Your choice"></div>
+            <button type="button" class="reconsider" hidden>Go back</button>
+            <a class="street-link finish-street" href="../../landing/index.html">Back to the street</a>
+          </div>
+        </section>
+        <dialog id="portrait-view" aria-label="Your desire portrait">
+          <img alt="Your illustrated WISHIFY receipt" />
+          <div class="print-actions">
+            <button type="button" class="pill pill-violet" id="close-print">Close</button>
+            <a class="pill pill-gloss save-print" download>Save PNG</a>
+          </div>
+        </dialog>
+        <div class="outcome" hidden>
+          <p class="verdict"></p>
+          <h1 tabindex="-1"></h1>
+          <p class="meaning" aria-live="polite"></p>
+          <p class="takeaway"></p>
+          <div class="outcome-actions">
+            <button class="pill pill-gloss" id="double" type="button">Double it for free</button>
+            <button class="pill pill-violet" id="continue" type="button">Back to shop</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

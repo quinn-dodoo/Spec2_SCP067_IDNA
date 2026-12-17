@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 660">
+  <defs>
+    <path id="bank" d="M84 398
+      C25 388 15 314 58 277 Q75 262 93 261
+      C68 214 111 154 157 155 C186 155 187 169 202 157
+      C231 132 242 89 302 93 C346 96 351 120 365 97
+      C390 52 443 37 478 63 C518 91 495 121 528 133
+      C549 140 559 101 609 105 C662 109 648 150 676 143
+      C735 119 787 154 792 207 C796 231 819 209 846 221
+      C876 233 874 253 861 261 C836 276 792 253 758 270
+      C744 277 756 290 790 288 C825 286 881 268 924 290
+      C983 319 964 384 931 399 C913 408 903 403 903 420
+      C906 469 864 489 831 484 C812 481 815 506 794 526
+      C767 554 728 557 696 536 C667 516 656 587 594 570
+      C559 561 563 527 540 540 C520 552 515 591 472 605
+      C410 626 384 593 365 567 C341 535 313 565 282 560
+      C235 555 219 511 205 517 C171 535 114 510 123 469
+      C128 442 63 459 48 434 C36 411 105 411 84 398Z"/>
+    <clipPath id="edge"><use href="#bank"/></clipPath>
+    <linearGradient id="pearl" x1=".27" y1="0" x2=".52" y2="1">
+      <stop stop-color="#8b9de9"/><stop offset=".22" stop-color="#d4dbf7"/>
+      <stop offset=".45" stop-color="#f5f4ec"/><stop offset=".65" stop-color="#e5e7f8"/>
+      <stop offset=".88" stop-color="#b0bdf7"/><stop offset="1" stop-color="#687cec"/>
+    </linearGradient>
+    <radialGradient id="sun">
+      <stop stop-color="#ffffe6"/><stop offset=".36" stop-color="#fffde2" stop-opacity=".96"/>
+      <stop offset=".7" stop-color="#fffcf5" stop-opacity=".6"/><stop offset="1" stop-color="#fffef5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#5261df"/><stop offset=".4" stop-color="#727fea" stop-opacity=".82"/>
+      <stop offset=".72" stop-color="#9aa3ed" stop-opacity=".36"/><stop offset="1" stop-color="#98a5e8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edge-light" x2=".42" y2="1">
+      <stop stop-color="#fffeca"/><stop offset=".56" stop-color="#f5f8ff"/><stop offset="1" stop-color="#94acff"/>
+    </linearGradient>
+    <filter id="blur" x="-.1" y="-.16" width="1.2" height="1.32" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="13"/>
+    </filter>
+    <filter id="frost" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".58" numOctaves="3" seed="23"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+  <use href="#bank" fill="#6c79cf" opacity=".54" transform="translate(0 12)" filter="url(#blur)"/>
+  <use href="#bank" fill="#ffffea" opacity=".68" filter="url(#blur)"/>
+  <g clip-path="url(#edge)" style="isolation:isolate">
+    <use href="#bank" fill="url(#pearl)"/>
+    <ellipse cx="172" cy="307" rx="148" ry="201" fill="url(#sun)" transform="rotate(-27 172 307)"/>
+    <ellipse cx="199" cy="136" rx="127" ry="105" fill="url(#shadow)"/>
+    <ellipse cx="326" cy="202" rx="115" ry="201" fill="url(#sun)" transform="rotate(-17 326 202)"/>
+    <ellipse cx="391" cy="227" rx="78" ry="164" fill="url(#shadow)" opacity=".67" transform="rotate(-30 391 227)"/>
+    <ellipse cx="454" cy="96" rx="78" ry="166" fill="url(#sun)" transform="rotate(-24 454 96)"/>
+    <ellipse cx="573" cy="263" rx="207" ry="120" fill="url(#sun)" transform="rotate(-30 573 263)"/>
+    <ellipse cx="690" cy="140" rx="95" ry="103" fill="url(#shadow)" opacity=".82"/>
+    <ellipse cx="767" cy="210" rx="82" ry="115" fill="url(#sun)"/>
+    <ellipse cx="806" cy="308" rx="154" ry="70" fill="url(#shadow)" transform="rotate(-9 806 308)"/>
+    <ellipse cx="890" cy="329" rx="130" ry="59" fill="url(#sun)" transform="rotate(14 890 329)"/>
+    <ellipse cx="908" cy="408" rx="141" ry="92" fill="url(#shadow)" transform="rotate(-23 908 408)"/>
+    <ellipse cx="666" cy="472" rx="263" ry="90" fill="url(#sun)" transform="rotate(14 666 472)"/>
+    <ellipse cx="589" cy="576" rx="174" ry="91" fill="url(#shadow)"/>
+    <ellipse cx="409" cy="505" rx="180" ry="118" fill="url(#sun)" transform="rotate(-35 409 505)"/>
+    <ellipse cx="249" cy="539" rx="171" ry="116" fill="url(#shadow)" transform="rotate(19 249 539)"/>
+    <ellipse cx="130" cy="431" rx="105" ry="56" fill="url(#sun)"/>
+    <rect width="1000" height="660" filter="url(#frost)" opacity=".54" style="mix-blend-mode:soft-light"/>
+  </g>
+  <use href="#bank" stroke="url(#edge-light)" stroke-width="1.5" fill="none" opacity=".72"/>
+</svg>

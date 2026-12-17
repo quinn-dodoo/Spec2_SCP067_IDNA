@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="1400" viewBox="0 0 400 700" fill="#fff" stroke="#ff00cf" stroke-width=".8" stroke-linejoin="round">
+  <title>Wishify · Seven wishes, four vector motifs per wish</title>
+  <defs>
+    <radialGradient id="pearl"><stop stop-color="#fff"/><stop offset="1" stop-color="#ff00c3"/></radialGradient>
+    <radialGradient id="gem"><stop stop-color="#fff"/><stop offset="1" stop-color="#5700ff"/></radialGradient>
+    <radialGradient id="plum"><stop stop-color="#5700ff"/><stop offset="1" stop-color="#ff00c3"/></radialGradient>
+    <radialGradient id="gold"><stop stop-color="#fff"/><stop offset="1" stop-color="#ffce00"/></radialGradient>
+    <radialGradient id="lime"><stop stop-color="#fff"/><stop offset=".58" stop-color="#b7e44a"/><stop offset="1" stop-color="#dcffa1"/></radialGradient>
+    <linearGradient id="petal" x2="0" y2="1"><stop stop-color="#ffce00"/><stop offset=".42" stop-color="#ffa023"/><stop offset="1" stop-color="#ff00c3"/></linearGradient>
+    <linearGradient id="satin" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".2" stop-color="#ff00c3"/><stop offset=".53" stop-color="#5700ff"/><stop offset=".84" stop-color="#ff00c3"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <linearGradient id="ribbon"><stop stop-color="#ffd6f5"/><stop offset=".31" stop-color="#ff00c3"/><stop offset=".65" stop-color="#5700ff"/><stop offset="1" stop-color="#ff00c3"/></linearGradient>
+    <linearGradient id="glass" x2="1" y2=".7"><stop stop-color="#5700ff"/><stop offset=".42" stop-color="#fff"/><stop offset=".56" stop-color="#d4ffc7"/><stop offset=".8" stop-color="#a979ff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <linearGradient id="mint" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".46" stop-color="#b7e44a"/><stop offset=".66" stop-color="#b7e44a"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <path id="spark" d="M0-13Q1-1 10 0Q1 1 0 13Q-1 1-10 0Q-1-1 0-13Z" fill="#fff" stroke="none"/>
+    <path id="leaf" d="M0 0C-24-33-3-50 0-46C11-42 19-26 0 0Z" fill="url(#petal)"/>
+    <g id="blossom">
+      <use xlink:href="#leaf"/><use xlink:href="#leaf" transform="rotate(45)"/>
+      <use xlink:href="#leaf" transform="rotate(90)"/><use xlink:href="#leaf" transform="rotate(135)"/>
+      <use xlink:href="#leaf" transform="rotate(180)"/><use xlink:href="#leaf" transform="rotate(225)"/>
+      <use xlink:href="#leaf" transform="rotate(270)"/><use xlink:href="#leaf" transform="rotate(315)"/>
+      <circle r="13" fill="url(#gem)"/>
+    </g>
+    <g id="half-eye">
+      <path d="M-10 0H10C10 15-10 15-10 0Z" fill="#ff00c3"/>
+      <path d="M-5 0H5C6 11-6 11-5 0Z" fill="url(#lime)" stroke="#fff" stroke-width="1.2"/>
+    </g>
+    <g id="doll">
+      <circle cx="-28" cy="-15" r="20" fill="url(#plum)"/><circle cx="28" cy="-15" r="20" fill="url(#plum)"/>
+      <ellipse rx="35" ry="31" fill="url(#pearl)"/>
+      <path d="M-35 2Q-15-4 0-17Q15-4 35 2C34 42-34 42-35 2Z"/>
+      <use xlink:href="#half-eye" transform="translate(-13 2) scale(.78)"/>
+      <use xlink:href="#half-eye" transform="translate(13 2) scale(.78)"/>
+      <circle cx="-18" cy="17" r="8" fill="url(#pearl)"/><circle cx="18" cy="17" r="8" fill="url(#pearl)"/>
+      <use xlink:href="#blossom" transform="translate(0 -24) scale(.44)"/>
+    </g>
+    <path id="sweetheart" d="M50 88C46 78 5 63 5 35C5 8 38 5 50 29C62 5 95 8 95 35C95 63 54 78 50 88Z" fill="url(#pearl)"/>
+    <path id="finger" d="M1 0Q7-4 15-13L24-22Q30-26 30-21L23-11L43-15Q51-15 48-11L31-6L47-6Q51-5 48-2L29 1L43 4Q47 6 44 8L25 7L33 12Q35 17 29 15L12 10L1 11Z" fill="#fff"/>
+    <path id="star" d="M50 4L60 35L95 36L67 56L78 90L50 70L22 90L33 56L5 36L40 35Z" fill="url(#gold)"/>
+    <g id="smile" fill="#5700ff" stroke="none">
+      <ellipse cx="-10" cy="-6" rx="2.7" ry="6"/><ellipse cx="10" cy="-6" rx="2.7" ry="6"/>
+      <path d="M-17 4C-9 17 9 17 17 4" fill="none" stroke="#5700ff" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+    <g id="friend">
+      <circle cy="-18" r="9"/><path d="M-5-7Q0-10 5-7L18 0Q21 5 15 6L7 2L11 23Q9 28 5 25L0 12L-5 25Q-10 28-11 23L-7 2L-15 6Q-21 5-18 0Z"/>
+    </g>
+    <path id="lotus-leaf" d="M0 0Q-34-24 0-65Q34-24 0 0Z" fill="url(#pearl)"/>
+  </defs>
+
+  <!-- BEAUTY -->
+  <g id="eye">
+    <path d="M6 53Q48 2 94 53Q52 95 6 53Z"/>
+    <circle cx="50" cy="51" r="21" fill="url(#plum)"/><circle cx="50" cy="51" r="11" fill="url(#lime)"/>
+    <path d="M6 53Q42 5 94 53M15 43L7 31M29 33L25 19M45 28L44 12M62 30L66 15M78 38L86 26" fill="none" stroke="#ff00c3" stroke-width="3" stroke-linecap="round"/>
+    <use xlink:href="#spark" transform="translate(59 41) scale(.78)"/>
+  </g>
+  <g id="lips" transform="translate(100)">
+    <path fill="url(#petal)" d="M3 50Q12 48 30 32Q40 22 50 35Q60 22 70 32Q88 48 97 50C69 60 30 60 3 50Z"/>
+    <path fill="url(#pearl)" d="M3 50Q22 54 50 48Q78 54 97 50C68 85 33 85 3 50Z"/>
+    <path d="M18 51Q49 44 82 51Q51 58 18 51Z" stroke="#5700ff"/>
+    <use xlink:href="#spark" transform="translate(67 39) scale(.6)"/>
+  </g>
+  <g id="blush" transform="translate(250 55)"><use xlink:href="#doll"/></g>
+  <g id="mirror" transform="translate(300)">
+    <path d="M42 55L37 84Q36 97 50 97Q64 97 63 84L58 55Z" fill="url(#mint)"/>
+    <ellipse cx="50" cy="36" rx="31" ry="33" fill="url(#petal)"/>
+    <ellipse cx="50" cy="36" rx="26" ry="28" fill="url(#glass)"/>
+    <path d="M35 15L51 34L40 42L56 63M51 34L74 25" fill="none" stroke="white" stroke-width="2"/>
+    <use xlink:href="#spark" transform="translate(70 14)"/><circle cx="50" cy="78" r="6" fill="url(#pearl)"/>
+  </g>
+
+  <!-- LOVE -->
+  <g id="heart" transform="translate(0 100)">
+    <use xlink:href="#sweetheart"/><use xlink:href="#spark" transform="translate(25 32)"/><use xlink:href="#spark" transform="translate(36 20) scale(.44)"/>
+    <path d="M8 50Q48 72 91 34" stroke="white" fill="none" stroke-width="2"/>
+  </g>
+  <g id="reach" transform="translate(100 100)">
+    <use xlink:href="#finger" transform="translate(5 67) rotate(-7) scale(.91)"/>
+    <use xlink:href="#finger" transform="translate(95 43) rotate(173) scale(.91)"/>
+    <path fill="url(#mint)" d="M3 63L13 65L14 79L3 84ZM97 47L87 45L86 31L97 26Z"/>
+    <use xlink:href="#sweetheart" transform="translate(31 7) scale(.34)"/>
+  </g>
+  <g id="bow" transform="translate(200 100)">
+    <path fill="url(#satin)" d="M45 47Q26 60 18 44Q51 50 21 88L35 80L43 95Q54 69 50 49Q59 69 54 92L69 81L84 88Q66 48 55 45Z"/>
+    <path fill="url(#ribbon)" d="M50 47Q7-1 5 32C0 65 20 60 50 47Q94 76 95 35C94 0 63 30 50 47Z"/>
+    <path d="M12 46Q10 32 48 47Q16 61 12 46ZM88 46Q90 32 52 47Q84 61 88 46Z" fill="url(#pearl)"/>
+    <circle cx="50" cy="46" r="10" fill="url(#gold)"/>
+  </g>
+  <g id="arrow" transform="translate(300 100)">
+    <use xlink:href="#sweetheart" transform="translate(15 15) scale(.7)"/>
+    <path d="M9 88L92 12M72 12H92V32M7 70L21 77L28 91M18 58L33 65L40 80" fill="none" stroke="#b7e44a" stroke-width="5"/>
+    <path d="M9 88L92 12" stroke="#fff"/><use xlink:href="#spark" transform="translate(75 30)"/>
+  </g>
+
+  <!-- BODY -->
+  <g id="waist" transform="translate(0 200)">
+    <path fill="url(#ribbon)" d="M15 13Q32 3 50 21Q68 3 85 13C84 37 53 50 84 79Q65 77 50 94Q35 77 16 79C47 50 16 37 15 13Z"/>
+    <path d="M17 17Q35 41 50 23Q65 41 83 17M24 31Q44 50 32 81M76 31Q56 50 68 81M43 32L57 44L43 56L57 68L43 80M57 32L43 44L57 56L43 68L57 80" fill="none" stroke="white" stroke-width="1.6"/>
+    <circle cx="50" cy="22" r="5" fill="url(#lime)"/>
+  </g>
+  <g id="legs" transform="translate(100 200)">
+    <path d="M16 7H47L71 70Q77 79 94 81Q95 91 73 89L54 82L53 70L36 50Z" fill="url(#mint)"/>
+    <path d="M45 6H74Q69 25 54 49L29 82L38 90Q37 96 19 94L10 87Q8 81 16 73L35 42Z" fill="url(#pearl)"/>
+    <path d="M14 76L30 81L38 90Q41 97 19 95L10 87L8 96H5L6 86ZM55 76L73 73Q82 81 94 81Q98 91 73 89L58 85V95H55Z" fill="#5700ff"/>
+  </g>
+  <g id="pose" transform="translate(200 200)">
+    <circle cx="51" cy="14" r="11" fill="url(#gem)"/>
+    <path d="M44 23Q53 26 59 22L88 37L67 64L60 58L76 40L64 36Q55 55 68 69L76 94H24L31 69Q48 56 36 34L20 51L8 26L13 20L22 36Z" fill="url(#plum)"/>
+    <path d="M35 61Q48 53 64 61L69 72Q46 64 30 72Z" fill="url(#mint)"/>
+    <path d="M36 34Q57 30 63 45M68 75Q58 72 39 94" stroke="white" fill="none"/>
+  </g>
+  <g id="measure" transform="translate(300 200)">
+    <path d="M9 27Q24 6 75 26C108 44 36 50 32 65L93 61L94 82C34 89 3 77 10 59L65 33L6 51Z" fill="url(#mint)"/>
+    <path d="M6 51Q72 25 78 42L84 34Q72 15 9 27ZM13 69Q8 56 61 47L80 42Q42 59 32 65Z" fill="url(#ribbon)"/>
+    <path d="M18 44L19 33M29 41L30 35M41 37V28M48 65V77M59 65V72M71 63V74M81 63V70" stroke="#5700ff" stroke-width="2"/>
+  </g>
+
+  <!-- HAPPY -->
+  <g id="daisy" transform="translate(50 350)">
+    <use xlink:href="#blossom"/><circle r="24" fill="url(#gold)"/><use xlink:href="#smile" transform="scale(.86)"/>
+  </g>
+  <g id="burst" transform="translate(100 300)">
+    <path fill="url(#mint)" d="M50 4L59 22L78 12L75 33L96 33L81 50L96 64L75 66L78 87L60 78L50 96L40 78L22 87L25 66L4 64L19 50L4 33L25 33L22 12L41 22Z"/>
+    <circle cx="50" cy="50" r="24" fill="url(#pearl)"/>
+    <use xlink:href="#smile" transform="translate(50 50) scale(.9)"/>
+  </g>
+  <g id="laugh" transform="translate(200 300)">
+    <path d="M5 35Q18 37 36 25Q43 20 50 31Q57 20 64 25Q82 37 95 35C73 99 27 99 5 35Z" fill="url(#pearl)"/>
+    <path d="M16 39Q50 47 84 39Q50 98 16 39Z" fill="#5700ff"/>
+    <path d="M16 39Q50 47 84 39L75 50Q50 56 25 50Z"/>
+    <path d="M35 61Q50 53 65 61Q50 76 35 61Z" fill="url(#petal)"/>
+    <use xlink:href="#spark" transform="translate(73 41)"/>
+  </g>
+  <g id="sun" transform="translate(300 300)">
+    <use xlink:href="#star"/><use xlink:href="#smile" transform="translate(50 51) scale(.8)"/>
+    <circle cx="30" cy="54" r="5" fill="url(#pearl)"/><circle cx="70" cy="54" r="5" fill="url(#pearl)"/>
+  </g>
+
+  <!-- BELONG -->
+  <g id="group" transform="translate(0 400)">
+    <use xlink:href="#friend" transform="translate(21 54) scale(.92)" fill="url(#pearl)"/>
+    <use xlink:href="#friend" transform="translate(79 54) scale(.92)" fill="url(#gem)"/>
+    <use xlink:href="#friend" transform="translate(50 48) scale(1.15)" fill="url(#mint)"/>
+    <path d="M10 27Q50 0 90 27M13 79Q50 98 87 79" fill="none" stroke="#fff" stroke-width="1.8"/>
+  </g>
+  <g id="accepted" transform="translate(100 400)">
+    <path d="M27 51L16 93L34 85L47 95L52 59L58 95L73 85L87 92L73 46Z" fill="url(#ribbon)"/>
+    <circle cx="50" cy="40" r="36" fill="url(#mint)"/><circle cx="50" cy="40" r="30" fill="none" stroke="#fff" stroke-width="2"/>
+    <path d="M28 39L45 56L73 25" fill="none" stroke="#5700ff" stroke-width="8"/>
+  </g>
+  <g id="chat" transform="translate(200 400)">
+    <path d="M75 70C19 88-9 45 13 26C41 2 102 20 93 50Q91 61 81 66L90 87Z" fill="url(#mint)"/>
+    <circle cx="30" cy="45" r="8" fill="url(#pearl)"/><circle cx="50" cy="45" r="8" fill="url(#gem)"/><circle cx="70" cy="45" r="8" fill="url(#pearl)"/>
+  </g>
+  <g id="circle" transform="translate(350 450)">
+    <circle r="30" fill="none" stroke="#fff" stroke-width="2"/>
+    <use xlink:href="#friend" transform="translate(0 -26) scale(.69)" fill="url(#mint)"/>
+    <use xlink:href="#friend" transform="rotate(90) translate(0 -26) scale(.69)" fill="url(#gem)"/>
+    <use xlink:href="#friend" transform="rotate(180) translate(0 -26) scale(.69)" fill="url(#gold)"/>
+    <use xlink:href="#friend" transform="rotate(270) translate(0 -26) scale(.69)" fill="url(#pearl)"/>
+    <circle r="8" fill="url(#pearl)"/>
+  </g>
+
+  <!-- FAME -->
+  <g id="paparazzi" transform="translate(0 500)">
+    <rect x="13" y="20" width="23" height="14" rx="3" fill="url(#mint)"/>
+    <path d="M6 34Q6 29 11 29H38L45 18H68L73 29H89Q95 29 95 34V77Q95 84 89 84H11Q6 84 6 77Z" fill="url(#satin)"/>
+    <rect x="11" y="35" width="19" height="10" rx="4" fill="url(#gold)"/>
+    <circle cx="57" cy="55" r="27" fill="url(#mint)"/><circle cx="57" cy="55" r="21" fill="url(#plum)"/>
+    <circle cx="57" cy="55" r="13" fill="url(#gem)"/><use xlink:href="#spark" transform="translate(66 44) scale(.7)"/>
+    <use xlink:href="#spark" transform="translate(24 24) scale(1.5)"/>
+  </g>
+  <g id="idol" transform="translate(150 554)">
+    <use xlink:href="#doll"/>
+    <path d="M-29-1L-1 1Q-1 16-15 15Q-29 15-29-1ZM29-1L1 1Q1 16 15 15Q29 15 29-1Z" fill="url(#satin)"/>
+    <use xlink:href="#spark" transform="translate(-18 5) scale(.66)"/>
+  </g>
+  <g id="flash" transform="translate(200 500)">
+    <use xlink:href="#star"/><path d="M62 16L29 55H47L36 81L73 43H53Z" fill="url(#pearl)"/>
+    <use xlink:href="#spark" transform="translate(75 27) scale(1.1)"/>
+  </g>
+  <g id="frame" transform="translate(300 500)">
+    <path d="M5 40V15H31M69 15H95V40M5 60V85H31M69 85H95V60" fill="none" stroke="white" stroke-width="4"/>
+    <use xlink:href="#doll" transform="translate(50 52) scale(.82)"/><circle cx="81" cy="26" r="6" fill="url(#pearl)"/>
+  </g>
+
+  <!-- PEACE -->
+  <g id="dove" transform="translate(0 600)">
+    <path d="M51 58Q32 21 64 7Q54 35 69 50Z" fill="url(#glass)"/>
+    <path d="M4 67Q19 73 35 57Q13 49 6 17Q12 23 21 24L19 15Q38 19 58 48Q78 25 88 45L97 50L86 53Q69 84 39 72L18 88L19 76L6 80Z" fill="#fff"/>
+    <path d="M15 32Q34 51 47 49M29 37L42 45M36 60Q52 68 67 55" fill="none"/>
+    <circle cx="78" cy="45" r="3" fill="#5700ff"/>
+    <path d="M90 52Q79 76 64 87M81 72Q69 71 67 78Q80 78 81 72M75 79Q87 78 86 86Q78 85 75 79" stroke="#b7e44a" stroke-width="2" fill="#b7e44a"/>
+  </g>
+  <g id="lotus" transform="translate(150 608)">
+    <ellipse cy="74" rx="44" ry="7" fill="url(#mint)"/>
+    <g transform="translate(0 70)">
+      <use xlink:href="#lotus-leaf" transform="rotate(-67) scale(.78 .75)"/><use xlink:href="#lotus-leaf" transform="rotate(67) scale(.78 .75)"/>
+      <use xlink:href="#lotus-leaf" transform="rotate(-35) scale(.89 .88)"/><use xlink:href="#lotus-leaf" transform="rotate(35) scale(.89 .88)"/>
+      <use xlink:href="#lotus-leaf" transform="scale(.87 1)"/><circle cy="-12" r="10" fill="url(#gold)"/>
+    </g>
+  </g>
+  <g id="mist" transform="translate(200 600)">
+    <path d="M8 59C-5 40 16 32 24 37C29 21 39 31 42 23C51 6 68 19 65 35C86 33 71 48 93 47Q82 53 71 51C50 48 35 56 48 58C52 62 69 55 76 61C93 50 100 71 86 72C71 90 67 66 54 78Q46 87 35 76Q26 72 12 77Q23 69 39 71Q48 64 28 66Q12 73 8 59Z" fill="url(#glass)" stroke="#fff"/>
+    <path d="M23 50Q27 34 43 39Q50 41 52 33M22 61Q30 57 38 60" fill="none" stroke="#fff" stroke-width="2"/>
+  </g>
+  <g id="palms" transform="translate(300 600)">
+    <use xlink:href="#finger" transform="translate(6 78) rotate(-33) scale(1.01)"/>
+    <use xlink:href="#finger" transform="translate(94 78) scale(-1 1) rotate(-33) scale(1.01)"/>
+    <circle cx="50" cy="29" r="20" fill="url(#gold)"/><use xlink:href="#spark" transform="translate(50 28)"/>
+    <path d="M4 72L24 77L25 88L4 84ZM96 72L76 77L75 88L96 84Z" fill="url(#mint)"/>
+  </g>
+</svg>
