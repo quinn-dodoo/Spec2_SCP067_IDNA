@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veidentity Reception</title>
+  <link rel="stylesheet" href="css/reception.css">
+  <link rel="prefetch" href="mainpage.html" as="document">
+  <link rel="prefetch" href="css/style.css" as="style">
+  <link rel="prefetch" href="sketch.js" as="script">
+  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js" as="script" crossorigin="anonymous">
+</head>
+<body>
+  <div class="scene-shell">
+    <canvas id="reception-canvas" width="1920" height="1080" aria-label="Veidentity reception display"></canvas>
+    <canvas id="marquee-canvas" width="1920" height="1080" aria-hidden="true"></canvas>
+    <header class="reception-topbar" aria-label="IDNA navigation">
+      <a class="reception-logo-link" href="https://quinn-dodoo.github.io/Spec2_SCP067_IDNA/landing/index.html" target="_blank" rel="noopener noreferrer" aria-label="Open the IDNA site">
+        <img src="assets/test-2/group-logo.png" alt="IDNA">
+      </a>
+      <img class="reception-idna-buttons" src="assets/test-2/button-idna.png" alt="Menu, search, and information">
+    </header>
+    <div id="reception-intro" class="reception-intro" role="status" aria-live="polite" hidden>
+      <p>Welcome to Reself! In here, we provide the DNA changing experience once in a lifetime! Please choose and drag 5 pieces that capture "you" the most into the purse next to me! And we’ll create a unique DNA identity inspired by your choices!</p>
+    </div>
+    <div id="burst-chat-overlay" class="burst-chat-overlay" aria-hidden="true" hidden>
+      <div class="burst-chat-card" role="dialog" aria-modal="true" aria-labelledby="burst-chat-message">
+        <img class="burst-chat-frame" src="assets/test-2/frame-boxchat.png" alt="">
+        <img class="burst-chat-bag" src="assets/test-2/mansbag-boxchat.png" alt="">
+        <div id="boxchat-confetti" class="boxchat-confetti" aria-hidden="true"></div>
+        <img class="burst-chat-bubble" src="assets/test-2/boxchat_1.png" alt="">
+        <p id="burst-chat-message" aria-live="polite"></p>
+        <button class="burst-chat-choice burst-chat-yes" id="burst-chat-yes" type="button" aria-label="Yes, continue to the main page">
+          <img src="assets/test-2/yes-button.png" alt="Yes">
+        </button>
+        <button class="burst-chat-choice burst-chat-no" id="burst-chat-no" type="button" aria-label="No, return to reception">
+          <img src="assets/test-2/no-button.png" alt="No">
+        </button>
+      </div>
+    </div>
+  </div>
+  <script src="reception.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+* {
+  margin: 0;
+  padding: 0px;
+  box-sizing: border-box;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+@font-face {
+  font-family: 'commonsans-regular';
+  src: url('../font/Commonsans-Regular%20(1).ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'brittisans';
+  src: url('../font/BrittiSansTrial-Regular-BF6757bfd47ffbf.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  background: #f000a8;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-family: 'brittisans', sans-serif;
+}
+
+canvas {
+  display: block;
+  flex: 0 0 auto;
+  width: min(1920px, 100vw, 177.78vh);
+  height: auto;
+}
+
+.mainpage-topbar {
+  position: fixed;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.55% 0 1.1%;
+  background: #7600ed;
+}
+
+.mainpage-logo-link {
+  display: flex;
+  align-items: center;
+  height: 84%;
+}
+
+.mainpage-logo-link img {
+  display: block;
+  width: auto;
+  height: 100%;
+}
+
+.mainpage-idna-buttons {
+  display: block;
+  width: auto;
+  height: 90%;
+}
