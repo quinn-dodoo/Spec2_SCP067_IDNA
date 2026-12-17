@@ -1,0 +1,200 @@
+/* WISHIFY — bottle states, paper-thin vector ornaments and the wish reveal. */
+.perfume.is-hot, .perfume.is-holding, .perfume.is-locked { z-index: 4; }
+.boutique[data-react] .perfume:not(.is-hot, .is-holding, .is-locked, :disabled) { opacity: .54; }
+.boutique[data-react="hold"] .perfume:not(.is-holding, .is-locked, :disabled) { opacity: .27; }
+.perfume.is-hot .vial {
+  transform: scale(1.145);
+  filter: drop-shadow(0 0 .55cqw var(--glow)) drop-shadow(0 0 .17cqw white);
+}
+.is-hot .perfume-label, .is-sampled .perfume-label {
+  box-shadow: 0 0 .75cqw white, 0 0 1.4cqw var(--glow), inset 0 0 .42cqw white;
+  filter: brightness(1.13);
+}
+.is-sampled:not(.is-hot) .perfume-label { color: #fff; background: linear-gradient(#fff, #ac57fc 19%, #5700ff 53%, #963eff 83%, #fff); }
+.perfume.is-holding .vial, .perfume.is-locked .vial {
+  transform: scale(1.255);
+  filter: drop-shadow(0 0 .25cqw white) drop-shadow(0 0 .8cqw var(--glow));
+}
+.perfume.is-locked .vial { filter: brightness(1.3) drop-shadow(0 0 1cqw white) drop-shadow(0 0 2cqw var(--glow)); }
+.meter {
+  position: absolute;
+  left: 6%;
+  bottom: -.33cqw;
+  width: 88%;
+  height: .27cqw;
+  background: white;
+  border-radius: 999px;
+  transform: scaleX(0);
+  transform-origin: left;
+  box-shadow: 0 0 .28cqw var(--deep);
+}
+.is-holding .meter { animation: fill-meter var(--sample-time) linear forwards; }
+.is-full .meter { background: var(--lime); transform: scaleX(1); animation: none; }
+@keyframes fill-meter { to { transform: scaleX(1); } }
+
+.purchase[aria-disabled="true"] {
+  color: #0e2bf5;
+  opacity: .61;
+  cursor: default;
+}
+.purchase[aria-disabled="false"] { animation: beckon 1.75s ease-in-out infinite; }
+.purchase[aria-disabled="false"]:is(:hover, :focus-visible) { color: var(--lime); }
+@keyframes beckon { 50% { scale: 1.045; box-shadow: 0 0 1.55cqw .13cqw #fff9b8; } }
+
+.collage, .collage::before, .collage::after, .scatter, .scatter i { position: absolute; pointer-events: none; }
+.collage { inset: 0; display: block; }
+.collage::before, .collage::after, .scatter {
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  aspect-ratio: 1;
+  opacity: 0;
+  transition: transform .48s ease-in, opacity .45s ease-in;
+}
+.collage::before, .collage::after {
+  content: "";
+  width: 25cqw;
+  background: radial-gradient(closest-side, white, var(--glow) 27%, transparent 96%);
+  transform: scale(.3);
+}
+.collage::after {
+  width: 21cqw;
+  background: repeating-conic-gradient(from 20deg, transparent 0 15deg, var(--shine) 16deg 18deg, transparent 19deg 31deg);
+  mask-image: radial-gradient(closest-side, #0000 24%, black 42%, transparent 90%);
+}
+.scatter {
+  display: block;
+  width: var(--size);
+  transform: translate(calc(var(--dx) * .45), calc(var(--dy) * .45)) rotate(0) scale(.1);
+}
+.scatter i { inset: 0; display: block; }
+.motif {
+  background: url("assets/wish-motifs.svg") 0 0 / 400% 700% no-repeat;
+  filter: drop-shadow(0 .085cqw .12cqw #6a028a6e);
+}
+.glint i, .fleck i {
+  background: #fff;
+  clip-path: polygon(50% 0, 58% 33%, 67% 43%, 100% 50%, 67% 57%, 57% 68%, 50% 100%, 43% 68%, 33% 57%, 0 50%, 33% 43%, 42% 33%);
+}
+.fleck i { background: var(--shine); }
+.is-hot .collage::before { opacity: .52; transform: scale(.68); }
+.is-hot .tease {
+  opacity: 1;
+  transform: translate(calc(var(--dx) * .91), calc(var(--dy) * .95)) rotate(var(--turn)) scale(.63);
+  transition: transform .38s cubic-bezier(.15,.77,.25,1.27), opacity .17s;
+}
+:is(.is-holding, .is-locked) .collage::before {
+  opacity: .85;
+  transform: scale(1.07);
+  animation: shimmer .28s ease-out 3;
+}
+:is(.is-holding, .is-locked) .collage::after {
+  opacity: .64;
+  transform: scale(1.2);
+  animation: turn-rays 15s linear infinite;
+}
+:is(.is-holding, .is-locked) .scatter {
+  opacity: 1;
+  transform: translate(var(--dx), var(--dy)) rotate(var(--turn));
+  transition: opacity .21s var(--lag), transform .6s cubic-bezier(.15,.68,.13,1.27) var(--lag);
+}
+:is(.is-hot, .is-locked) .emblem i { animation: suspended 2.2s ease-in-out var(--offset) infinite alternate; }
+:is(.is-hot, .is-locked) .dust i { animation: sparkle 1.3s ease-in-out var(--offset) infinite alternate; }
+@keyframes shimmer { 45% { translate: -49.3% -50.6%; } 72% { translate: -50.5% -49.5%; } }
+@keyframes suspended { from { translate: 0 -7%; rotate: -6deg; } to { translate: 0 8%; rotate: 7deg; } }
+@keyframes sparkle { from { scale: .26; opacity: .35; } to { scale: 1.12; opacity: 1; } }
+@keyframes turn-rays { to { rotate: 360deg; } }
+
+/* Seven distinct rhythms and silhouettes. */
+[data-wish="beauty"] .fleck i {
+  clip-path: polygon(25% 11%, 92% 3%, 74% 84%, 8% 95%);
+  background: linear-gradient(127deg, #8243ff, white 46%, #ffa3ef 48%, #bbffbe);
+}
+[data-wish="beauty"] .tile-2 { animation-name: pose-flash; }
+@keyframes pose-flash { 50% { scale: 1.07; filter: brightness(1.2) drop-shadow(.36cqw .15cqw 0 #ff70de); } }
+[data-wish="love"] .fleck i, [data-wish="peace"] .fleck i {
+  clip-path: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, white, var(--glow) 61%, var(--shine));
+}
+[data-wish="love"] .emblem i { animation-name: entwine; animation-duration: 2.85s; }
+@keyframes entwine { from { translate: -15% 5%; rotate: -12deg; } to { translate: 10% -12%; rotate: 7deg; } }
+[data-wish="body"] .emblem i { animation-name: bend; animation-duration: 1.65s; }
+[data-wish="body"] .tile-10, [data-wish="body"] .tile-9 { filter: url(#fashion-lens); }
+@keyframes bend { from { scale: 1.08 .91; } to { scale: .86 1.23; rotate: 8deg; } }
+[data-wish="happy"] .emblem i { animation: cheer .8s ease-in-out var(--offset) infinite alternate; }
+[data-wish="happy"] .fleck i { clip-path: inset(0 37%); background: var(--glow); }
+[data-wish="happy"] .fleck:nth-child(even) i { background: #ff4aa1; }
+@keyframes cheer { 0% { translate: 0 8%; scale: 1.12 .89; } 68%,100% { translate: 0 -23%; scale: .96 1.05; rotate: 14deg; } }
+[data-wish="belong"] .collage::after {
+  background: repeating-radial-gradient(closest-side, transparent 0 12%, #dcff97 13% 14%, transparent 15% 23%);
+  animation: gather 2.1s ease-out infinite;
+}
+@keyframes gather { from { scale: 1.37; opacity: 0; } 40% { opacity: .9; } to { scale: .5; opacity: 0; } }
+[data-wish="fame"] .collage::after {
+  background: conic-gradient(from -25deg at 50% 84%, white 1deg, transparent 46deg, transparent 315deg, var(--shine));
+  mask-image: radial-gradient(closest-side, black 44%, transparent 100%);
+  transform-origin: 50% 84%;
+  animation: spotlight 2.5s ease-in-out infinite alternate;
+}
+[data-wish="fame"] .glint i { animation: flash 1.88s ease-out var(--offset) infinite; }
+@keyframes spotlight { from { rotate: -25deg; } to { rotate: 24deg; } }
+@keyframes flash { 0%, 27%, 100% { scale: .42; opacity: .55; } 12% { scale: 2.75; opacity: 1; } }
+[data-wish="peace"] .collage::after { background: radial-gradient(closest-side, transparent 39%, #fff9, transparent 80%); }
+[data-wish="peace"] .emblem i { animation: breathe 4.2s ease-in-out var(--offset) infinite alternate; }
+[data-wish="peace"] .tile-26 { filter: drop-shadow(0 0 .53cqw white); }
+@keyframes breathe { from { translate: -8% 14%; } to { translate: 8% -23%; } }
+
+.perfume:not(.is-hot, .is-locked) .collage {
+  visibility: hidden;
+  transition: visibility 0s .5s;
+}
+.perfume:not(.is-hot, .is-locked) .collage :is(i, .scatter),
+.perfume:not(.is-holding, .is-locked) .collage::after { animation: none; }
+.perfume:not(.is-holding, .is-locked) .collage::after { opacity: 0; }
+
+.nozzle { position: absolute; top: 4.1%; left: 49.55%; width: 0; height: 0; }
+.wish-spray { position: absolute; width: 100%; height: 100%; inset: 0; pointer-events: none; z-index: 4; }
+.boutique > .wish-spray {
+  mask-image: linear-gradient(transparent var(--top-bar-height), black 14%, black 62%, transparent 67.8%);
+}
+
+.perfume.is-sampled:not(.is-hot, .is-locked) .vial { transform: scale(1.08); }
+.perfume.is-holding .vial {
+  transform: scale(1.3);
+  animation: atomize .21s ease-in-out infinite alternate;
+}
+@keyframes atomize { from { rotate: -.95deg; } to { rotate: .95deg; } }
+.perfume.is-holding .scatter {
+  opacity: 0;
+  transition: opacity .23s, transform .45s;
+}
+.perfume.is-holding .collage::after { opacity: .35; }
+.perfume.is-holding .collage::before { opacity: .63; }
+.perfume.is-hot:not(.is-holding) .emblem { filter: drop-shadow(0 0 .18cqw white); }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .is-holding .meter { transition: transform var(--sample-time) linear !important; transform: scaleX(1); }
+}
+
+/* Collected fragments pass behind the dialogue and controls. */
+.desires {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  user-select: none;
+}
+.desires > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  will-change: transform;
+  filter: drop-shadow(.08cqw .13cqw .085cqw #44007375) drop-shadow(0 0 .17cqw #fff9);
+}
+.desires :is(i, canvas) { display: block; width: 100%; height: 100%; object-fit: contain; }
+.perfume.is-hot:not(.is-locked) .emblem.tease { display: none; }
+.boutique[data-react="hold"] .desires { opacity: .64; }

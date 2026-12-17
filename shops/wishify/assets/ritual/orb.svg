@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 468.41 239.91">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: url(#linear-gradient);
+      }
+
+      .cls-1, .cls-2, .cls-3, .cls-4, .cls-5, .cls-6, .cls-7, .cls-8, .cls-9, .cls-10, .cls-11, .cls-12, .cls-13, .cls-14, .cls-15, .cls-16, .cls-17, .cls-18, .cls-19, .cls-20, .cls-21, .cls-22, .cls-23, .cls-24, .cls-25, .cls-26, .cls-27, .cls-28 {
+        stroke: #fff;
+        stroke-miterlimit: 10;
+      }
+
+      .cls-2 {
+        fill: url(#linear-gradient-5);
+      }
+
+      .cls-3 {
+        fill: url(#linear-gradient-8);
+      }
+
+      .cls-4 {
+        fill: url(#linear-gradient-7);
+      }
+
+      .cls-5 {
+        fill: url(#linear-gradient-4);
+      }
+
+      .cls-6 {
+        fill: url(#linear-gradient-3);
+      }
+
+      .cls-7 {
+        fill: url(#linear-gradient-2);
+      }
+
+      .cls-8 {
+        fill: url(#linear-gradient-9);
+      }
+
+      .cls-9 {
+        fill: url(#linear-gradient-6);
+      }
+
+      .cls-10 {
+        fill: url(#linear-gradient-25);
+      }
+
+      .cls-11 {
+        fill: url(#linear-gradient-23);
+      }
+
+      .cls-12 {
+        fill: url(#linear-gradient-18);
+      }
+
+      .cls-13 {
+        fill: url(#linear-gradient-15);
+      }
+
+      .cls-14 {
+        fill: url(#linear-gradient-16);
+      }
+
+      .cls-15 {
+        fill: url(#linear-gradient-17);
+      }
+
+      .cls-16 {
+        fill: url(#linear-gradient-21);
+      }
+
+      .cls-17 {
+        fill: url(#linear-gradient-14);
+      }
+
+      .cls-18 {
+        fill: url(#linear-gradient-22);
+      }
+
+      .cls-19 {
+        fill: url(#linear-gradient-20);
+      }
+
+      .cls-20 {
+        fill: url(#linear-gradient-19);
+      }
+
+      .cls-21 {
+        fill: url(#linear-gradient-24);
+      }
+
+      .cls-22 {
+        fill: url(#linear-gradient-10);
+      }
+
+      .cls-23 {
+        fill: url(#linear-gradient-12);
+      }
+
+      .cls-24 {
+        fill: url(#linear-gradient-11);
+      }
+
+      .cls-25 {
+        fill: url(#linear-gradient-13);
+      }
+
+      .cls-26 {
+        fill: #f50686;
+      }
+
+      .cls-27 {
+        fill: url(#radial-gradient-2);
+      }
+
+      .cls-28 {
+        fill: url(#radial-gradient);
+      }
+    </style>
+    <radialGradient id="radial-gradient" cx="237.45" cy="87.5" fx="237.45" fy="87.5" r="87" gradientUnits="userSpaceOnUse">
+      <stop offset=".02" stop-color="#ffce00"/>
+      <stop offset=".39" stop-color="#ffce01"/>
+      <stop offset=".52" stop-color="#ffcf08"/>
+      <stop offset=".61" stop-color="#ffd114"/>
+      <stop offset=".69" stop-color="#ffd525"/>
+      <stop offset=".75" stop-color="#ffd93b"/>
+      <stop offset=".81" stop-color="#ffde56"/>
+      <stop offset=".86" stop-color="#ffe477"/>
+      <stop offset=".91" stop-color="#ffec9c"/>
+      <stop offset=".95" stop-color="#fff4c7"/>
+      <stop offset=".99" stop-color="#fffdf5"/>
+      <stop offset="1" stop-color="#fff"/>
+    </radialGradient>
+    <linearGradient id="linear-gradient" x1="7.41" y1="181.09" x2="245.87" y2="232.52" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".05" stop-color="#fff0fb"/>
+      <stop offset=".12" stop-color="#ffc9f2"/>
+      <stop offset=".22" stop-color="#ff8be3"/>
+      <stop offset=".35" stop-color="#ff35cf"/>
+      <stop offset=".42" stop-color="#ff00c3"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="12.14" y1="159.15" x2="250.6" y2="210.58" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-3" x1="-9.22" y1="201.24" x2="270.47" y2="261.56" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-4" x1="9.91" y1="169.49" x2="248.38" y2="220.92" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-5" x1="-4.92" y1="199.24" x2="274.71" y2="259.55" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-6" x1="8.44" y1="176.3" x2="246.91" y2="227.73" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-7" x1="6.99" y1="183.04" x2="245.45" y2="234.47" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-8" x1="5.75" y1="195.84" x2="205.94" y2="239.02" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-9" x1="4.25" y1="205.09" x2="349.3" y2="279.51" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-10" x1="7.48" y1="180.76" x2="245.94" y2="232.19" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-11" x1="4.25" y1="193.08" x2="244.11" y2="244.81" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-12" x1="3.92" y1="203.89" x2="242.39" y2="255.32" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-13" x1="-6736.3" y1="182.5" x2="-6497.83" y2="233.93" gradientTransform="translate(-6275.29) rotate(-180) scale(1 -1)" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-14" x1="-6731.57" y1="160.57" x2="-6493.1" y2="211.99" gradientTransform="translate(-6275.29) rotate(-180) scale(1 -1)" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-15" x1="-6752.93" y1="202.65" x2="-6473.23" y2="262.97" gradientTransform="translate(-6275.29) rotate(-180) scale(1 -1)" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-16" x1="-6733.79" y1="170.9" x2="-6495.33" y2="222.33" gradientTransform="translate(-6275.29) rotate(-180) scale(1 -1)" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-17" x1="-6748.62" y1="200.66" x2="-6468.99" y2="260.96" gradientTransform="translate(-6275.29) rotate(-180) scale(1 -1)" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-18" x1="-6735.26" y1="177.71" x2="-6496.8" y2="229.14" gradientTransform="translate(-6275.29) rotate(-180) scale(1 -1)" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-19" x1="-6736.72" y1="184.45" x2="-6498.25" y2="235.88" gradientTransform="translate(-6275.29) rotate(-180) scale(1 -1)" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-20" x1="-6737.95" y1="197.26" x2="-6537.76" y2="240.43" gradientTransform="translate(-6275.29) rotate(-180) scale(1 -1)" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-21" x1="-6739.45" y1="206.51" x2="-6394.41" y2="280.92" gradientTransform="translate(-6275.29) rotate(-180) scale(1 -1)" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-22" x1="-6736.23" y1="182.17" x2="-6497.76" y2="233.6" gradientTransform="translate(-6275.29) rotate(-180) scale(1 -1)" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-23" x1="-6739.45" y1="194.5" x2="-6499.59" y2="246.22" gradientTransform="translate(-6275.29) rotate(-180) scale(1 -1)" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-24" x1="-6739.78" y1="205.3" x2="-6501.31" y2="256.73" gradientTransform="translate(-6275.29) rotate(-180) scale(1 -1)" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-25" x1="132.45" y1="178.64" x2="339.45" y2="178.64" xlink:href="#linear-gradient"/>
+    <radialGradient id="radial-gradient-2" cx="236.45" cy="206" fx="236.45" fy="206" r="58.26" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".1" stop-color="#f9fdf0"/>
+      <stop offset=".29" stop-color="#ecf9c9"/>
+      <stop offset=".54" stop-color="#d6f28b"/>
+      <stop offset=".86" stop-color="#b8ea35"/>
+      <stop offset=".99" stop-color="#abe60f"/>
+    </radialGradient>
+  </defs>
+  <circle class="cls-28" cx="237.45" cy="87.5" r="87"/></svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 364">
+  <defs>
+    <path id="wisp" d="M94 216
+      C72 213 43 229 25 210 C10 193 36 171 80 178
+      C127 185 137 166 117 153 C95 139 101 104 128 91
+      C166 71 188 110 207 99 C226 88 213 62 244 43
+      C277 23 323 37 337 75 C344 97 353 91 372 83
+      C409 68 436 85 434 114 C434 136 470 116 494 128
+      C523 143 501 159 468 151 C440 144 409 144 409 155
+      C409 167 437 161 458 171 C493 188 525 163 564 169
+      C593 173 596 196 628 193 C671 189 709 142 752 165
+      C701 160 704 211 624 215 C566 218 564 200 529 210
+      C500 219 524 242 487 252 C458 258 448 231 423 243
+      C394 257 417 278 466 283 C519 288 557 272 595 275
+      C550 297 449 318 360 296 C323 287 354 270 324 270
+      C294 270 298 300 269 315 C228 335 176 325 161 289
+      C155 272 144 280 122 277 C90 272 73 244 109 233
+      C125 228 114 217 94 216Z"/>
+    <clipPath id="edge"><use href="#wisp"/></clipPath>
+    <linearGradient id="body" x1=".32" y1="0" x2=".41" y2="1">
+      <stop stop-color="#8392fb"/><stop offset=".23" stop-color="#e6e9fb"/>
+      <stop offset=".46" stop-color="#fffde3"/><stop offset=".58" stop-color="#e7eaff"/>
+      <stop offset=".8" stop-color="#b7bcfa"/><stop offset="1" stop-color="#7385e6"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#ffffe0"/><stop offset=".47" stop-color="#fdfcef" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#fffeed" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shade">
+      <stop stop-color="#4553d6"/><stop offset=".46" stop-color="#747ff1" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#acb4f2" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="halo" x="-.12" y="-.25" width="1.24" height="1.5" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+    <filter id="grain" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" seed="17"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+  <use href="#wisp" fill="#7379ca" filter="url(#halo)" transform="translate(0 7)" opacity=".52"/>
+  <use href="#wisp" fill="#f9fced" opacity=".82" filter="url(#halo)"/>
+  <g clip-path="url(#edge)" style="isolation:isolate">
+    <use href="#wisp" fill="url(#body)"/>
+    <ellipse cx="104" cy="160" rx="91" ry="53" fill="url(#shade)" transform="rotate(16 104 160)"/>
+    <ellipse cx="174" cy="161" rx="64" ry="137" fill="url(#light)" transform="rotate(-21 174 161)"/>
+    <ellipse cx="241" cy="99" rx="58" ry="102" fill="url(#shade)" opacity=".61" transform="rotate(-27 241 99)"/>
+    <ellipse cx="317" cy="81" rx="64" ry="100" fill="url(#light)" transform="rotate(-30 317 81)"/>
+    <ellipse cx="443" cy="155" rx="85" ry="36" fill="url(#shade)"/>
+    <ellipse cx="470" cy="196" rx="98" ry="36" fill="url(#light)"/>
+    <ellipse cx="661" cy="188" rx="110" ry="20" fill="url(#shade)" transform="rotate(-17 661 188)"/>
+    <ellipse cx="285" cy="225" rx="115" ry="65" fill="url(#light)" transform="rotate(-29 285 225)"/>
+    <ellipse cx="390" cy="284" rx="96" ry="32" fill="url(#shade)"/>
+    <ellipse cx="143" cy="271" rx="59" ry="37" fill="url(#shade)"/>
+    <rect width="780" height="364" filter="url(#grain)" opacity=".59" style="mix-blend-mode:soft-light"/>
+  </g>
+  <use href="#wisp" fill="none" stroke="#f6f8ff" stroke-width="1.4" opacity=".65"/>
+</svg>
