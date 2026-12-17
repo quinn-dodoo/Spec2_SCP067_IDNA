@@ -22,7 +22,6 @@ Every sound is a WAV file in [sounds](sounds/), played through Web Audio. The fi
 | `<wish>/wishify-<wish>-notify.wav` | Each notification window (at a random pitch) |
 | `<wish>/wishify-<wish>-advert.wav` | Adverts during the overload |
 | `<wish>/wishify-<wish>-overload.wav` | The system overload begins |
-| `ok_click.wav` | Every button, **Purchase** included |
 | `transition.wav` | The shop folds into the temple |
 | `game-start.wav` | The temple is ready for your hands |
 | `pop.wav` | A click bursts the scene or a notification window |

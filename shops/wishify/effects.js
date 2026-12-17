@@ -72,7 +72,6 @@ const wishEffects = (() => {
   const wishEvents = new Set(["sample", "start", "multiply", "notify", "advert", "overload", "cast"]);
   const wishLevel = .2;
   const cues = {
-    click: ["ok_click.wav", .25],          // every button, Purchase included
     transition: ["transition.wav", .2],    // the shop folds into the temple
     begin: ["game-start.wav", .26],        // the temple is ready for your hands
     pop: ["pop.wav", .24],                 // a click bursts the scene or a window
