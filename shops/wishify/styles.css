@@ -693,6 +693,130 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   background-image: url("assets/ui/minus.png");
 }
 
+
+/* The information panel spans the centre ten columns of the street grid. */
+#wish-info {
+  --info-inset: max(20px, 2.05cqw);
+  width: 76.875cqw;
+  max-width: calc(100vw - 24px);
+  max-height: min(93dvh, 53cqw);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: max(2px, .14cqw) solid #fffdf4;
+  border-radius: max(20px, 2.15cqw);
+  color: #4300b5;
+  background: #fffdf8;
+  box-shadow: 0 0 0 .15cqw #6900ed, .5cqw .64cqw #ee00b4, 0 1.6cqw 4cqw #29008285;
+  font-size: clamp(16px, 1.2cqw, 28px);
+  line-height: 1.36;
+}
+#wish-info[open] { display: flex; flex-direction: column; animation: gate-in .23s ease-out; }
+#wish-info::backdrop { background: #26005ab3; backdrop-filter: blur(.32cqw); }
+.info-canopy {
+  position: relative;
+  flex: none;
+  padding: max(12px, .96cqw) 0;
+  background: radial-gradient(ellipse 60% 130% at 50% 5%, #ff49cf, transparent 82%),
+              linear-gradient(#ff00bb 8%, #ea00be 48%, #7400f5);
+}
+.info-canopy h2 {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .82em;
+}
+.info-canopy img { width: clamp(145px, 14cqw, 350px); }
+.info-canopy h2::before, .info-canopy h2::after {
+  content: "";
+  width: .7em;
+  aspect-ratio: 1;
+  background: radial-gradient(white 20%, #e5ff44 62%);
+  clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
+}
+#close-info, .info-play li::before {
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(#fffff4, #dcf884 36%, #b7e44a 75%);
+  box-shadow: .065em .08em #330076;
+  color: #5200e9;
+}
+#close-info {
+  position: absolute;
+  right: var(--info-inset);
+  top: 50%;
+  translate: 0 -50%;
+  width: clamp(34px, 2.6cqw, 62px);
+  aspect-ratio: 1;
+  padding: 0;
+}
+#close-info::before, #close-info::after {
+  content: "";
+  position: absolute;
+  left: 24%;
+  top: 46%;
+  width: 52%;
+  height: 8%;
+  border-radius: 8px;
+  background: currentColor;
+  rotate: 45deg;
+}
+#close-info::after { rotate: -45deg; }
+#close-info:hover { filter: brightness(1.1); }
+#close-info:focus-visible { outline-color: white; }
+.info-scroll { overflow: auto; overscroll-behavior: contain; scrollbar-color: #ca00a8 #ffe6f9; }
+.info-scroll:focus-visible { outline: 2px solid #6900ef; outline-offset: -3px; }
+.info-columns { display: grid; grid-template-columns: 2fr 3fr; }
+.info-columns section { min-width: 0; padding: var(--info-inset); }
+.info-concept {
+  background: radial-gradient(ellipse 98% 64% at 0 100%, #ffadea, transparent 90%),
+              linear-gradient(145deg, #fffaf6, #ffe4f4 63%, #fff4fc);
+}
+.info-columns h3 {
+  font: 1.5em/1.12 var(--display-font);
+  color: #6900ef;
+  margin: 0 0 .7em;
+}
+.info-columns p, .info-play ol { margin: 0; }
+.info-columns p + p { margin-top: .9em; }
+.info-question { font: 1.95em/1.08 var(--display-font); text-wrap: balance; color: #6000d3; }
+.info-question em { font-style: normal; color: #d70091; }
+.info-play ol { list-style: none; padding: 0; counter-reset: wish-step; }
+.info-play li { counter-increment: wish-step; position: relative; padding-left: 2.45em; }
+.info-play li + li { margin-top: .78em; }
+.info-play li::before {
+  content: counter(wish-step);
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1.64em;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  font: 1.05em/1 var(--display-font);
+}
+.info-play .info-nav { margin-top: 1em; padding-top: .82em; border-top: 1px dashed #ac71ec; }
+.info-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55em 1.2em;
+  flex-wrap: wrap;
+  padding: .94em var(--info-inset);
+  background: #5b00df;
+  color: white;
+  font-size: max(14px, .88em);
+}
+.info-footer span:first-child { font: 1.1em/1.2 var(--display-font); color: #dfff57; }
+@container (max-width: 1100px) {
+  #wish-info { width: 92.5cqw; max-height: 93dvh; }
+}
+@container (max-width: 810px) {
+  .info-columns { grid-template-columns: 1fr; }
+  .info-question { font-size: 1.6em; }
+  .info-footer { display: grid; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .backdrop { width: 100%; }
   .manifesto {

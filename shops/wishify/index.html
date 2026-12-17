@@ -13,7 +13,7 @@
     <link rel="preload" as="image" href="assets/wish-motifs.svg" />
     <link rel="preload" as="image" href="assets/ui/gloss-hover.png" />
     <link rel="preload" as="image" href="assets/ui/lime.png" />
-    <link rel="stylesheet" href="styles.css?v=idna-grid-2" />
+    <link rel="stylesheet" href="styles.css?v=wish-info-1" />
     <link rel="stylesheet" href="wishes.css?v=idna-grid-2" />
     <link rel="stylesheet" href="ritual.css?v=idna-grid-2" />
     <script src="effects.js?v=portrait-1" defer></script>
@@ -26,7 +26,7 @@
     <script src="reflection.js?v=portrait-1" defer></script>
     <script src="overload.js?v=portrait-1" defer></script>
     <script src="prayer.js?v=portrait-1" defer></script>
-    <script src="boutique.js?v=portrait-1" defer></script>
+    <script src="boutique.js?v=wish-info-1" defer></script>
   </head>
   <body>
     <div class="shop-entrance" id="shop-entrance">
@@ -147,7 +147,7 @@
       <section class="popover" id="menu-panel" aria-label="Boutique menu" hidden>
         <div class="menu-actions">
           <button class="icon-button" id="search-toggle" type="button" aria-controls="search-field" aria-expanded="false" aria-label="Find a wish"></button>
-          <button class="icon-button" id="about" type="button" aria-label="About the boutique"></button>
+          <button class="icon-button" id="about" type="button" aria-label="About WISHIFY and how to play" title="About WISHIFY and how to play" aria-haspopup="dialog" aria-controls="wish-info"></button>
         </div>
         <input id="search-field" type="search" aria-label="Filter wishes" placeholder="Find a wish" hidden />
         <a class="pill pill-violet street-link" href="../../landing/index.html">Back to the street</a>
@@ -162,6 +162,36 @@
         <ul class="cart-items" id="cart-items"></ul>
         <button class="pill pill-violet" id="cart-browse" type="button">Browse wishes</button>
       </section>
+      <dialog id="wish-info" aria-labelledby="info-title">
+        <header class="info-canopy">
+          <h2 id="info-title"><img src="assets/wishify.svg" alt="WISHIFY" /></h2>
+          <button type="button" id="close-info" aria-label="Close WISHIFY information" autofocus></button>
+        </header>
+        <div class="info-scroll" tabindex="0" role="region" aria-label="About WISHIFY and how to play">
+          <div class="info-columns">
+            <section class="info-concept">
+              <h3>THE CONCEPT</h3>
+              <p class="info-question">Can a bottle of <em>LOVE</em> love you back?</p>
+              <p><strong>WISHIFY</strong> is an interactive, generative shop that sells seven wishes as perfume. It explores how advertising turns a longing for connection, confidence or calm into a reason to buy.</p>
+              <p>At first, you follow the products. Then pieces of them follow you. Accept a “free” refill and the fortune teller keeps making more. Each extra bottle still needs materials and packaging. How many will it take to feel satisfied?</p>
+            </section>
+            <section class="info-play">
+              <h3>HOW TO PLAY</h3>
+              <ol>
+                <li><strong>Hold a bottle</strong> to sample it. Release to select it, or try another. Click the dialogue to reveal the full message and replies.</li>
+                <li>Choose <strong>Click to claim</strong>. In the temple, bring your palms together on camera or hold the <strong>golden orb</strong> with your mouse or finger.</li>
+                <li>Try <strong>Double it for free</strong>. Wave or drag to distort the image. Click to make it burst. Lower both hands to finish, or choose <strong>View receipt</strong> if you’re playing without a camera.</li>
+                <li>Read your receipt and choose a way to meet that need without buying anything. Select <strong>Save PNG</strong> to keep your personalised portrait.</li>
+              </ol>
+              <p class="info-nav">Use the <strong>menu</strong> to change the sound or start a new session. Select the <strong>IDNA logo</strong> to return to the street.</p>
+            </section>
+          </div>
+          <footer class="info-footer">
+            <span>WISHIFY by Trần Thanh Tâm</span>
+            <span>All purchases are fictional. The camera is optional. Video stays on your device.</span>
+          </footer>
+        </div>
+      </dialog>
       <dialog id="entry" aria-labelledby="entry-title" aria-describedby="entry-note">
         <button type="button" id="close-entry" aria-label="Back to the shop">×</button>
         <svg class="entry-hands" viewBox="0 0 320 180" aria-hidden="true">

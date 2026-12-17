@@ -526,7 +526,7 @@ scene.addEventListener("click", event => {
   if (!event.target.closest(".top-controls, .popover")) showPanel(null);
 });
 document.addEventListener("keydown", event => {
-  if (event.key !== "Escape" || scene.inert || $("#entry").open || $("#portrait-view").open) return;
+  if (event.key !== "Escape" || scene.inert || scene.querySelector("dialog[open]")) return;
   if (!experience.hidden) return backToShop();
   if (locked) return;
   const activePanel = panels.find(button => button.getAttribute("aria-expanded") === "true");
@@ -557,10 +557,20 @@ $("#sound").addEventListener("click", event => {
   event.currentTarget.textContent = enabled ? "Sound on" : "Sound off";
   event.currentTarget.setAttribute("aria-pressed", String(enabled));
 });
+const info = $("#wish-info");
 $("#about").addEventListener("click", () => {
   showPanel(null);
-  $("#menu-toggle").focus();
-  explain();
+  // The trigger lives in a hidden menu. Return focus to the visible menu button.
+  $("#menu-toggle").focus({ preventScroll: true });
+  info.showModal();
+  info.querySelector(".info-scroll").scrollTop = 0;
+});
+$("#close-info").addEventListener("click", () => info.close());
+info.addEventListener("click", event => {
+  if (event.target !== info) return;
+  const rect = info.getBoundingClientRect();
+  if (event.clientX < rect.left || event.clientX > rect.right ||
+      event.clientY < rect.top || event.clientY > rect.bottom) info.close();
 });
 function resetSelection() {
   desire.reset();
