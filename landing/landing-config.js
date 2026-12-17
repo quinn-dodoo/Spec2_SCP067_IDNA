@@ -5,7 +5,7 @@ window.IDNA_STREET = {
   maxSpeed:560, acceleration:1600, friction:6.5,
   shops:[
     {id:'tam',name:"Wishify",member:'Trần Thanh Tâm',asset:"Tam's shop.svg",x:610,width:899,height:798,url:'../shops/wishify/index.html'},
-    {id:'hleo',name:'Reself',member:'Nguyễn Thanh Hoài Anh',asset:"Hleo's shop.svg",x:1625,width:850,height:803,url:null},
+    {id:'hleo',name:'Reself',member:'Nguyễn Thanh Hoài Anh',asset:"Hleo's shop.svg",x:1625,width:850,height:803,url:'../shops/reself/index.html'},
     {id:'nhan',name:"彩虹电器 - Rainbow Electronics",member:'Đặng Trí Nhân',asset:"Nhan's shop.svg",x:2535,width:848,height:737,url:null},
     {id:'qa',name:'The Serotonin Club',member:'Nguyễn Hoàng Quỳnh Anh',asset:"Qa's shop.svg",x:3465,width:1091,height:757,url:'../shops/serotonin/index.html'},
     {id:'nabi',name:'Repercussions',member:'Phan Bảo Như Minh',asset:"Nabi's shop.svg",x:4660,width:1187,height:863,url:null}
