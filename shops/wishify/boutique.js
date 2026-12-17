@@ -591,7 +591,7 @@ for (const id of ["#browse"]) {
 
 purchase.addEventListener("click", () => {
   if (locked || pressed) return;
-  wishEffects.cue(selected ? "claim" : "click");
+  wishEffects.cue("click");
   if (!selected) {
     ask(["Let’s find a wish you like first. Hold a bottle for a second, then let go.",
       "The Purchase button will light up. It’s part of the game and costs nothing."],
@@ -639,7 +639,7 @@ function enterTemple(wish,preview=false) {
   });
 }
 
-// Purchase and the free refill have their own sounds.
+// Purchase plays its click itself. The free refill has its own sound.
 document.addEventListener("click", event => {
   if (!event.isTrusted) return;
   const button = event.target.closest(".pill, .icon-button, .skip-intro, #close-info, #close-entry, .reconsider");

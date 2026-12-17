@@ -384,7 +384,7 @@ const prayer = (() => {
     granted=wish;blessings=1;
     refillReady=false;palmStart=separated=0;
     state="granted";room.dataset.phase=state;
-    wishEffects.cue("prize");
+    wishEffects.sound(wish, "purchase");
     result.querySelector(".verdict").textContent = "Congratulations! Your wish came true.";
     const titleNode = result.querySelector("h1");
     titleNode.textContent = title();

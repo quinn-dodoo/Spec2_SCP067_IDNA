@@ -16,17 +16,15 @@ Every sound is a WAV file in [sounds](sounds/), played through Web Audio. The fi
 | --- | --- |
 | `<wish>/wishify-<wish>-start.wav` | You start holding a bottle |
 | `<wish>/wishify-<wish>-sample.wav` | The sample is full |
-| `wishify-purchase.wav` | You enter the temple, or take the free refill |
+| `wishify-purchase.wav` | You enter the temple, the wish is granted, or you take the free refill |
 | `<wish>/wishify-<wish>-cast.wav` | The wish is cast |
 | `<wish>/wishify-<wish>-multiply.wav` | A burst, a closed window, or a factory copy |
 | `<wish>/wishify-<wish>-notify.wav` | Each notification window (at a random pitch) |
 | `<wish>/wishify-<wish>-advert.wav` | Adverts during the overload |
 | `<wish>/wishify-<wish>-overload.wav` | The system overload begins |
-| `ok_click.wav` | Menu, dialog and result buttons |
-| `challenge_click.wav` | **Purchase** / **Click to claim** |
+| `ok_click.wav` | Every button, **Purchase** included |
 | `transition.wav` | The shop folds into the temple |
 | `game-start.wav` | The temple is ready for your hands |
 | `pop.wav` | A click bursts the scene or a notification window |
-| `prize.wav` | The wish is granted |
 | `datamosh.wav` | The overload melt |
 | `notification_end.wav` | The noise stops and the receipt appears |
