@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 458.96 166.02">
+  <defs>
+    <style>
+      .cls-1 { fill: url(#linear-gradient-2); }
+      .cls-2 { fill: url(#linear-gradient-3); }
+      .cls-3 { fill: #002cff; }
+      .cls-4 { fill: url(#linear-gradient); }
+    </style>
+    <linearGradient id="linear-gradient" x1="229.48" y1="-160.29" x2="229.48" y2="94.83" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffdc00"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="229.48" y1="-1869.13" x2="229.48" y2="-163.57" gradientTransform="translate(0 -631.52) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset=".57" stop-color="#ff00c8"/>
+      <stop offset=".66" stop-color="#ff61dc"/>
+      <stop offset=".76" stop-color="#ffd1f5"/>
+      <stop offset=".8" stop-color="#fff"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-3" x1="229.48" y1="-1708.84" x2="229.48" y2="-258.4" xlink:href="#linear-gradient-2"/>
+  </defs>
+  <g id="Layer_4" data-name="Layer 4">
+    <g>
+      <polygon class="cls-4" points="458.96 24.83 0 24.83 26.77 0 432.19 0 458.96 24.83"/>
+      <polygon class="cls-1" points="385.71 0 73.25 0 73.54 166.02 385.42 166.02 385.71 0"/>
+      <polygon class="cls-2" points="406.02 24.83 52.95 24.83 73.54 166.02 385.42 166.02 406.02 24.83"/>
+      <polygon class="cls-3" points="73.25 24.83 52.95 24.83 73.25 0 73.25 0 73.25 24.83"/>
+      <polygon class="cls-3" points="385.71 24.83 406.02 24.83 385.71 0 385.71 0 385.71 24.83"/>
+    </g>
+  </g>
+</svg>

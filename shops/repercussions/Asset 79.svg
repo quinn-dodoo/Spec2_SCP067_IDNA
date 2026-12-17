@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440.9456 765.4828">
+  <defs>
+    <linearGradient id="linear-gradient" x1="413.7727" y1="382.7414" x2="482.7348" y2="382.7414" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff00c8"/>
+      <stop offset=".0994" stop-color="#ff2dd1"/>
+      <stop offset=".3231" stop-color="#ffa0ea"/>
+      <stop offset=".5" stop-color="#fff"/>
+      <stop offset=".5465" stop-color="#fff8fd"/>
+      <stop offset=".609" stop-color="#ffe7fa"/>
+      <stop offset=".6808" stop-color="#ffcbf3"/>
+      <stop offset=".7594" stop-color="#ffa4eb"/>
+      <stop offset=".8436" stop-color="#ff71e0"/>
+      <stop offset=".931" stop-color="#ff35d3"/>
+      <stop offset="1" stop-color="#ff00c8"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="482.7348" x2="551.6969" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-3" x1="551.6969" x2="620.659" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-4" x1="0" x2="68.9621" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-5" x1="68.9621" x2="137.9242" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-6" x1="137.9242" x2="206.8863" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-7" x1="206.8863" x2="275.8485" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-8" x1="275.8485" x2="344.8106" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-9" x1="344.8106" x2="413.7727" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-10" x1="619.415" x2="688.3771" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-11" x1="688.3771" x2="757.3392" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-12" x1="757.3392" x2="826.3014" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-13" x1="892.9807" x2="961.9429" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-14" x1="960.6988" x2="1029.6609" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-15" x1="1029.6609" x2="1098.6231" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-16" x1="1098.6231" x2="1167.5852" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-17" x1="1166.3412" x2="1235.3033" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-18" x1="1235.3033" x2="1304.2654" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-19" x1="1304.2654" x2="1373.2275" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-20" x1="1371.9835" x2="1440.9456" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-21" x1="826.3014" x2="895.2635" xlink:href="#linear-gradient"/>
+  </defs>
+  <g id="Layer_4" data-name="Layer 4">
+    <rect x="413.7727" width="68.9621" height="765.4828" fill="url(#linear-gradient)"/>
+    <rect x="482.7348" width="68.9621" height="765.4828" fill="url(#linear-gradient-2)"/>
+    <rect x="551.6969" width="68.9621" height="765.4828" fill="url(#linear-gradient-3)"/>
+    <rect width="68.9621" height="765.4828" fill="url(#linear-gradient-4)"/>
+    <rect x="68.9621" width="68.9621" height="765.4828" fill="url(#linear-gradient-5)"/>
+    <rect x="137.9242" width="68.9621" height="765.4828" fill="url(#linear-gradient-6)"/>
+    <rect x="206.8863" width="68.9621" height="765.4828" fill="url(#linear-gradient-7)"/>
+    <rect x="275.8485" width="68.9621" height="765.4828" fill="url(#linear-gradient-8)"/>
+    <rect x="344.8106" width="68.9621" height="765.4828" fill="url(#linear-gradient-9)"/>
+    <rect x="619.415" width="68.9621" height="765.4828" fill="url(#linear-gradient-10)"/>
+    <rect x="688.3771" width="68.9621" height="765.4828" fill="url(#linear-gradient-11)"/>
+    <rect x="757.3392" width="68.9621" height="765.4828" fill="url(#linear-gradient-12)"/>
+    <rect x="892.9807" width="68.9621" height="765.4828" fill="url(#linear-gradient-13)"/>
+    <rect x="960.6988" width="68.9621" height="765.4828" fill="url(#linear-gradient-14)"/>
+    <rect x="1029.6609" width="68.9621" height="765.4828" fill="url(#linear-gradient-15)"/>
+    <rect x="1098.6231" width="68.9621" height="765.4828" fill="url(#linear-gradient-16)"/>
+    <rect x="1166.3412" width="68.9621" height="765.4828" fill="url(#linear-gradient-17)"/>
+    <rect x="1235.3033" width="68.9621" height="765.4828" fill="url(#linear-gradient-18)"/>
+    <rect x="1304.2654" width="68.9621" height="765.4828" fill="url(#linear-gradient-19)"/>
+    <rect x="1371.9835" width="68.9621" height="765.4828" fill="url(#linear-gradient-20)"/>
+    <rect x="826.3014" width="68.9621" height="765.4828" fill="url(#linear-gradient-21)"/>
+  </g>
+</svg>

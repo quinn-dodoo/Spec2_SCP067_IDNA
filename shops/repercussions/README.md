@@ -1,7 +1,15 @@
 # Repercussions
 
-Owner: Phan Bảo Như Minh. This experience has not been uploaded yet.
+An interactive p5.js clock about SDG 12: Responsible Consumption and Production.
+The reception introduces the artwork; the clock and cart respond to the
+visitor's actions. The original design assets and Illustrator source are kept
+in this folder.
 
-Upload your existing website here, with `index.html` and its CSS, JavaScript, assets, fonts and optional audio. Keep all paths relative and work only in this folder on branch `shop/repercussions`. Do not upload a nested `.git` folder or `node_modules`.
+Open `index.html` through a local web server, or enter from the IDNA street.
+The logo in either view returns to the street. When entered from the street,
+the return link restores the visitor's position and camera.
 
-The landing storefront remains Coming Soon (`url: null`). Once your entry page exists and works, request a reviewed change to `landing/landing-config.js` setting its URL to `../shops/repercussions/index.html`. See [the contribution guide](../../CONTRIBUTING.md) for branches, pull requests and returning to the street.
+All supplied artwork, brand fonts and the p5.js 1.11.1 runtime are local and use relative
+paths, so the shop works beneath the repository's GitHub Pages path. The
+runtime is under the LGPL 2.1; see `vendor/LICENSE.txt`. The Illustrator file
+is a source design file, not loaded by the website.

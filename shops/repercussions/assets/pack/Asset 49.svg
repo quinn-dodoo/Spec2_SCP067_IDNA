@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 173 173">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #ffdc00;
+      }
+    </style>
+  </defs>
+  <g id="Layer_4" data-name="Layer 4">
+    <g>
+      <rect class="cls-1" x="83.5" width="6" height="6"/>
+      <rect class="cls-1" x="83.5" y="167" width="6" height="6"/>
+      <rect class="cls-1" x="142.54" y="24.46" width="6" height="6" transform="translate(23.21 110.96) rotate(-45)"/>
+      <rect class="cls-1" x="24.46" y="142.54" width="6" height="6" transform="translate(-94.87 62.04) rotate(-45)"/>
+      <rect class="cls-1" x="167" y="83.5" width="6" height="6"/>
+      <rect class="cls-1" y="83.5" width="6" height="6"/>
+      <rect class="cls-1" x="142.54" y="142.54" width="6" height="6" transform="translate(-60.29 145.54) rotate(-45)"/>
+      <rect class="cls-1" x="24.46" y="24.46" width="6" height="6" transform="translate(-11.37 27.46) rotate(-45)"/>
+      <rect class="cls-1" x="114.08" y="5.8" width="6" height="6" transform="translate(66.01 114.53) rotate(-68.51)"/>
+      <rect class="cls-1" x="52.92" y="161.2" width="6" height="6" transform="translate(-117.35 156.08) rotate(-68.51)"/>
+      <rect class="cls-1" x="160.07" y="50.19" width="6" height="6" transform="translate(-7.68 69.47) rotate(-23.51)"/>
+      <rect class="cls-1" x="6.93" y="116.81" width="6" height="6" transform="translate(-46.98 13.91) rotate(-23.51)"/>
+      <rect class="cls-1" x="161.2" y="114.08" width="6" height="6" transform="translate(-4.89 226.99) rotate(-68.51)"/>
+      <rect class="cls-1" x="5.8" y="52.92" width="6" height="6" transform="translate(-46.45 43.63) rotate(-68.51)"/>
+      <rect class="cls-1" x="116.81" y="160.07" width="6" height="6" transform="translate(-55.11 61.34) rotate(-23.51)"/>
+      <rect class="cls-1" x="50.19" y="6.93" width="6" height="6" transform="translate(.45 22.04) rotate(-23.51)"/>
+      <path class="cls-1" d="M86.5,52.73c18.35,0,33.23,14.88,33.23,33.23s-14.88,33.23-33.23,33.23-33.23-14.88-33.23-33.23C53.27,67.61,68.15,52.73,86.5,52.73ZM86.5,68.31c-9.75,0-17.65,7.9-17.65,17.65,0,9.75,7.9,17.65,17.65,17.66,9.75,0,17.65-7.91,17.65-17.66S96.25,68.31,86.5,68.31Z"/>
+      <rect class="cls-1" x="80.27" y="14.31" width="11.42" height="47.77"/>
+      <rect class="cls-1" x="80.27" y="110.89" width="11.42" height="47.77"/>
+      <rect class="cls-1" x="110.39" y="80.77" width="47.77" height="11.42"/>
+      <rect class="cls-1" x="13.81" y="80.77" width="47.77" height="11.42"/>
+      <rect class="cls-1" x="114.41" y="96.74" width="11.42" height="47.77" transform="translate(-50.11 120.27) rotate(-45)"/>
+      <rect class="cls-1" x="46.12" y="28.45" width="11.42" height="47.77" transform="translate(-21.82 51.98) rotate(-45)"/>
+      <rect class="cls-1" x="27.95" y="114.91" width="47.77" height="11.42" transform="translate(-70.11 71.98) rotate(-45)"/>
+      <rect class="cls-1" x="96.24" y="46.62" width="47.77" height="11.42" transform="translate(-1.82 100.27) rotate(-45)"/>
+      <path class="cls-1" d="M86.5,6c44.74,0,81,36.26,81,81s-36.26,81-81,81S5.5,131.74,5.5,87,41.76,6,86.5,6ZM86.5,16.41c-38.98,0-70.59,31.61-70.59,70.59s31.61,70.59,70.59,70.59,70.59-31.61,70.59-70.59S125.48,16.41,86.5,16.41Z"/>
+    </g>
+  </g>
+</svg>

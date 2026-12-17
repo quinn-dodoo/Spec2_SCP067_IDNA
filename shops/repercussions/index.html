@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Consumption Clock — SDG 12</title>
+    <link rel="stylesheet" href="style.css?rev=59" />
+    <script src="vendor/p5.min.js"></script>
+  </head>
+  <body>
+    <section id="recep-screen" aria-label="Reception">
+      <header id="recep-top-bar">
+        <h1 class="recep-brand">
+          <a href="../../landing/index.html" data-back-to-street aria-label="Back to the IDNA street"><img src="Asset 5.svg" alt="Repercussions" /></a>
+          <span>Repercussions</span>
+        </h1>
+        <div class="recep-utilities" aria-label="Reception controls">
+          <button type="button" class="icon-button" data-recep-info aria-label="Project information">
+            <img src="assets/pack/Asset 10.svg" alt="" />
+            <span class="info-glyph" aria-hidden="true">i</span>
+          </button>
+          <button type="button" class="icon-button" data-recep-menu aria-label="Open menu">
+            <img src="assets/pack/Asset 35.svg" alt="" />
+          </button>
+        </div>
+      </header>
+      <div class="recep-background" aria-hidden="true"></div>
+      <div class="recep-content">
+        <div class="recep-stage" aria-label="Reception area">
+          <img class="recep-cabinet" src="Asset 83.svg" alt="Reception shelf" />
+          <img id="recep-desk" class="recep-desk-asset" src="Asset 81.svg" alt="Reception desk" />
+          <img class="recep-receptionist" src="Asset 82.svg" alt="Receptionist" />
+        </div>
+      </div>
+      <section id="recep-chat" hidden aria-label="Receptionist message">
+        <img src="Asset 6.svg" alt="" />
+        <p id="recep-chat-message" aria-live="polite"></p>
+      </section>
+      <section id="recep-reply" hidden aria-label="Reception reply">
+        <img src="Asset 8.svg" alt="" />
+        <p id="recep-reply-message"></p>
+      </section>
+      <aside id="recep-invitation" hidden aria-label="Artwork invitation">
+        <header class="recep-invitation-header" data-recep-drag-handle><h2>Take a look</h2></header>
+        <div class="recep-invitation-body">
+          <p>Let’s take a look at what’s here.</p>
+          <div class="recep-invitation-actions">
+            <button type="button" data-recep-enter>Let’s go</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+    <div id="artwork-screen" hidden>
+    <header id="top-bar">
+      <h1 id="brand-mark">
+        <a href="../../landing/index.html" data-back-to-street aria-label="Back to the IDNA street"><img src="Asset 5.svg" alt="Repercussions" /></a>
+        <span>Repercussions</span>
+      </h1>
+      <button type="button" id="header-reset" data-back aria-label="Back to reception">
+        <span>Back</span>
+      </button>
+      <button type="button" id="cycle-view" aria-label="Change clock view">
+        <span>Change view</span>
+      </button>
+    </header>
+    <div id="utility-controls" aria-label="Utility controls">
+      <button type="button" class="icon-button" data-cart aria-label="Shopping cart">
+        <img src="assets/pack/Asset 36.svg" alt="" />
+        <span id="cart-count">0</span>
+      </button>
+      <button type="button" class="icon-button" data-info aria-label="Project information">
+        <img src="assets/pack/Asset 10.svg" alt="" />
+        <span class="info-glyph" aria-hidden="true">i</span>
+      </button>
+      <button type="button" class="icon-button" data-menu aria-label="Open menu">
+        <img src="assets/pack/Asset 35.svg" alt="" />
+      </button>
+    </div>
+    <aside id="info-panel" hidden aria-label="Project information">
+      <header class="info-panel-header" data-info-drag-handle>
+        <h2>Project information</h2>
+        <button type="button" data-info-close aria-label="Close project information">x</button>
+      </header>
+      <article class="info-panel-content">
+        <section>
+          <h3>01 — PROJECT INFORMATION</h3>
+          <h4>Project Title</h4>
+          <p>Repercussions</p>
+          <h4>Student Name</h4>
+          <p>Nguyễn Thanh Hoài Anh</p>
+          <h4>Group Name</h4>
+          <p>SCP_067</p>
+          <h4>Group Members</h4>
+          <ul>
+            <li>Trần Thanh Tâm</li>
+            <li>Nguyễn Thanh Hoài Anh</li>
+            <li>Phan Bảo Như Minh</li>
+            <li>Nguyễn Hoàng Quỳnh Anh</li>
+            <li>Đặng Trí Nhân</li>
+          </ul>
+          <h4>Course Code</h4>
+          <p>COMM2754</p>
+          <h4>Course Name</h4>
+          <p>Digital Media Specialization 1</p>
+          <h4>Academic Term</h4>
+          <p>26t3</p>
+          <h4>Affiliation</h4>
+          <p>RMIT University Vietnam, Saigon South Campus, School of Communication and Design, Digital Media Program</p>
+          <h4>Date</h4>
+          <p>15/12/2026</p>
+        </section>
+
+        <section>
+          <h3>02 — SUSTAINABLE DEVELOPMENT GOAL</h3>
+          <h4>SDG 12: Responsible Consumption and Production</h4>
+          <h4>UN Description:</h4>
+          <p>Goal 12 is about ensuring sustainable consumption and production patterns, which is key to protecting the livelihoods of current and future generations.</p>
+          <p>Our planet is running out of resources while our population continues to grow. If the global population reaches 9.8 billion by 2050, we would need the equivalent of almost three planets to sustain our current lifestyles.</p>
+          <a href="https://sdgs.un.org/goals/goal12" target="_blank" rel="noreferrer">UN Sustainable Development Goal 12 ↗</a>
+        </section>
+
+        <section>
+          <h3>03 — SELECTED QUOTE</h3>
+          <blockquote>“The things you own end up owning you.”</blockquote>
+          <p>Chuck Palahniuk — <em>Fight Club</em> (1996)</p>
+        </section>
+
+        <section>
+          <h3>04 — CONCEPT &amp; CALL TO ACTION</h3>
+          <p>Repercussions is an interactive generative clock about the rhythm and consequences of consumption.</p>
+          <p>On the front face, selected hour positions are represented by everyday goods instead of numbers. Users can adjust the minute hand to move the hour hand towards the next item they want to purchase. When a good is selected, it flies into the cart.</p>
+          <p>On the back face, connected gears represent the repercussions of those purchasing decisions. As the clock is pushed faster, the gear system is forced to rotate faster too, visualising how one act of consumption can trigger a wider chain of consequences.</p>
+          <h4>CALL TO ACTION</h4>
+          <p>Recognise the pattern. Question the consumption. Redefine your worth beyond material possessions.</p>
+        </section>
+      </article>
+    </aside>
+    <aside id="cart-drawer" hidden aria-label="My cart">
+      <header class="cart-drawer-header" data-cart-drag-handle>
+        <h2>My cart</h2>
+        <button type="button" data-cart-close aria-label="Close cart">x</button>
+      </header>
+      <ul id="cart-items"></ul>
+      <p class="cart-empty-note" hidden>Your cart is empty.</p>
+      <footer class="cart-summary">
+        <div><span>Subtotal</span><strong id="cart-subtotal">0</strong></div>
+        <div><span>Demo voucher</span><strong>0</strong></div>
+        <div class="cart-summary-total"><span>Total</span><strong id="cart-final-total">0</strong></div>
+        <div class="cart-drawer-actions">
+          <button type="button" data-cart-checkout>Checkout</button>
+          <button type="button" data-cart-drop>Drop all items</button>
+        </div>
+      </footer>
+      <span id="cart-total" hidden>0</span>
+    </aside>
+    <section id="consumption-alert" hidden aria-live="polite" aria-label="Consumption warning">
+      <img src="assets/pack/Asset 72.svg" alt="Consumption warning chat illustration" />
+      <p id="consumption-alert-message"></p>
+    </section>
+    <section id="artwork-blue-chat" hidden aria-label="Artwork dialogue">
+      <img src="Asset 9.svg" alt="" />
+      <p id="artwork-blue-chat-message" aria-live="polite"></p>
+    </section>
+    <main id="app">
+      <div id="canvas-holder"></div>
+    </main>
+    </div>
+    <script src="sketch.js"></script>
+  </body>
+</html>

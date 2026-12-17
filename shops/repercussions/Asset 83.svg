@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 712.3707 646.7509">
+  <defs>
+    <linearGradient id="linear-gradient" x1="356.1853" y1="255.7583" x2="356.1853" y2="634.7986" gradientUnits="userSpaceOnUse">
+      <stop offset=".3978" stop-color="#ff00c8"/>
+      <stop offset=".4114" stop-color="#ff0aca"/>
+      <stop offset=".5243" stop-color="#ff60dc"/>
+      <stop offset=".624" stop-color="#ffa4eb"/>
+      <stop offset=".7067" stop-color="#ffd5f6"/>
+      <stop offset=".7693" stop-color="#fff3fc"/>
+      <stop offset=".8046" stop-color="#fff"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" y1="71.0279" y2="450.0682" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient-3" y1="-112.925" y2="266.1153" xlink:href="#linear-gradient"/>
+  </defs>
+  <g id="Layer_4" data-name="Layer 4">
+    <g>
+      <rect x="597.2239" y="602.667" width="3.5722" height="4.3534" fill="#002cff"/>
+      <rect x="40.0118" width="632.3471" height="646.7509" fill="#abe60f"/>
+      <rect x="40.1925" width="8.945" height="646.7509" fill="#ffdc00"/>
+      <rect x="663.4139" width="8.945" height="646.7509" fill="#ffdc00"/>
+      <rect x="347.7077" y="-304.805" width="10.9012" height="620.5111" transform="translate(358.6089 -347.7077) rotate(90)" fill="#ffdc00"/>
+      <polygon points="712.3707 530.8033 0 530.8033 41.555 493.907 670.8157 493.907 712.3707 530.8033" fill="url(#linear-gradient)"/>
+      <polygon points="712.3707 346.0729 0 346.0729 41.555 309.1766 670.8157 309.1766 712.3707 346.0729" fill="url(#linear-gradient-2)"/>
+      <polygon points="712.3707 162.12 0 162.12 41.555 125.2237 670.8157 125.2237 712.3707 162.12" fill="url(#linear-gradient-3)"/>
+      <polygon points="49.1375 169.9256 49.1375 193.3424 25.1256 169.9256 49.1375 169.9256" fill="#ffdc00"/>
+      <polygon points="49.1375 353.7548 49.1375 377.1716 25.1256 353.7548 49.1375 353.7548" fill="#ffdc00"/>
+      <polygon points="49.1375 538.6089 49.1375 562.0257 25.1256 538.6089 49.1375 538.6089" fill="#ffdc00"/>
+      <polygon points="663.5702 170.5004 663.5701 193.9171 687.582 170.5004 663.5702 170.5004" fill="#ffdc00"/>
+      <polygon points="663.5702 354.3295 663.5701 377.7463 687.582 354.3295 663.5702 354.3295" fill="#ffdc00"/>
+      <polygon points="663.5702 539.1836 663.5701 562.6004 687.582 539.1836 663.5702 539.1836" fill="#ffdc00"/>
+      <rect x="350.7347" y="-188.6147" width="10.9012" height="712.3707" transform="translate(523.7559 -188.6147) rotate(90)" fill="#6000ff"/>
+      <rect x="350.7347" y="-4.6618" width="10.9012" height="712.3707" transform="translate(707.7088 -4.6618) rotate(90)" fill="#6000ff"/>
+      <rect x="350.7347" y="180.0686" width="10.9012" height="712.3707" transform="translate(892.4392 180.0686) rotate(90)" fill="#6000ff"/>
+    </g>
+  </g>
+</svg>

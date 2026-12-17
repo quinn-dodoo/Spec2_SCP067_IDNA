@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1443.9765 299.0069">
+  <defs>
+    <linearGradient id="linear-gradient" x1="723.9765" y1="425.4149" x2="723.9765" y2="-73.1553" gradientUnits="userSpaceOnUse">
+      <stop offset=".3978" stop-color="#6000ff"/>
+      <stop offset=".4114" stop-color="#660aff"/>
+      <stop offset=".5243" stop-color="#9c60ff"/>
+      <stop offset=".624" stop-color="#c6a4ff"/>
+      <stop offset=".7067" stop-color="#e5d5ff"/>
+      <stop offset=".7693" stop-color="#f7f3ff"/>
+      <stop offset=".8046" stop-color="#fff"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="720" y1="-217.5319" x2="720" y2="128.6944" gradientUnits="userSpaceOnUse">
+      <stop offset=".3978" stop-color="#ff00c8"/>
+      <stop offset=".4114" stop-color="#ff0aca"/>
+      <stop offset=".5243" stop-color="#ff60dc"/>
+      <stop offset=".624" stop-color="#ffa4eb"/>
+      <stop offset=".7067" stop-color="#ffd5f6"/>
+      <stop offset=".7693" stop-color="#fff3fc"/>
+      <stop offset=".8046" stop-color="#fff"/>
+    </linearGradient>
+  </defs>
+  <g id="Layer_4" data-name="Layer 4">
+    <g>
+      <rect x="3.9765" y="32.858" width="1440" height="266.1489" fill="url(#linear-gradient)"/>
+      <polygon points="1440 33.7021 0 33.7021 84 0 1356 0 1440 33.7021" fill="url(#linear-gradient-2)"/>
+    </g>
+  </g>
+</svg>
