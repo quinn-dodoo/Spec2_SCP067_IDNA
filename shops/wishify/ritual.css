@@ -83,8 +83,8 @@
 }
 @keyframes cue-in { 0%,100% { opacity:0 } 11%,84% {opacity:1} }
 .prayer-cue svg { width: 23%; filter: drop-shadow(0 0 .8cqw #ff73e2); }
-.palm-left { animation: join-palms 1.78s cubic-bezier(.22,.55,.28,1) infinite; transform-origin: 118px 140px; }
-@keyframes join-palms { 0%,100% {transform:translateX(-31px) rotate(-14deg)} 39%,78% {transform:translateX(1.8px)} }
+.palm-left { animation: join-palms 1.78s cubic-bezier(.22,.55,.28,1) infinite; }
+@keyframes join-palms { 0%,100% {transform:translateX(-32px)} 39%,78% {transform:translateX(0)} }
 .cue-copy { display: grid; gap: .66cqw; margin-top: .8cqw; text-shadow: 0 .1cqw .24cqw #410096, 0 0 .85cqw #5600df; }
 .cue-copy strong { font: 2.65cqw/1.12 var(--display-font); }
 .cue-copy span { font-size: 1.68cqw; }
