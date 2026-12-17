@@ -1,51 +1,48 @@
 # IDNA — SCP 067
 
-A shared interactive shopping street exploring identity, consumer culture and overconsumption. Each shop holds a team member's individual experience.
+An interactive shopping street exploring identity and consumption. Only the shared landing page and **The Serotonin Club** are implemented. The other four storefronts show Coming Soon until their owners upload their experiences.
 
-**COMM2754 · Digital Media Specialization 1 · RMIT University Vietnam · 26t3**
+Public homepage: https://quinn-dodoo.github.io/Spec2_SCP067_IDNA/
 
-## Run the website
+## Structure
 
-Open `index.html` in a browser to enter the street. No build step or package installation is required. For local development, serve the repository with a static web server, for example:
-
-```sh
-python3 -m http.server 8000
+```text
+index.html                 → landing/index.html
+landing/                   shared street, loading screen, movement and navigation
+  index.html
+  landing.css
+  landing.js
+  landing-config.js
+shops/
+  serotonin/               complete existing experience, local assets, tests, vendor library
+  wishify/                 README-only placeholder
+  reself/                  README-only placeholder
+  rainbow-electronics/     README-only placeholder
+  repercussions/           README-only placeholder
+shared/                    shared fonts.css and fonts/
+edited-media/assets/       original SVG exports used by the street and Serotonin
+designed-sounds/           existing Serotonin audio and provenance
+docs/                      handoff, structure and verification notes
+CONTRIBUTING.md             team workflow and street return integration
+.nojekyll                  static GitHub Pages support
 ```
 
-Then visit `http://localhost:8000/`. Keep the folder structure intact so artwork, audio and fonts resolve correctly. The viewport scales a 1920 × 1080 composition; the street world is 6051 × 1080.
+SVG exports and audio remain in their original folders to avoid needless asset moves. Serotonin-specific runtime images, scripts, vendor files and licenses live inside `shops/serotonin/`. Both completed experiences use the same shared font files.
 
-Hold **← / →** to skate. Release to coast and stop. A nearby shop glows; press **Space** or its on-screen name to enter. The Info button contains the project statement; the menu explains how to play.
+## Owners
 
-## Shops
-
-| Experience | Team member | Status / location |
+| Shop | Member | Folder |
 | --- | --- | --- |
-| Wishify | Trần Thanh Tâm | Add experience in `shops/wishify/` |
-| Reself | Nguyễn Thanh Hoài Anh | Add experience in `shops/reself/` |
-| 彩虹电器 - Rainbow Electronics | Đặng Trí Nhân | Add experience in `shops/rainbow-electronics/` |
-| The Serotonin Club | Nguyễn Hoàng Quỳnh Anh | Connected: `code/index.html` |
-| Repercussions | Phan Bảo Như Minh | Add experience in `shops/repercussions/` |
+| Wishify | Trần Thanh Tâm | `shops/wishify/` |
+| Reself | Nguyễn Thanh Hoài Anh | `shops/reself/` |
+| 彩虹电器 - Rainbow Electronics | Đặng Trí Nhân | `shops/rainbow-electronics/` |
+| The Serotonin Club | Nguyễn Hoàng Quỳnh Anh | `shops/serotonin/` |
+| Repercussions | Phan Bảo Như Minh | `shops/repercussions/` |
 
-The four unconnected storefronts currently show a Coming soon panel. Their routes stay unset until each experience is added.
+## Preview and hosting
 
-## Team contributions
+From the repository root, run `python3 -m http.server 8000`, then open http://localhost:8000/. No framework or build step is required. Root `index.html` redirects to `landing/index.html`. GitHub Pages uses **main**, **/(root)**; keep `.nojekyll`. A feature branch does not change the public site until reviewed and merged into main.
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before uploading your shop. Work in your own shop folder and branch; open a pull request so the shared street stays working. The repository owner must grant collaborators access before they can push branches here.
+All site paths are relative so they work beneath `/Spec2_SCP067_IDNA/`. Only Serotonin has an active URL in `landing/landing-config.js`. See [CONTRIBUTING.md](CONTRIBUTING.md) before uploading a shop or changing shared files.
 
-- `index.html` — entry point, opens the team landing page.
-- `code/landing.html`, `landing.css`, `landing.js` — shared street and UI.
-- `code/landing-config.js` — shop names, storefront positions and links.
-- `code/index.html` and the other existing code files — Serotonin interior and generative artwork.
-- `code/assets/`, `edited-media/assets/`, `designed-sounds/` — existing site assets; preserve their relative paths.
-- `shops/` — independent teammate experiences.
-- `docs/serotonin-handoff.md` — detailed implementation and earlier validation notes.
-
-Large raw source media, submission archives and local screenshots are intentionally excluded from Git. The supplied SVG exports and the runtime images/audio needed by the website are included.
-
-## Optional GitHub Pages hosting
-
-The site is ready for static hosting. To publish from this repository, the owner can select **Settings → Pages → Deploy from a branch → main → / (root)**. `.nojekyll` keeps the static assets intact. Pushing the repository alone does not enable Pages.
-
-## Credits and licenses
-
-See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for supplied artwork, fonts, original audio, p5.js and AI-assisted development credits. The existing code license is preserved in [LICENSE](LICENSE); it does not relicense artwork or third-party assets.
+Existing third-party attribution and licenses are preserved in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), `LICENSE` and `shops/serotonin/licenses/`.

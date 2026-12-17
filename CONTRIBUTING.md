@@ -1,54 +1,64 @@
-# Adding your shop to IDNA
+# Contributing to IDNA
 
-## 1. Work on your own branch
+## Work in your own shop
 
-After the repository owner adds your GitHub account as a collaborator:
+Choose your folder and branch:
+
+| Owner | Folder | Branch |
+| --- | --- | --- |
+| Quỳnh Anh | `shops/serotonin/` | `shop/serotonin` |
+| Thanh Tâm | `shops/wishify/` | `shop/wishify` |
+| Hoài Anh | `shops/reself/` | `shop/reself` |
+| Trí Nhân | `shops/rainbow-electronics/` | `shop/rainbow-electronics` |
+| Bảo Như Minh | `shops/repercussions/` | `shop/repercussions` |
+
+The four unfinished folders contain instructions only. Upload your existing website there: `index.html`, CSS, JavaScript, `assets/`, `fonts/` and optional `audio/`. Your internal layout can vary. Use relative URLs such as `assets/image.svg`, never `/assets/image.svg`. Do not upload nested `.git`, `node_modules`, secrets or submission ZIPs.
+
+## Branch, commit, push and review
+
+First clone the repository, or pull the latest main in your existing clone. Example for Wishify (substitute your folder and branch):
 
 ```sh
 git clone https://github.com/quinn-dodoo/Spec2_SCP067_IDNA.git
 cd Spec2_SCP067_IDNA
-git switch -c shop/your-shop-name
+git switch main
+git pull --ff-only origin main
+git switch -c shop/wishify
+# Copy your website into shops/wishify/, then preview it.
+git add shops/wishify
+git commit -m "Add Wishify experience"
+git push -u origin shop/wishify
 ```
 
-If you already cloned it, pull the latest `main` before creating your branch. Use a pull request for review instead of overwriting shared files or force-pushing.
+On GitHub choose **Compare & pull request**, base **main**, compare your branch. Describe the changes and tests, attach screenshots if helpful, and request a teammate's review. Do not push directly to main or merge automatically. For an existing branch use `git switch shop/wishify` instead of creating it again. Collaborators need repository write access from the owner; this refactor does not change permissions.
 
-## 2. Put your experience in its own folder
+Modify only your own shop folder by default. Changes to `landing/`, `shared/`, `edited-media/assets/`, navigation or another member's work require team review. Keep the existing storefront artwork.
 
-Use the folder matching your shop:
+## Connect a completed shop
 
-- `shops/wishify/`
-- `shops/reself/`
-- `shops/rainbow-electronics/`
-- `shops/repercussions/`
+After your `index.html` actually exists, include a reviewed change to **only your entry's `url`** in `landing/landing-config.js`:
 
-Place your entry page at `index.html` inside that folder. Include your own CSS, JavaScript, images, fonts and audio underneath it. Use relative asset paths such as `assets/image.svg`; avoid paths starting with `/`, which break when the repository is hosted below a GitHub Pages project path. Do not copy a nested `.git` folder, `node_modules`, raw video exports or submission ZIP files into the repository.
-
-Keep existing shared `code/`, `edited-media/` and `designed-sounds/` files unchanged unless the team agrees on an integration change. Serotonin already lives in `code/index.html`; it does not need to move.
-
-## 3. Connect the storefront
-
-Change only your shop's `url` in `code/landing-config.js`, leaving its ID and position intact:
-
-| Shop ID | URL, relative to `code/landing.html` |
+| ID | Intended URL relative to landing/index.html |
 | --- | --- |
-| `tam` | `../shops/wishify/index.html` |
-| `hleo` | `../shops/reself/index.html` |
-| `nhan` | `../shops/rainbow-electronics/index.html` |
-| `nabi` | `../shops/repercussions/index.html` |
+| tam | `../shops/wishify/index.html` |
+| hleo | `../shops/reself/index.html` |
+| nhan | `../shops/rainbow-electronics/index.html` |
+| qa | `../shops/serotonin/index.html` (already active) |
+| nabi | `../shops/repercussions/index.html` |
 
-Do this after your entry page exists. Until then, keep `url:null` so the visitor sees the Coming soon panel instead of a broken page.
+Keep the other unfinished entries `url: null`. Preserve IDs, names, coordinates, sizes, artwork and ordering. Null entries open the existing Coming Soon panel.
 
-## 4. Return to the street
+## Return to the same street location
 
-The street adds `streetX` and `streetCamera` to the entry URL. Use the bounded numeric values when constructing your return link; this keeps the visitor at the same shop:
+Landing adds `streetX`, `streetCamera` and `returnTo` query parameters when entering a shop. Serotonin already restores the position. Future shops can use this at their top-level `index.html`:
 
 ```html
-<a id="back-to-street" href="../../code/landing.html">Back to the street</a>
+<a id="back-to-street" href="../../landing/index.html">Back to the street</a>
 <script>
 const params = new URLSearchParams(location.search);
+const back = new URL('../../landing/index.html', location.href);
 const x = Number(params.get('streetX'));
 const camera = Number(params.get('streetCamera'));
-const back = new URL('../../code/landing.html', location.href);
 if (params.has('streetX') && Number.isFinite(x)) {
   back.hash = new URLSearchParams({
     x: String(Math.max(65, Math.min(5986, x))),
@@ -59,24 +69,10 @@ document.getElementById('back-to-street').href = back.href;
 </script>
 ```
 
-Use the group logo as a second return control if your layout includes it. The street also supplies `returnTo` for advanced integrations; do not blindly navigate to an arbitrary URL received from a query string.
+Use this same destination for your group logo. Construct the known local landing URL rather than blindly navigating to arbitrary `returnTo` input. If your experience has nested pages, carry the coordinates through navigation and adjust the relative path. Direct visits without coordinates return to the start of the street.
 
-## 5. Check and submit
+## Check before requesting review
 
-Run a static server from the repository root and check:
+Run `python3 -m http.server 8000` from the repository root. Check street → your shop → street, including position/camera restoration. Check arrows, Space, responsive panels, images/fonts/audio, and browser console/network errors. Also serve the repository beneath `/Spec2_SCP067_IDNA/` to catch absolute-path mistakes. Never activate another shop's URL before its entry page exists.
 
-- The landing page opens and your storefront still glows.
-- Space opens your experience with all its images and sounds.
-- Your exit returns to the correct street position.
-- The experience works in a smaller browser window.
-- Other shops still open correctly.
-
-Then commit only your intended files and push your branch:
-
-```sh
-git add shops/your-shop-folder code/landing-config.js
-git commit -m "Add my shop experience"
-git push -u origin shop/your-shop-name
-```
-
-Open a pull request into `main`. Do not include passwords, API keys or personal configuration files.
+The executable structure regression test is `docs/tests/project-structure.cjs`. It accepts `BASE_URL`, `PLAYWRIGHT_MODULE` and `BROWSER_EXECUTABLE` environment variables. Historical Serotonin tests live in `shops/serotonin/tests/`; some record earlier design requirements and are not a current full-suite contract.
