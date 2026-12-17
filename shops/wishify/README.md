@@ -7,3 +7,26 @@ From the repository root, run `python3 -m http.server 8000` and open [the street
 Hold a bottle to sample it. Choose **Click to claim** and either join your palms with camera tracking enabled or hold the golden orb. A free refill starts the factory. Move to distort the scene, then pause or lower both hands to see the receipt. **Save PNG** downloads your portrait. The IDNA logo and **Back to the street** links restore your position.
 
 This is a static site. It uses the team's shared fonts and the local MediaPipe files in [assets/vision](assets/vision/). Camera tracking needs HTTPS or localhost. The portrait uses gesture coordinates and shop artwork. It contains no webcam frames.
+
+## Sound
+
+Every sound is a WAV file in [sounds](sounds/), played through Web Audio. The files load after the first click or key press. **Sound on/off** in the menu mutes them all.
+
+| File | When it plays |
+| --- | --- |
+| `<wish>/wishify-<wish>-start.wav` | You start holding a bottle |
+| `<wish>/wishify-<wish>-sample.wav` | The sample is full |
+| `wishify-purchase.wav` | You enter the temple, or take the free refill |
+| `<wish>/wishify-<wish>-cast.wav` | The wish is cast |
+| `<wish>/wishify-<wish>-multiply.wav` | A burst, a closed window, or a factory copy |
+| `<wish>/wishify-<wish>-notify.wav` | Each notification window (at a random pitch) |
+| `<wish>/wishify-<wish>-advert.wav` | Adverts during the overload |
+| `<wish>/wishify-<wish>-overload.wav` | The system overload begins |
+| `ok_click.wav` | Menu, dialog and result buttons |
+| `challenge_click.wav` | **Purchase** / **Click to claim** |
+| `transition.wav` | The shop folds into the temple |
+| `game-start.wav` | The temple is ready for your hands |
+| `pop.wav` | A click bursts the scene or a notification window |
+| `prize.wav` | The wish is granted |
+| `datamosh.wav` | The overload melt |
+| `notification_end.wav` | The noise stops and the receipt appears |

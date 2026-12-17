@@ -360,7 +360,7 @@ const prayer = (() => {
   function showBill(record) {
     const duration=Math.max(0,Math.floor((performance.now()-startOverload)/1000));
     state="receipt";room.dataset.phase=state;
-    stopFactory();wishEffects.silence();stopCamera();
+    stopFactory();wishEffects.silence();wishEffects.cue("end");stopCamera();
     reflection.show({wish,blessings,upgrades:blessings*2,duration,tookRefill,...record,...desire.snapshot()});
     if(preview) {
       const why=room.dataset.finish==="lowered"?"Both hands lowered":room.dataset.finish==="idle"?"Countdown finished":"View receipt pressed";
@@ -384,7 +384,7 @@ const prayer = (() => {
     granted=wish;blessings=1;
     refillReady=false;palmStart=separated=0;
     state="granted";room.dataset.phase=state;
-    wishEffects.sound(wish, "purchase");
+    wishEffects.cue("prize");
     result.querySelector(".verdict").textContent = "Congratulations! Your wish came true.";
     const titleNode = result.querySelector("h1");
     titleNode.textContent = title();
@@ -426,6 +426,7 @@ const prayer = (() => {
     ritual.enter(id);
   }
   function arrived() {
+    wishEffects.cue("begin");
     state = "idle";
     room.dataset.phase = state;
     stage.disabled = false;

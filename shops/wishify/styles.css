@@ -259,28 +259,12 @@ html[data-intro] .manifesto-track { animation-play-state: paused; }
   aspect-ratio: 123 / 120;
   border-radius: 50%;
 }
-#cart-toggle { background-image: url("assets/ui/cart.png"); }
-#cart-toggle:has(.cart-count:not([hidden])) { background-image: url("assets/ui/cart-full.png"); }
 #menu-toggle { background-image: url("assets/ui/menu.png"); }
 #search-toggle { background-image: url("assets/ui/search.png"); }
 #about { background-image: url("assets/ui/info.png"); }
 .icon-button:is(:hover, [aria-expanded="true"]), .stepper:hover {
   filter: brightness(1.08) saturate(1.25);
   scale: 1.045;
-}
-.cart-count {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  left: 77.7%;
-  top: 36.6%;
-  translate: -50% -50%;
-  min-width: 20%;
-  height: 21%;
-  font: .55cqw/1 var(--display-font);
-  color: white;
-  border-radius: 999px;
-  background-color: var(--pink);
 }
 
 .pill {
@@ -684,8 +668,6 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
 .popover .icon-button { width: max(25px, 3.5cqw); }
 .menu-actions { display: flex; justify-content: center; gap: max(6px, var(--grid-space)); }
 .popover input { width: 100%; padding: .4em .6em; color: var(--violet); border: 1px solid var(--lime); border-radius: 999px; font: inherit; }
-.cart-items { display: grid; gap: .6cqw; margin: 0; padding: 0; list-style: none; }
-.cart-items li { display: grid; grid-template-columns: 1fr auto auto; gap: .45em; align-items: center; }
 
 .stepper {
   width: max(23px, 2.55cqw);

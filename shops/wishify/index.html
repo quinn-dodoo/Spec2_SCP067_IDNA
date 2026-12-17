@@ -13,20 +13,20 @@
     <link rel="preload" as="image" href="assets/wish-motifs.svg" />
     <link rel="preload" as="image" href="assets/ui/gloss-hover.png" />
     <link rel="preload" as="image" href="assets/ui/lime.png" />
-    <link rel="stylesheet" href="styles.css?v=wish-info-1" />
+    <link rel="stylesheet" href="styles.css?v=info-out-1" />
     <link rel="stylesheet" href="wishes.css?v=idna-grid-2" />
     <link rel="stylesheet" href="ritual.css?v=palms-2" />
-    <script src="effects.js?v=portrait-1" defer></script>
+    <script src="effects.js?v=wav-1" defer></script>
     <script src="particles.js?v=portrait-1" defer></script>
     <script src="desire.js?v=portrait-1" defer></script>
     <script src="portrait.js?v=portrait-1" defer></script>
-    <script src="generative.js?v=portrait-1" defer></script>
+    <script src="generative.js?v=wav-1" defer></script>
     <script src="factory.js?v=portrait-1" defer></script>
-    <script src="ritual.js?v=portrait-1" defer></script>
+    <script src="ritual.js?v=wav-1" defer></script>
     <script src="reflection.js?v=portrait-1" defer></script>
     <script src="overload.js?v=portrait-1" defer></script>
-    <script src="prayer.js?v=portrait-1" defer></script>
-    <script src="boutique.js?v=wish-info-1" defer></script>
+    <script src="prayer.js?v=wav-1" defer></script>
+    <script src="boutique.js?v=wav-1" defer></script>
   </head>
   <body>
     <div class="shop-entrance" id="shop-entrance">
@@ -79,9 +79,7 @@
       <img class="wordmark" src="assets/wishify.svg" alt="WISHIFY" />
 
       <nav class="top-controls" aria-label="Boutique controls">
-        <button class="icon-button" id="cart-toggle" type="button" aria-label="Shopping bag" aria-controls="cart-panel" aria-expanded="false">
-          <span class="cart-count" hidden></span>
-        </button>
+        <button class="icon-button" id="about" type="button" aria-label="About WISHIFY and how to play" title="About WISHIFY and how to play" aria-haspopup="dialog" aria-controls="wish-info"></button>
         <button class="icon-button" id="menu-toggle" type="button" aria-label="Menu" aria-controls="menu-panel" aria-expanded="false">
         </button>
       </nav>
@@ -147,7 +145,6 @@
       <section class="popover" id="menu-panel" aria-label="Boutique menu" hidden>
         <div class="menu-actions">
           <button class="icon-button" id="search-toggle" type="button" aria-controls="search-field" aria-expanded="false" aria-label="Find a wish"></button>
-          <button class="icon-button" id="about" type="button" aria-label="About WISHIFY and how to play" title="About WISHIFY and how to play" aria-haspopup="dialog" aria-controls="wish-info"></button>
         </div>
         <input id="search-field" type="search" aria-label="Filter wishes" placeholder="Find a wish" hidden />
         <a class="pill pill-violet street-link" href="../../landing/index.html">Back to the street</a>
@@ -157,11 +154,6 @@
         <button class="pill pill-violet" id="new-player" type="button">New player</button>
       </section>
 
-      <section class="popover" id="cart-panel" aria-label="Shopping bag" hidden>
-        <p id="cart-summary">Your bag is empty.</p>
-        <ul class="cart-items" id="cart-items"></ul>
-        <button class="pill pill-violet" id="cart-browse" type="button">Browse wishes</button>
-      </section>
       <dialog id="wish-info" aria-labelledby="info-title">
         <header class="info-canopy">
           <h2 id="info-title"><img src="assets/wishify.svg" alt="WISHIFY" /></h2>

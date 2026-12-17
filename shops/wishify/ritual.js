@@ -423,6 +423,7 @@ const ritual = (() => {
     }));
     if(impacts.length>=4)impacts.shift();
     impacts.push({x,y,crop,pieces,at:performance.now()});
+    wishEffects.cue("pop");
     wishEffects.sound(id,"multiply");
     wake();
   }
@@ -488,6 +489,7 @@ const ritual = (() => {
       if(orders>=7 && phase==="factory"){
         phase="melt";
         wishEffects.sound(id,"overload");
+        wishEffects.cue("glitch");
         if(!quiet)melt=beginMelt();
         alarm=notificationRush(id,reduced);
         const room=document.getElementById("experience");

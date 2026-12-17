@@ -94,12 +94,9 @@ if (params.get("streetX")?.trim() && Number.isFinite(streetX)) {
 }
 for (const link of scene.querySelectorAll(".street-link")) link.href = street.href;
 
-const cart = new Map();
-const cartItems = $("#cart-items");
-const cartCount = $(".cart-count");
 const search = $("#search-field");
 const searchToggle = $("#search-toggle");
-const panels = [...document.querySelectorAll(".top-controls button")];
+const panels = [...document.querySelectorAll(".top-controls button[aria-expanded]")];
 const sampleTime = 1200;
 const minimumHold = 210; // Ignore accidental taps. Releasing a brief hold still selects the sample.
 scene.style.setProperty("--sample-time", sampleTime + "ms");
@@ -560,8 +557,6 @@ $("#sound").addEventListener("click", event => {
 const info = $("#wish-info");
 $("#about").addEventListener("click", () => {
   showPanel(null);
-  // The trigger lives in a hidden menu. Return focus to the visible menu button.
-  $("#menu-toggle").focus({ preventScroll: true });
   info.showModal();
   info.querySelector(".info-scroll").scrollTop = 0;
 });
@@ -584,7 +579,7 @@ function resetSelection() {
   greet(true);
 }
 $("#clear").addEventListener("click", resetSelection);
-for (const id of ["#browse", "#cart-browse"]) {
+for (const id of ["#browse"]) {
   $(id).addEventListener("click", () => {
     const first = perfumeButtons.find(button => !button.disabled);
     if (!first) return search.focus();
@@ -594,32 +589,9 @@ for (const id of ["#browse", "#cart-browse"]) {
   });
 }
 
-function renderBag() {
-  const count = [...cart.values()].reduce((sum, value) => sum + value, 0);
-  cartCount.hidden = count === 0;
-  cartCount.textContent = count > 9 ? "9+" : String(count);
-  $("#cart-toggle").setAttribute("aria-label", "Shopping bag, " + count + (count === 1 ? " wish" : " wishes"));
-  $("#cart-summary").textContent = count ? "Your wishes" : "Your bag is empty.";
-  cartItems.replaceChildren();
-  for (const [wish, amount] of cart) {
-    const row = document.createElement("li");
-    const remove = document.createElement("button");
-    remove.className = "stepper";
-    remove.type = "button";
-    remove.setAttribute("aria-label", "Remove " + wish.name);
-    remove.addEventListener("click", () => {
-      if (amount === 1) cart.delete(wish);
-      else cart.set(wish, amount - 1);
-      renderBag();
-      (cartItems.querySelector("button") || $("#cart-browse")).focus();
-    });
-    row.append(print(titleOf(wish), "span"), print("× " + amount, "span"), remove);
-    cartItems.append(row);
-  }
-}
-
 purchase.addEventListener("click", () => {
   if (locked || pressed) return;
+  wishEffects.cue(selected ? "claim" : "click");
   if (!selected) {
     ask(["Let’s find a wish you like first. Hold a bottle for a second, then let go.",
       "The Purchase button will light up. It’s part of the game and costs nothing."],
@@ -641,10 +613,7 @@ function enterTemple(wish,preview=false) {
   react(wish, "hold");
   wish.button.classList.add("is-locked");
   wishEffects.sound(keyOf(wish), "purchase");
-  if(!preview) {
-    cart.set(wish, (cart.get(wish) || 0) + 1);
-    renderBag();
-  }
+  wishEffects.cue("transition");
   say("Come on in. Let’s see where " + titleOf(wish) + " takes you.");
   for (const el of scene.querySelectorAll(":scope > .brand, .top-controls, .perfume-grid, .purchase, .popover")) el.inert = true;
   if(!preview) {
@@ -670,10 +639,16 @@ function enterTemple(wish,preview=false) {
   });
 }
 
+// Purchase and the free refill have their own sounds.
+document.addEventListener("click", event => {
+  if (!event.isTrusted) return;
+  const button = event.target.closest(".pill, .icon-button, .skip-intro, #close-info, #close-entry, .reconsider");
+  if (!button || button.matches("#purchase, #double") || button.getAttribute("aria-disabled") === "true") return;
+  wishEffects.cue("click");
+}, true);
+
 function newPlayer() {
   prayer.reset();
-  cart.clear();
-  renderBag();
   try { sessionStorage.removeItem("selectedWish"); } catch {}
   resetSelection();
 }
@@ -691,7 +666,7 @@ function backToShop() {
   select(null);
   search.value = "";
   filterWishes();
-  $("#cart-toggle").focus({ preventScroll: true });
+  $("#menu-toggle").focus({ preventScroll: true });
   previousSample = null;
   if (outcome === "granted") {
     ask(["Want more???", "You got " + titleOf(previous) + ". I could open another bottle for you…"], [
@@ -815,7 +790,7 @@ function prepareEntrance() {
     delete root.dataset.intro;
     scene.inert = false;
     greet(true);
-    if (returnFocus) document.getElementById("cart-toggle").focus({ preventScroll: true });
+    if (returnFocus) document.getElementById("menu-toggle").focus({ preventScroll: true });
   }
 
   function start() {
@@ -839,12 +814,12 @@ function prepareEntrance() {
 }
 
 if(location.hash==="#test-overload"||new URLSearchParams(location.search).get("test")==="overload"){
-  // A direct rehearsal link. No bag entry, stored selection or purchase event.
+  // A direct rehearsal link. No stored selection or purchase event.
   delete document.documentElement.dataset.intro;
   greet(true);
   const sample=wishes.find(w=>w.id==="love");
   select(sample);locked=true;
   prayer.prepare(sample.id,()=>enterTemple(sample,true),()=>{
-    locked=false;select(null);$("#cart-toggle").focus({preventScroll:true});
+    locked=false;select(null);$("#menu-toggle").focus({preventScroll:true});
   },true);
 } else prepareEntrance();

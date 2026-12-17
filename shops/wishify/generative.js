@@ -243,7 +243,7 @@ function notificationRush(wish, reduced) {
         const a=angle+j*Math.PI*2/3;
         pop(clock,{x:x+243*Math.cos(a),y:y+145*Math.sin(a),fromX:x,fromY:y,split:j});
       }
-      if(!reduced.matches)wishEffects.sound(wish,"multiply");
+      if(!reduced.matches){wishEffects.cue("pop");wishEffects.sound(wish,"multiply");}
     } else {
       speed=limit(distance/(Math.max(.02,dt)*1360),0,1);
       const spacing=reduced.matches?170:151-56*speed;

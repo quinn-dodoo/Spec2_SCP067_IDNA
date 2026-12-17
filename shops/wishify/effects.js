@@ -66,88 +66,101 @@ const wishEffects = (() => {
     return layer;
   }
 
-  let audio;
-  let noise;
-  let enabled = true;
+  // Every sound is a WAV in sounds/. Per-wish files were rendered from the
+  // original synth, so they play at 0.2 to keep the shop's original level.
+  const soundBase = new URL("sounds/", document.currentScript?.src || location.href);
+  const wishEvents = new Set(["sample", "start", "multiply", "notify", "advert", "overload", "cast"]);
+  const wishLevel = .2;
+  const cues = {
+    click: ["ok_click.wav", .25],          // menu, dialog and result buttons
+    claim: ["challenge_click.wav", .16],   // the Purchase button
+    transition: ["transition.wav", .2],    // the shop folds into the temple
+    begin: ["game-start.wav", .26],        // the temple is ready for your hands
+    pop: ["pop.wav", .24],                 // a click bursts the scene or a window
+    prize: ["prize.wav", .22],             // the wish is granted
+    glitch: ["datamosh.wav", .11],         // the system overload begins
+    end: ["notification_end.wav", .19]     // the noise stops and the receipt prints
+  };
+  let audio, master, enabled = true;
+  const cache = new Map();
+  const live = new Set();
 
-  function tone(frequency, start, length, volume, type = "sine", end = frequency) {
-    const source = audio.createOscillator();
-    const envelope = audio.createGain();
-    source.type = type;
-    source.frequency.setValueAtTime(frequency, start);
-    source.frequency.exponentialRampToValueAtTime(end, start + length);
-    envelope.gain.setValueAtTime(.0001, start);
-    envelope.gain.exponentialRampToValueAtTime(volume, start + .02);
-    envelope.gain.exponentialRampToValueAtTime(.0001, start + length);
-    source.connect(envelope).connect(audio.destination);
-    source.start(start);
-    source.stop(start + length + .02);
-  }
-
-  function spray(start) {
-    if (!noise) {
-      noise = audio.createBuffer(1, Math.floor(audio.sampleRate * .45), audio.sampleRate);
-      const data = noise.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  function context() {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) return null;
+    if (!audio) {
+      audio = new Context();
+      master = audio.createGain();
+      master.connect(audio.destination);
     }
-    const hiss = audio.createBufferSource();
-    const filter = audio.createBiquadFilter();
-    const envelope = audio.createGain();
-    hiss.buffer = noise;
-    filter.type = "bandpass";
-    filter.frequency.setValueAtTime(5900, start);
-    filter.frequency.exponentialRampToValueAtTime(1750, start + .42);
-    envelope.gain.setValueAtTime(0, start);
-    envelope.gain.linearRampToValueAtTime(.095, start + .032);
-    envelope.gain.exponentialRampToValueAtTime(.0001, start + .44);
-    hiss.connect(filter).connect(envelope).connect(audio.destination);
-    hiss.start(start);
+    if (audio.state === "suspended") audio.resume().catch(() => {});
+    return audio;
   }
+
+  function load(path) {
+    if (!cache.has(path)) {
+      const ctx = context();
+      cache.set(path, !ctx ? Promise.resolve(null) : fetch(new URL(path, soundBase))
+        .then(response => { if (!response.ok) throw new Error(response.status); return response.arrayBuffer(); })
+        // The callback form also works in older Safari.
+        .then(data => new Promise((done, fail) => ctx.decodeAudioData(data, done, fail)))
+        .catch(() => { console.warn("WISHIFY sound unavailable:", path); return null; }));
+    }
+    return cache.get(path);
+  }
+
+  function play(path, volume, rate = 1) {
+    if (!enabled) return;
+    const ctx = context();
+    if (!ctx) return;
+    const asked = performance.now();
+    load(path).then(buffer => {
+      // A sound that arrives late would no longer match the moment.
+      if (!buffer || !enabled || audio !== ctx || performance.now() - asked > 350) return;
+      const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      source.buffer = buffer;
+      source.playbackRate.value = rate;
+      gain.gain.value = volume;
+      source.connect(gain).connect(master);
+      live.add(source);
+      source.onended = () => live.delete(source);
+      source.start();
+    });
+  }
+
+  function wishFile(name, event) {
+    return name + "/wishify-" + name + "-" + event + ".wav";
+  }
+
+  // Fetch everything after the first touch, so later sounds start on time.
+  function warm() {
+    removeEventListener("pointerdown", warm, true);
+    removeEventListener("keydown", warm, true);
+    load("wishify-purchase.wav");
+    for (const [file] of Object.values(cues)) load(file);
+    for (const name of Object.keys(themes)) for (const event of wishEvents) load(wishFile(name, event));
+  }
+  addEventListener("pointerdown", warm, true);
+  addEventListener("keydown", warm, true);
 
   function sound(name, event) {
-    const Context = window.AudioContext || window.webkitAudioContext;
-    if (!enabled || !Context) return;
-    try {
-      audio ??= new Context();
-      if (audio.state === "suspended") audio.resume().catch(() => {});
-      const start = audio.currentTime;
-      const root = themes[name].note;
-      if(event==="advert") {
-        [1,1.5,2,1.88,2.5].forEach((r,i)=>tone(root*r,start+i*.094,.34,.031,"triangle",root*r*1.012));
-        [1,.75,1.25].forEach((r,i)=>tone(root*r*.5,start+i*.17,.43,.037,"sine"));
-      } else if (event === "multiply") {
-        [1,1.49,2.07].forEach((r,i)=>tone(root*r,start+i*.055,.27,.041,"triangle",root*r*1.21));
-        tone(root*.48,start,.34,.06,"sine",40);
-      } else if (event === "notify") {
-        const f = root * (1.7 + Math.random() * 1.65);
-        tone(f, start, .115, .049, "triangle", f*.76);
-        tone(f*1.44, start+.036, .13, .028, "sine");
-      } else if (event === "cut") {
-        tone(436, start, .7, .036, "sawtooth", 37);
-        spray(start);
-      } else if (event === "overload") {
-        [1, .74, .51, .26].forEach((ratio, i) => tone(root * ratio, start + i * .29, 1.16, .026, "sawtooth", 52 + i * 6));
-        spray(start + .24);
-      } else if (event === "cast") {
-        [1, 1.5, 2, 2.5, 3, 4, 6, 8].forEach((ratio, i) => tone(root * ratio * .5, start + i * .32, 2, .044, "sine", root * ratio * .505));
-      } else if (event === "purchase") {
-        [1, 1.5, 2, 3.01].forEach((ratio, i) => tone(660 * ratio, start + i * .052, 1.5, .102 / (i + 1)));
-      } else if (event === "start") {
-        tone(root * .6, start, .155, .11, "sine", root * 2.4);
-        spray(start);
-        [2, 3, 4, 5, 6].forEach((ratio, i) => tone(root * ratio, start + .07 + .105 * i, .59, .024));
-      } else {
-        [1, 1.25, 1.5, 2, 3].forEach((ratio, i) => tone(root * ratio, start + .076 * i, 1.48, .048, "sine", root * ratio * 1.012));
-      }
-    } catch {
-      // Sampling is still playable if audio output is unavailable.
-    }
+    if (event === "purchase") return play("wishify-purchase.wav", wishLevel);
+    if (!themes[name]) return;
+    if (event === "notify") return play(wishFile(name, "notify"), wishLevel, .82 + Math.random() * .5);
+    play(wishFile(name, wishEvents.has(event) ? event : "sample"), wishLevel);
   }
 
-  function silence(){
-    if(!audio)return;
-    audio.close().catch(()=>{});
-    audio=null;noise=null;
+  function cue(name) {
+    if (cues[name]) play(cues[name][0], cues[name][1]);
   }
-  return { silence, theme: name => themes[name], paint, collage, setMotif, sound, toggleSound() { return enabled = !enabled; } };
+
+  function silence() {
+    for (const source of live) {
+      try { source.stop(); } catch { /* It already ended. */ }
+    }
+    live.clear();
+  }
+  return { silence, theme: name => themes[name], paint, collage, setMotif, sound, cue,
+    toggleSound() { enabled = !enabled; if (!enabled) silence(); return enabled; } };
 })();
