@@ -1249,8 +1249,6 @@ function drawMainpageReceptionistChat() {
   const ctx = drawingContext;
   const elapsed = millis() - mainpageGreetingStartedAt;
   const typeInterval = mainpageCurrentMessage === MAINPAGE_COMPLETION_PROMPT ? 20 : 30;
-  const visibleText = mainpageCurrentMessage.slice(0,
-    Math.min(mainpageCurrentMessage.length, Math.floor(elapsed / typeInterval)));
   image(boxchatMainImage, 490, 842);
 
   ctx.save();
@@ -1259,20 +1257,36 @@ function drawMainpageReceptionistChat() {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   const maxWidth = 1250;
-  const lineHeight = 49;
+  const linePause = 240;
+  const lines = [];
   let line = '';
-  let lineY = 862;
-  for (const word of visibleText.split(' ')) {
+  for (const word of mainpageCurrentMessage.split(' ')) {
     const candidate = line ? `${line} ${word}` : word;
     if (line && ctx.measureText(candidate).width > maxWidth) {
-      ctx.fillText(line, 565, lineY);
+      lines.push(line);
       line = word;
-      lineY += lineHeight;
     } else {
       line = candidate;
     }
   }
-  if (line) ctx.fillText(line, 565, lineY);
+  if (line) lines.push(line);
+
+  let remaining = elapsed;
+  let visibleLine = lines[lines.length - 1] || '';
+  for (let i = 0; i < lines.length; i++) {
+    const lineDuration = lines[i].length * typeInterval;
+    if (remaining < lineDuration) {
+      visibleLine = lines[i].slice(0, Math.floor(remaining / typeInterval));
+      break;
+    }
+    remaining -= lineDuration;
+    if (i === lines.length - 1 || remaining < linePause) {
+      visibleLine = lines[i];
+      break;
+    }
+    remaining -= linePause;
+  }
+  if (visibleLine) ctx.fillText(visibleLine, 565, 862);
   ctx.restore();
 }
 

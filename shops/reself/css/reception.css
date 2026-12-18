@@ -125,6 +125,10 @@ body {
 
 .reception-intro p {
   margin: 0;
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .burst-chat-overlay {
@@ -261,7 +265,8 @@ body {
   font: clamp(17px, 2.8vw, 45px) 'brittisans', sans-serif;
   line-height: 1.1;
   letter-spacing: .035em;
-  white-space: pre-wrap;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 #burst-chat-message.is-typing::after {

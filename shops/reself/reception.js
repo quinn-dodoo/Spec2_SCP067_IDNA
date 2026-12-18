@@ -71,6 +71,47 @@ function startReceptionBackgroundSound() {
 
 window.addEventListener('load', () => window.setTimeout(startReceptionBackgroundSound, 700), { once: true });
 
+function wrapChatText(text, maxWidth, font) {
+  const measureCanvas = document.createElement('canvas');
+  const measureContext = measureCanvas.getContext('2d');
+  measureContext.font = font;
+  const lines = [];
+  let line = '';
+  for (const word of text.split(/\s+/)) {
+    const candidate = line ? `${line} ${word}` : word;
+    if (line && measureContext.measureText(candidate).width > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = candidate;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function typeChatLines(element, text, interval, holdBetweenLines = 240) {
+  const style = getComputedStyle(element);
+  const maxWidth = Math.max(1, element.clientWidth);
+  const lines = wrapChatText(text, maxWidth, style.font);
+  let lineIndex = 0;
+  let characterIndex = 0;
+  const typeNextCharacter = () => {
+    const line = lines[lineIndex];
+    element.textContent = line.slice(0, ++characterIndex);
+    if (characterIndex < line.length) {
+      receptionistIntroTypingTimer = window.setTimeout(typeNextCharacter, interval);
+    } else if (++lineIndex < lines.length) {
+      receptionistIntroTypingTimer = window.setTimeout(() => {
+        element.textContent = '';
+        characterIndex = 0;
+        typeNextCharacter();
+      }, holdBetweenLines);
+    }
+  };
+  typeNextCharacter();
+}
+
 function showReceptionistIntro() {
   window.clearTimeout(receptionistIntroTimer);
   window.clearTimeout(receptionistIntroTypingTimer);
@@ -80,14 +121,7 @@ function showReceptionistIntro() {
   receptionistTalkStartedAt = performance.now();
   receptionIntro.hidden = false;
   receptionIntroParagraph.textContent = '';
-  let characterIndex = 0;
-  const typeNextCharacter = () => {
-    if (characterIndex >= receptionIntroText.length) return;
-    receptionIntroParagraph.textContent += receptionIntroText[characterIndex];
-    characterIndex += 1;
-    receptionistIntroTypingTimer = window.setTimeout(typeNextCharacter, 15);
-  };
-  typeNextCharacter();
+  typeChatLines(receptionIntroParagraph, receptionIntroText, 15);
   hostBarkingAudio.pause();
   hostBarkingAudio.currentTime = 0;
   hostBarkingAudio.play().catch((error) => console.warn('Unable to play host barking audio:', error));
@@ -285,17 +319,29 @@ function burstBagConfetti() {
 }
 
 function typeBurstChatMessage() {
-  let index = 0;
   burstChatMessage.textContent = '';
   burstChatMessage.classList.add('is-typing');
   burstChatOverlay.classList.add('is-speaking');
   hostBarkingAudio.currentTime = 0;
   hostBarkingAudio.play().catch((error) => console.warn('Unable to play host barking audio:', error));
+  const wrapWidth = burstChatMessage.clientWidth;
+  const font = getComputedStyle(burstChatMessage).font;
+  const lines = wrapChatText(BURST_CHAT_TEXT, wrapWidth, font);
+  let lineIndex = 0;
+  let characterIndex = 0;
   const typeNextCharacter = () => {
-    if (index < BURST_CHAT_TEXT.length) {
-      burstChatMessage.textContent += BURST_CHAT_TEXT[index];
-      index += 1;
+    const line = lines[lineIndex];
+    burstChatMessage.textContent = line.slice(0, ++characterIndex);
+    if (characterIndex < line.length) {
       window.setTimeout(typeNextCharacter, 26);
+      return;
+    }
+    if (++lineIndex < lines.length) {
+      window.setTimeout(() => {
+        burstChatMessage.textContent = '';
+        characterIndex = 0;
+        typeNextCharacter();
+      }, 240);
       return;
     }
     burstChatMessage.classList.remove('is-typing');
