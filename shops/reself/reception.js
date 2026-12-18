@@ -14,10 +14,14 @@ const hostBarkingAudio = new Audio('sounds/host-barking.wav');
 hostBarkingAudio.preload = 'auto';
 hostBarkingAudio.loop = true;
 hostBarkingAudio.volume = 1;
-const receptionBackgroundAudio = new Audio('sounds/background-sound2.wav');
+const receptionBackgroundAudio = new Audio('sounds/sparkle-sound.wav');
 receptionBackgroundAudio.preload = 'auto';
 receptionBackgroundAudio.loop = false;
 receptionBackgroundAudio.volume = 0.2;
+const receptionistAmbienceAudio = new Audio('sounds/ambience-sound.wav');
+receptionistAmbienceAudio.preload = 'auto';
+receptionistAmbienceAudio.loop = true;
+receptionistAmbienceAudio.volume = 0.25;
 const popUpAudio = new Audio('sounds/skip-sound.wav');
 popUpAudio.preload = 'auto';
 const coinDroppingAudio = new Audio('sounds/coin-dropping.wav');
@@ -66,6 +70,10 @@ function startReceptionBackgroundSound() {
   receptionBackgroundAudio.play().catch(() => {
     // Retry after the visitor's first interaction if the browser blocks autoplay.
     window.addEventListener('pointerdown', () => receptionBackgroundAudio.play().catch(() => {}), { once: true });
+  });
+  receptionistAmbienceAudio.play().catch(() => {
+    // Start the looping ambience after the visitor's first interaction if needed.
+    window.addEventListener('pointerdown', () => receptionistAmbienceAudio.play().catch(() => {}), { once: true });
   });
 }
 

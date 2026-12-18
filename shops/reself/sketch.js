@@ -91,7 +91,7 @@ const MUSIC_WORDS = [
   'Punk Rock', 'Glam Rock', 'Soft Girl', 'E-Girl', 'Ethereal', 'Minimalist', 'Quiet Grunge',
   'Street Goth', 'Romantic', 'Modern Classic', 'Preppy Chic', 'Art Nouveau', 'Kawaii', 'DIY',
 ];
-const backgroundAudio = new Audio('sounds/background-sound3.wav');
+const backgroundAudio = new Audio('sounds/ambience-sound.wav');
 backgroundAudio.preload = 'auto';
 backgroundAudio.loop = true;
 backgroundAudio.volume = 0.2;
@@ -99,7 +99,7 @@ const mainpageHostBarkingAudio = new Audio('sounds/host-barking.wav');
 mainpageHostBarkingAudio.preload = 'auto';
 mainpageHostBarkingAudio.loop = true;
 mainpageHostBarkingAudio.volume = 1;
-const receptionistArrivalAudio = new Audio('sounds/background-sound2.wav');
+const receptionistArrivalAudio = new Audio('sounds/sparkle-sound.wav');
 receptionistArrivalAudio.preload = 'auto';
 receptionistArrivalAudio.loop = false;
 receptionistArrivalAudio.volume = 0.2;
@@ -109,7 +109,7 @@ const MAINPAGE_GREETING_DURATION = 3500;
 const MAINPAGE_SILENCE_BEFORE_EXIT = 500;
 const MAINPAGE_COMPLETION_CHAT_HOLD = 3000;
 const MAINPAGE_BACK_BUTTON = { x: 1678, y: 870, w: 185, h: 122 };
-const basicAudio = new Audio('sounds/basic-sound.wav');
+const basicAudio = new Audio('sounds/generated-sound.wav');
 basicAudio.preload = 'auto';
 basicAudio.volume = 0.3;
 const bubblePopAudio = new Audio('sounds/bubble.wav');
