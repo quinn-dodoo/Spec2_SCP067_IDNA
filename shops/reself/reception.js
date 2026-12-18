@@ -18,10 +18,6 @@ const receptionBackgroundAudio = new Audio('sounds/sparkle-sound.wav');
 receptionBackgroundAudio.preload = 'auto';
 receptionBackgroundAudio.loop = false;
 receptionBackgroundAudio.volume = 0.2;
-const receptionistAmbienceAudio = new Audio('sounds/ambience-sound.wav');
-receptionistAmbienceAudio.preload = 'auto';
-receptionistAmbienceAudio.loop = true;
-receptionistAmbienceAudio.volume = 0.25;
 const popUpAudio = new Audio('sounds/skip-sound.wav');
 popUpAudio.preload = 'auto';
 const coinDroppingAudio = new Audio('sounds/coin-dropping.wav');
@@ -32,11 +28,11 @@ let loadedSceneImages = null;
 let hoveredHolder = -1;
 let draggingHolder = -1;
 let dragPoint = null;
-const removedHolders = new Set();
 const pickedIdentityObjects = [];
 let transitionStarted = false;
 let isLeavingReception = false;
 let receptionToys = [];
+let receptionArtboardPool = [];
 let factoryBeltOffset = 0;
 let factoryBeltLastTime = 0;
 let bagShakeStartedAt = 0;
@@ -70,10 +66,6 @@ function startReceptionBackgroundSound() {
   receptionBackgroundAudio.play().catch(() => {
     // Retry after the visitor's first interaction if the browser blocks autoplay.
     window.addEventListener('pointerdown', () => receptionBackgroundAudio.play().catch(() => {}), { once: true });
-  });
-  receptionistAmbienceAudio.play().catch(() => {
-    // Start the looping ambience after the visitor's first interaction if needed.
-    window.addEventListener('pointerdown', () => receptionistAmbienceAudio.play().catch(() => {}), { once: true });
   });
 }
 
@@ -172,6 +164,18 @@ function loadReceptionImage(file) {
     img.onerror = () => reject(new Error(`Could not load assets/test-2/${file}`));
     img.src = `assets/test-2/${file}`;
   });
+}
+
+function makeReceptionToy(previousFile = null, popIn = false) {
+  const alternatives = receptionArtboardPool.filter((item) => item.file !== previousFile);
+  const pool = alternatives.length ? alternatives : receptionArtboardPool;
+  const selected = pool[Math.floor(Math.random() * pool.length)];
+  return {
+    img: selected.img,
+    file: selected.file,
+    crop: [0, 0, selected.img.naturalWidth, selected.img.naturalHeight],
+    popStartedAt: popIn ? performance.now() : 0,
+  };
 }
 
 function drawSaturatedImage(...args) {
@@ -364,14 +368,20 @@ function drawScene(images) {
       }
       drawSaturatedImage(holder, x, y - 180, 218, 239);
       const toy = toys[holderIndex];
-      if (toy && !removedHolders.has(holderIndex) && draggingHolder !== holderIndex) {
+      if (toy && draggingHolder !== holderIndex) {
         ctx.save();
         ctx.beginPath();
         ctx.arc(x + 109, y - 112, 42, 0, Math.PI * 2);
         ctx.clip();
         const [sx, sy, sw, sh] = toy.crop;
         const hoverScale = holderIndex === hoveredHolder ? 1.25 : 1;
-        const fit = Math.min(76 / sw, 92 / sh) * hoverScale;
+        let popScale = 1;
+        if (toy.popStartedAt) {
+          const popProgress = Math.min(1, (performance.now() - toy.popStartedAt) / 340);
+          popScale = 0.2 + 0.8 * (1 - Math.pow(1 - popProgress, 3));
+          if (popProgress >= 1) toy.popStartedAt = 0;
+        }
+        const fit = Math.min(76 / sw, 92 / sh) * hoverScale * popScale;
         const drawW = sw * fit;
         const drawH = sh * fit;
         drawSaturatedImage(toy.img, sx, sy, sw, sh,
@@ -580,7 +590,7 @@ function beginToyDrag(event) {
   }
   if (receptionistIntroActive) return;
   const target = getVisibleHolderTargets().find(({ index, centerX, centerY }) =>
-    !removedHolders.has(index) && Math.hypot(point.x - centerX, point.y - centerY) <= 44);
+    Math.hypot(point.x - centerX, point.y - centerY) <= 44);
   if (target) {
     draggingHolder = target.index;
     dragPoint = point;
@@ -605,10 +615,10 @@ function finishToyDrag(event) {
   if (point.x >= 1065 && point.x <= 1533 && point.y >= 386 && point.y <= 785) {
     coinDroppingAudio.currentTime = 0;
     coinDroppingAudio.play().catch((error) => console.warn('Unable to play coin dropping sound:', error));
-    removedHolders.add(draggingHolder);
     const { file, crop } = receptionToys[draggingHolder];
     const picked = { file, crop };
     if (picked) pickedIdentityObjects.push(picked);
+    receptionToys[draggingHolder] = makeReceptionToy(file, true);
     bagShakeStartedAt = performance.now();
     bagPriceAmount = holderPrices[draggingHolder];
     bagPriceShownAt = bagShakeStartedAt;
@@ -688,15 +698,8 @@ Promise.all(receptionImageFiles.map(loadReceptionImage))
     messengerBagEntranceStartedAt = receptionistEntranceStartedAt;
     window.setTimeout(showReceptionistIntro, 3000);
     const artboardStart = receptionImageFiles.length - RECEPTION_ARTBOARD_FILES.length;
-    const artboardPool = RECEPTION_ARTBOARD_FILES.map((file, index) => ({ file, img: images[artboardStart + index] }));
-    receptionToys = Array.from({ length: 10 }, () => {
-      const selected = artboardPool[Math.floor(Math.random() * artboardPool.length)];
-      return {
-        img: selected.img,
-        file: selected.file,
-        crop: [0, 0, selected.img.naturalWidth, selected.img.naturalHeight],
-      };
-    });
+    receptionArtboardPool = RECEPTION_ARTBOARD_FILES.map((file, index) => ({ file, img: images[artboardStart + index] }));
+    receptionToys = Array.from({ length: 10 }, () => makeReceptionToy());
     canvas.addEventListener('pointermove', updateHoveredHolder);
     canvas.addEventListener('pointerdown', beginToyDrag);
     canvas.addEventListener('pointermove', moveToyDrag);
