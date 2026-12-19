@@ -36,7 +36,7 @@
   a._dispose=()=>{clearTimeout(timer);a.pause();sounds.delete(a);a._source?.disconnect();};
   sounds.add(a);a.onended=a._dispose;a.onerror=()=>{a._dispose();announce('A sound file could not load.');};
   if(duration)a.onplaying=()=>{if(!timer)timer=setTimeout(a._dispose,duration);};
-  a.play().catch(a._dispose);
+  a.play().catch(()=>{a._dispose();if(name==='host'){hostMode=null;hostBlocked=true;}});
  }
  // Decode once and blend the loop boundary so the livestream has no restart gap.
  async function hostAudio(mode){
