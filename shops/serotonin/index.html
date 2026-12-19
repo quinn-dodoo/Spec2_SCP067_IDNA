@@ -37,7 +37,7 @@
 <div id="add-banner" hidden aria-hidden="true"><div id="add-stars"></div><strong id="add-word">CHOT DON!</strong></div>
 <div id="failure-overlay" hidden aria-label="Signal failing"><span>CONNECTION LOST</span></div>
 <div id="cart-backdrop" hidden></div><section id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" hidden><div class="drawer-heading"><h2 id="cart-title">Your cart</h2><button id="close-cart" aria-label="Close cart">×</button></div><p class="demo-label">Demo only · no payment or personal details</p><div id="cart-content"></div><div id="cart-totals"></div><div id="checkout-actions"></div></section>
-<div class="utility-controls"><button id="sound-toggle" aria-pressed="false">Sound off</button><button id="motion-toggle" aria-pressed="false">Reduce motion</button></div><div id="toast" class="toast" role="status" hidden></div><span id="a11y-status" class="sr-only" role="status" aria-live="polite"></span>
+<div class="utility-controls"><button id="sound-toggle" aria-pressed="true">Sound on</button><button id="motion-toggle" aria-pressed="false">Reduce motion</button></div><div id="toast" class="toast" role="status" hidden></div><span id="a11y-status" class="sr-only" role="status" aria-live="polite"></span>
 </main></div>
 
 <!-- Dialogs sit outside the scaled artwork so their text remains readable. -->
@@ -62,9 +62,9 @@
 </dialog>
 <dialog id="settings-panel" class="club-panel settings-panel" aria-labelledby="settings-title">
  <header class="panel-titlebar" tabindex="0" aria-label="Move settings panel. Drag or use arrow keys."><h2 id="settings-title">Club settings</h2><button class="panel-close" aria-label="Close settings">×</button></header>
- <div class="panel-content"><div class="setting-row"><span>Shop audio</span><button id="settings-sound" class="purple-button" aria-pressed="false">Sound off</button></div><div class="setting-row"><span>Animation</span><button id="settings-motion" class="purple-button" aria-pressed="false">Reduce motion</button></div></div>
+ <div class="panel-content"><div class="setting-row"><span>Shop audio</span><button id="settings-sound" class="purple-button" aria-pressed="true">Sound on</button></div><div class="setting-row"><span>Animation</span><button id="settings-motion" class="purple-button" aria-pressed="false">Reduce motion</button></div></div>
 </dialog>
 
 <!-- Load shared drawing tools before the receipt and shop controllers. -->
-<script src="vendor/p5.min.js"></script><script src="config.js?v=20261219"></script><script src="catalogue.js"></script><script src="print-treatment.js"></script><script src="taste-backgrounds.js"></script><script src="ending-palette.js"></script><script src="satisfaction.js"></script><script src="receipt.js?v=20261219"></script><script src="artwork.js"></script><script src="app.js?v=20261219"></script><script src="panels.js"></script>
+<script src="vendor/p5.min.js"></script><script src="config.js?v=20261219"></script><script src="catalogue.js"></script><script src="print-treatment.js"></script><script src="taste-backgrounds.js"></script><script src="ending-palette.js"></script><script src="satisfaction.js"></script><script src="receipt.js?v=20261219"></script><script src="artwork.js"></script><script src="app.js?v=20261219-speech"></script><script src="panels.js"></script>
 </body></html>
