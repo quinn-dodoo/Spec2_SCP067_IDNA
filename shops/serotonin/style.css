@@ -287,7 +287,7 @@ body[data-view=ending] .utility-controls{bottom:18px;left:20px}
 .sold-two{--sticker-angle:-7deg}
 .sold-three{--sticker-angle:-3deg}
 .counter-crt{left:120px}
-.dialogue{left:930px;top:815px;width:960px;height:236px;min-height:0;padding:28px 48px 25px;background:url('../../edited-media/assets/Bubble%20chat.svg') center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none}
+.dialogue{left:930px;top:815px;width:960px;height:236px;min-height:0;padding:28px 48px 25px;background:url('../../edited-media/assets/Bubble%20chat.svg?v=20261219') center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none}
 .dialogue:after{display:none}
 #dialogue-text{font:27px/1.23 var(--body);color:white;min-height:100px;text-shadow:0 1px 2px #75007060}
 .reception-actions{margin-top:9px;gap:20px;justify-content:flex-end;align-items:center}

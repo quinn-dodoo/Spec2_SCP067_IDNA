@@ -2,7 +2,7 @@
    AI-assisted: adapt original settings.js, objects.js, assets.js and pointers.js
    to confirmed order snapshots; cache palette-specific halftones, recolour backgrounds and
    manage one background instance per visit. No foreground typography layer. */
-window.createSerotoninReceipt = function (model) {
+window.createSerotoninReceipt = function (model, onPointerJump = () => {}) {
   const cfg = SEROTONIN_CONFIG, W = 1920, H = 1080;
   const fmt = new Intl.NumberFormat('vi-VN').format;
   const region = [[.35,.48],[.65,.48],[.62,.78],[.55,.86],[.45,.86],[.35,.78]];
@@ -57,15 +57,17 @@ window.createSerotoninReceipt = function (model) {
     return { objectIndex: index, anchor: anchor(), size: range(38, 84), visible: true, showAt: 0, changeAt: time + range(300, 480) };
   }
   function updatePointers() {
+    let jumped = false;
     for (const p of pointers) {
       if (p.visible && time >= p.changeAt) { p.visible = false; p.showAt = time + 45; }
       if (!p.visible && time >= p.showAt) {
         const available = objects.map((_, i) => i).filter(i => time >= objects[i].showAt && (objects.length === 1 || i !== p.objectIndex));
         if (!available.length) continue;
         p.objectIndex = available[Math.floor(rnd() * available.length)]; p.anchor = anchor(); p.size = range(38, 84);
-        p.visible = rnd() > .12; p.showAt = time + 45; p.changeAt = time + 480 * range(.8, 1.2);
+        p.visible = rnd() > .12; jumped ||= p.visible; p.showAt = time + 45; p.changeAt = time + 480 * range(.8, 1.2);
       }
     }
+    if (jumped) onPointerJump();
   }
   function update() {
     // Mode, seed and colour treatment stay fixed until a new visit.

@@ -1,4 +1,4 @@
-// Check the shop controls and readable panels after the CSS and copy cleanup.
+// Check layout, shopping, sound cues, receipt export and street return.
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
 const { pathToFileURL } = require('node:url');
@@ -12,8 +12,18 @@ const output = process.env.OUTPUT_DIR || '/tmp';
     const errors = [], missing = [];
     page.on('pageerror', e => errors.push(e.message));
     page.on('response', r => { if (r.status() >= 400) missing.push(r.url()); });
+    await page.addInitScript(() => {
+      window.soundEvents = [];
+      const original = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () {
+        window.soundEvents.push({url:this.src,rate:this.playbackRate,pitch:this.preservesPitch,loop:this.loop});
+        return original.call(this);
+      };
+    });
     await page.goto(process.env.A2_URL || pathToFileURL(path.join(root, 'shops/serotonin/index.html')).href);
-    await page.evaluate(() => Serotonin.enter({ reducedMotion: true }));
+    await page.click('#sound-toggle');
+    await page.waitForFunction(() => window.soundEvents.some(e => e.url.includes('host-barking')),{},{timeout:20000});
+    await page.evaluate(() => Serotonin.enter({ reducedMotion: true, soundEnabled: true }));
     await page.click('#watch-live');
     await page.waitForFunction(() => Serotonin.getState().ready);
     assert.equal(await page.locator('#live-tab').getAttribute('aria-pressed'), 'true');
@@ -63,11 +73,24 @@ const output = process.env.OUTPUT_DIR || '/tmp';
     assert.equal(await page.locator('#confirm-checkout').innerText(), 'Confirm order');
     await page.screenshot({ path: path.join(output, 'serotonin-clean-checkout.png') });
     await page.click('#confirm-checkout');
+    await page.evaluate(() => document.getElementById('motion-toggle').click());
     assert.equal(await page.evaluate(() => Serotonin.getState().orders[0].total), subtotal / 2);
     await page.waitForFunction(() => Serotonin.getState().endingStage === 'final');
     await page.screenshot({ path: path.join(output, 'serotonin-clean-cta.png') });
     await page.click('#view-receipt'); await page.waitForFunction(() => Serotonin.getState().endingStage === 'receipt');
     assert.equal(await page.evaluate(() => Serotonin.getState().receiptArtwork.units), 24);
+    await page.waitForTimeout(1600);
+    const audio = await page.evaluate(() => window.soundEvents);
+    for (const name of ['host-barking','words-typing','add-to-cart','receipt-arrows']) assert.ok(audio.some(e => e.url.includes(name)), name);
+    const arrows = audio.filter(e => e.url.includes('receipt-arrows'));
+    assert.ok(arrows.length > 1 && new Set(arrows.map(e => e.rate)).size > 1);
+    assert.ok(arrows.every(e => e.rate >= .85 && e.rate <= 1.2 && e.pitch === false));
+    assert.ok(audio.some(e => e.url.includes('words-typing') && e.loop));
+    await page.click('#sound-toggle');
+    assert.equal(await page.evaluate(() => Serotonin.getState().playingAudio),0);
+    const count = await page.evaluate(() => window.soundEvents.length);
+    await page.waitForTimeout(700);
+    assert.equal(await page.evaluate(() => window.soundEvents.length),count);
     const downloadEvent = page.waitForEvent('download'); await page.click('#receipt-save');
     const download = await downloadEvent;
     assert.match(download.suggestedFilename(), /^serotonin-purchases-.*\.png$/);
@@ -77,6 +100,6 @@ const output = process.env.OUTPUT_DIR || '/tmp';
     await page.locator('#reception .street-exit').click();
     assert.equal(await page.evaluate(() => window.didReturn), true);
     assert.deepEqual(errors, []); assert.deepEqual(missing, []);
-    console.log('PASS: desktop/mobile panel, drag, keyboard, settings, chat, view switch, search, virtual catalogue, voucher, checkout, CTA, receipt export and street return.');
+    console.log('PASS: four supplied sound events, random arrow pitch, typing loop, mute;  desktop/mobile panel, drag, keyboard, settings, chat, view switch, search, virtual catalogue, voucher, checkout, CTA, receipt export and street return.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
