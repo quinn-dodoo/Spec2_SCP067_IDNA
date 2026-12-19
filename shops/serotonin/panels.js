@@ -19,7 +19,7 @@
   const panel=$(name+'-panel');if(!panel)return;
   panels.forEach(other=>{if(other.open)other.close();});
   syncSettings();panel.showModal();
-  const rect=panel.getBoundingClientRect();place(panel,(innerWidth-rect.width)/2,(innerHeight-rect.height)/2);
+  const rect=panel.getBoundingClientRect();if(name==='settings'){const anchor=[...document.querySelectorAll('[data-panel="settings"]')].find(e=>e.getBoundingClientRect().width>0).getBoundingClientRect();place(panel,anchor.right-rect.width,anchor.bottom+12);}else place(panel,(innerWidth-rect.width)/2,(innerHeight-rect.height)/2);
   panel.querySelector('.panel-close').focus({preventScroll:true});
  }
  document.querySelectorAll('[data-panel]').forEach(button=>button.addEventListener('click',()=>openPanel(button.dataset.panel)));
@@ -30,6 +30,7 @@
   $('settings-'+kind).onclick=()=>{$(kind+'-toggle').click();syncSettings();};
   new MutationObserver(syncSettings).observe($(kind+'-toggle'),{attributes:true,attributeFilter:['aria-pressed'],childList:true});
  }
+ for(const id of ['menu-street','menu-reset','menu-new'])$(id).addEventListener('click',()=>{if($('settings-panel').open)$('settings-panel').close();});
  // Dragging and arrow keys keep each open panel inside the viewport.
  for(const panel of panels){
   const bar=panel.querySelector('.panel-titlebar');let drag=null;

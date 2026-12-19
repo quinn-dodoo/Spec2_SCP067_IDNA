@@ -81,3 +81,49 @@ body[data-view=ending]:has(#signal-intro:not([hidden])) .utility-controls{left:a
 .header #satisfaction{width:360px;height:42px;gap:12px}
 .header .pixel-heart{width:40px;height:38px}
 .header .serotonin-track{height:36px}
+
+/* Shared Wishify proportions: 72px topbar, 72px margins and 24px gaps. */
+#composition{--header-height:72px}
+.header{z-index:45;background:linear-gradient(#ff03c4,#ff3ad0 55%,#ffd9f3)}
+.logo-button{height:72px}
+.logo-button img{width:96px;height:auto}
+.header .asset-icon,.header #cart-toggle{width:52px;height:52px;min-width:52px}
+.header .header-right{gap:24px}
+.header .nav-tab{font-size:28px}
+body:not([data-view=live]):not([data-view=shop]) .header nav,body:not([data-view=live]):not([data-view=shop]) .header #satisfaction,body:not([data-view=live]):not([data-view=shop]) #cart-toggle,body:not([data-view=live]):not([data-view=shop]) #close-experience{display:none}
+body:not([data-view=live]):not([data-view=shop]) .header-right{grid-column:11 / 13}
+.reception-character{left:1122px;top:96px;width:726px;height:777px}
+.utility-controls{display:none}
+
+/* About: concept on the left, numbered instructions on the right. */
+#info-panel{width:min(76.875vw,1476px);max-width:calc(100vw - 24px);max-height:93dvh;border:3px solid #fffdf4;border-radius:36px;color:#4300b5;background:#fffdf8;box-shadow:0 0 0 2px var(--purple),8px 10px var(--pink);font-size:clamp(16px,1.2vw,24px);line-height:1.36}
+#info-panel::backdrop{background:#26005ab3;backdrop-filter:blur(5px)}
+#info-panel .panel-titlebar{position:relative;justify-content:center;padding:16px 70px;background:linear-gradient(#ff49cf,#ff00bb 40%,#7400f5);border:0}
+#info-panel .panel-titlebar h2{font-size:clamp(30px,3vw,52px);color:#efffc5}
+#info-panel .panel-close{position:absolute;right:28px;top:50%;transform:translateY(-50%);background:linear-gradient(white,#b7e44a);color:var(--purple);width:44px;height:44px}
+#info-panel .panel-content{padding:0}
+.info-columns{display:grid;grid-template-columns:2fr 3fr}
+#info-panel .info-columns section{padding:clamp(22px,2.05vw,40px);margin:0;min-width:0}
+.info-concept{background:linear-gradient(145deg,#fffaf6,#ffe4f4 63%,#ffb8ed)}
+#info-panel h3{font-size:1.4em;margin-bottom:24px}
+#info-panel .info-question{font:1.85em/1.15 var(--heading);margin:0 0 24px;color:var(--purple)}
+.info-question em{font-style:normal;color:var(--pink)}
+#info-panel .info-play ol{counter-reset:step;list-style:none;padding:0}
+#info-panel .info-play li{counter-increment:step;position:relative;padding-left:2.45em;margin-bottom:1em}
+.info-play li:before{content:counter(step);position:absolute;left:0;top:0;display:grid;place-items:center;width:1.65em;height:1.65em;border-radius:50%;background:linear-gradient(white,#b7e44a);color:var(--purple);box-shadow:1px 1px var(--purple)}
+#info-panel .info-nav{border-top:1px dashed #ac71ec;padding-top:20px;margin-top:24px}
+#info-panel footer{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;background:var(--purple);color:white;border:0;padding:18px 40px;font-size:.85em}
+#info-panel footer span:first-child{color:#dfff57;font-family:var(--heading)}
+
+/* The menu opens below the header controls. */
+#settings-panel{width:clamp(280px,22.2vw,426px);border:1px solid var(--lime);border-radius:32px;background:#fff2fb;color:var(--purple);box-shadow:0 6px 22px #6900ed55;max-height:calc(100dvh - 100px)}
+#settings-panel::backdrop{background:transparent}
+#settings-panel .panel-titlebar{background:transparent;color:var(--purple);border:0;padding:14px 24px 0}
+#settings-panel .panel-titlebar h2{font-size:23px}
+#settings-panel .panel-close{background:var(--lime);color:var(--purple);width:30px;height:30px;font-size:23px}
+#settings-panel .menu-actions{display:flex;flex-direction:column;gap:16px;padding:20px 24px 24px}
+.menu-actions button{border:5px solid #b7e44a;border-radius:999px;background:var(--purple);color:white;font:clamp(21px,1.65vw,32px)/1.1 var(--heading);min-height:60px;padding:10px 16px}
+.menu-actions #menu-reset{background:var(--pink)}
+.menu-actions button:hover{background:var(--blue)}
+@media(max-width:1100px){#info-panel{width:92.5vw}}
+@media(max-width:810px){.info-columns{grid-template-columns:1fr}#info-panel{border-radius:22px}#info-panel footer{padding:18px 24px}#info-panel .panel-titlebar{padding:14px 52px}#info-panel .panel-close{right:14px;width:34px;height:34px}}
