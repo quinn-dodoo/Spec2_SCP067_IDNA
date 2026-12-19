@@ -1,13 +1,12 @@
 (() => {
  'use strict';
- // AI-assisted revision: confirmed orders are the receipt's only data source;
- // purchase reward, signal pressure and the final reflection share that lifecycle.
- const cfg=SEROTONIN_CONFIG,$=id=>document.getElementById(id),fmt=n=>new Intl.NumberFormat('vi-VN').format(n),money=n=>`${fmt(n)} VND`;
+ // Confirmed orders feed the receipt; cart additions drive excitement and glitches.
+ const cfg=SEROTONIN_CONFIG,$=id=>document.getElementById(id),fmt=new Intl.NumberFormat('vi-VN').format,money=n=>`${fmt(n)} VND`;
  const motionMedia=matchMedia('(prefers-reduced-motion: reduce)'),timers=new Set(),sounds=new Set();
  const model={view:'reception',phase:'idle',playing:false,seed:getSerotoninSeed(),adds:0,purchasedCount:0,purchaseHistory:[],orders:[],breakdownPending:false,featured:'fish',elapsed:0,mouthOpen:false,hostSpeaking:false,speechSerial:0,endingStage:null,endingElapsed:0,imprints:[],reduced:motionMedia.matches};
  let random=makeSerotoninRandom(model.seed),artwork=null,artworkPromise,ticker=null,lastTick=0,nextChat=0,nextDeal=12000,speechUntil=0,nextSpeech=0,nextMouth=0,speechStart=0,lastLine=-1,speechRandom=makeSerotoninRandom(model.seed^0x74ba91),sessionStarted=false,cart=new Map(),historyMessages=[],deals=['fish','shoes'];
  let soundEnabled=false,audioContext,filter,master,checkoutPhase='cart',receipt=null,addBannerTimer=null,voucher=null,cartReturnFocus=null,onReturn=null,returnPosition=null,dialogueComplete=false,receptionRun=0,toastTimer=null,typingIndex=0;
- const getProduct=id=>cfg.products.find(p=>p.id===id);
+ const products=new Map(cfg.products.map(p=>[p.id,p])),getProduct=id=>products.get(id);
  const receiptArt=createSerotoninReceipt(model),satisfaction=createSerotoninSatisfaction();
  let nextScreenLag=0,lagRandom=makeSerotoninRandom(model.seed^0x43bf91),screenLagBeats=0;
  let cartPromptDismissed=false;
@@ -18,15 +17,18 @@
 
  let chatBeat=0,chatRandom=makeSerotoninRandom(model.seed^0x195b81);
  const catalogue=createSerotoninCatalogue({products:cfg.products,getSeed:()=>model.seed});
+ // Track delayed effects so leaving or restarting cancels them.
  const schedule=(fn,delay)=>{const id=setTimeout(()=>{timers.delete(id);fn();},delay);timers.add(id);return id;};
  function clearScheduled(){for(const id of timers)clearTimeout(id);timers.clear();toastTimer=null;addBannerTimer=null;hideAddBanner();document.querySelectorAll('.cart-flight').forEach(e=>e.remove());$('toast').hidden=true;}
  function resize(){const scale=Math.min(innerWidth/1920,innerHeight/1080);$('composition').style.transform=`scale(${scale})`;positionCartPrompt();}
  function setMotion(value){model.reduced=value;if(value){clearScreenLag();if(model.view==='reception'&&document.querySelector('.scene-piece'))settleReception();}$('composition').classList.toggle('reduced-motion',value);$('motion-toggle').setAttribute('aria-pressed',String(value));$('motion-toggle').textContent=value?'Reduced motion':'Reduce motion';if(model.phase==='ending'&&model.endingStage==='receipt')receiptArt.resume();}
+ // All shop sounds share the mute control and signal-pressure filter.
  function stopAudio(){for(const a of sounds){a.pause();a.currentTime=0;a._source?.disconnect();}sounds.clear();}
  function audioSetup(){if(!soundEnabled)return;try{if(!audioContext){audioContext=new (window.AudioContext||window.webkitAudioContext)();master=audioContext.createGain();master.gain.value=.3;master.connect(audioContext.destination);filter=audioContext.createBiquadFilter();filter.type='lowpass';filter.connect(master);}audioContext.resume().catch(()=>{});if(filter)filter.frequency.value=16000/(1+model.adds*.8);}catch{announce('Audio is unavailable in this browser.');}}
  function play(name,level=.5){if(!soundEnabled||document.hidden)return;audioSetup();const a=new Audio(cfg.sounds[name]);a.volume=Math.min(.8,level);a.playbackRate=name==='confirm'?1:Math.max(.6,1-model.adds*.02);if(audioContext){a._source=audioContext.createMediaElementSource(a);a._source.connect(name==='confirm'?master:filter);}sounds.add(a);const dispose=()=>{sounds.delete(a);a._source?.disconnect();};a.onended=dispose;a.onerror=()=>{dispose();announce('A sound file could not load.');};a.play().catch(dispose);}
  function announce(text){$('a11y-status').textContent=text;}
  function toast(text){if(toastTimer){clearTimeout(toastTimer);timers.delete(toastTimer);}$('toast').textContent=text;$('toast').hidden=false;toastTimer=schedule(()=>{$('toast').hidden=true;toastTimer=null;},2200);announce(text);}
+ // Switch visible scenes without recreating the live canvas.
  function setRoute(view,mode='push'){model.view=view;document.body.dataset.view=view;for(const id of ['reception','experience','ending','departure'])$(id).hidden=id!==(view==='live'||view==='shop'?'experience':view);$('broadcast').hidden=!(view==='live'||view==='shop');if(mode==='push'&&location.hash!==`#${view}`)history.pushState({view},'',`#${view}`);else if(mode==='replace')history.replaceState({view},'',`#${view}`);refreshCartPrompt();}
  function pauseSession(){clearScreenLag();model.playing=false;model.mouthOpen=false;model.hostSpeaking=false;if(ticker)clearInterval(ticker);ticker=null;artwork?.stop();stopAudio();}
  // Reception is one cancellable entrance timeline. Both mouth poses share the walking body.
@@ -101,6 +103,7 @@
   // Keep the entrance token intact so sticker sway survives the end of speech.
   typingIndex=cfg.receptionLine.length;$('dialogue-text').textContent=cfg.receptionLine;$('reception-character').classList.remove('speaking');$('skip-dialogue').hidden=true;$('reception-actions').hidden=false;dialogueComplete=true;revealReceptionCRT();announce(cfg.receptionLine);
  }
+ // One session clock drives host speech, simulated chat and featured deals.
  function ensureSession(){if(sessionStarted)return;sessionStarted=true;model.phase='active';model.elapsed=0;nextChat=450;nextDeal=cfg.livePacing.dealMin;addMessage('club host','Welcome to our Mega Live Sale! ✦');addMessage('peach.exe','Fishy clipsy is calling my name 💗');addMessage('mimi','I’m just here to look…');speak();renderDeals();}
  function startTicker(){if(ticker)return;lastTick=performance.now();ticker=setInterval(()=>{const now=performance.now();if(!model.playing||document.hidden){lastTick=now;return;}const dt=Math.min(400,now-lastTick);model.elapsed+=dt;satisfaction.tick(dt);updateScreenLag(now);lastTick=now;if(model.phase==='active'){
     if(model.elapsed>=nextSpeech)speak();model.hostSpeaking=model.elapsed<speechUntil;
@@ -113,7 +116,7 @@
  async function shopping(view,mode='push',focusItem=null){
   if(model.breakdownPending)return;
   if(model.phase==='failure'||model.phase==='ending'){showEnding(mode);return;}
-  receptionRun++;stopReceptionMotion();$('reception-character').classList.remove('speaking');closeCart(false);ensureSession();setRoute(view,mode);$('live-screen').hidden=view!=='live';$('shop-screen').hidden=view!=='shop';$('live-tab').classList.toggle('active',view==='live');$('shop-tab').classList.toggle('active',view==='shop');$('live-tab').setAttribute('aria-selected',String(view==='live'));$('shop-tab').setAttribute('aria-selected',String(view==='shop'));
+  receptionRun++;stopReceptionMotion();$('reception-character').classList.remove('speaking');closeCart(false);ensureSession();setRoute(view,mode);$('live-screen').hidden=view!=='live';$('shop-screen').hidden=view!=='shop';$('live-tab').classList.toggle('active',view==='live');$('shop-tab').classList.toggle('active',view==='shop');$('live-tab').setAttribute('aria-pressed',String(view==='live'));$('shop-tab').setAttribute('aria-pressed',String(view==='shop'));
   $(view==='live'?'live-stage-slot':'shop-stage-slot').append($('broadcast'));if(view==='shop')catalogue.refresh();model.playing=true;startTicker();if(!artworkPromise)artworkPromise=createSerotoninArtwork(model).then(a=>{artwork=a;return a;}).catch(e=>{toast('The live artwork could not load. Check the artwork files.');console.error(e);});
   await artworkPromise;if(model.playing&&!document.hidden)artwork?.start();if(focusItem)catalogue.focus(focusItem);
  }
@@ -123,6 +126,7 @@
   $('host-caption').textContent=`“${lines[pick]}”`;model.speechSerial++;speechStart=model.elapsed;speechUntil=model.elapsed+cfg.livePacing.speechMin+speechRandom()*(cfg.livePacing.speechMax-cfg.livePacing.speechMin);nextSpeech=speechUntil+cfg.livePacing.pauseMin+speechRandom()*(cfg.livePacing.pauseMax-cfg.livePacing.pauseMin);nextMouth=model.elapsed;model.hostSpeaking=true;
  }
 
+ // Chat uses uneven pauses; user messages remain local to this visit.
  function chatDelay(){
   // Alternating lulls, ordinary replies and short clusters; each duration is sampled.
   const rhythm=cfg.livePacing.chatRhythm,phase=chatBeat++%7,range=phase===0?rhythm.lull:phase<4?rhythm.burst:rhythm.normal;
@@ -134,8 +138,9 @@
   const pool=[...cfg.comments,'omg 💗','wait…','NEED','✦ ✦ ✦','so cute!','I said I was only looking but now I am imagining a whole new outfit around {item}.','Does anyone else have three things just like this at home and still want another one?','{item} looks so good here. Will I still want it after the live ends?'];
   let lines=pool.map(line=>line.replaceAll('{item}',p.name)).filter(line=>!historyMessages.slice(-3).some(m=>m.text===line));let line=lines[Math.floor(random()*lines.length)];if(model.adds>=10&&random()<.4)line=['Did the stream freeze for anyone else?','The signal is getting weird…','Wait, I can barely see it now'][Math.floor(random()*3)];addMessage(name,line);$('viewer-count').textContent=fmt(2400+Math.floor(random()*260));}
  function sendChat(event){event.preventDefault();const input=$('chat-input'),value=input.value.trim();if(!value||model.phase!=='active')return;addMessage('You',value,true);input.value='';announce('Message sent.');}
- function renderDeals(){const parent=$('live-deals');parent.replaceChildren();for(const id of deals){const p=getProduct(id),card=document.createElement('article');card.className='deal-card';card.innerHTML=`<img class="deal-picture" src="assets/redesign/${p.image}.webp" alt="${p.name}"><div class="deal-info"><h2>${p.name}</h2><s>${fmt(p.oldPrice)}</s><strong>${fmt(p.price)}</strong></div><div class="deal-actions"><span class="sale-banner">SALE ${p.sale}%</span><button class="see-more" data-see="${p.id}">See more</button><button class="buy-now" data-add="${p.id}">Buy now</button></div>`;parent.append(card);}}
+ function renderDeals(){const parent=$('live-deals');parent.replaceChildren();for(const id of deals){const p=getProduct(id),card=document.createElement('article');card.className='deal-card';card.innerHTML=`<img class="deal-picture" src="assets/redesign/${p.image}.webp" alt="${p.name}"><div class="deal-info"><h2>${p.name}</h2><s>${fmt(p.oldPrice)}</s><strong>${fmt(p.price)}</strong></div><div class="deal-actions"><span class="sale-banner">SALE ${p.sale}%</span><button class="see-more" data-see="${p.id}">View item</button><button class="buy-now" data-add="${p.id}">Buy now</button></div>`;parent.append(card);}}
  function renderGrid(){catalogue.reset();}
+ // Totals use one selected voucher and the current cart quantities.
  function cartCount(){return Array.from(cart.values()).reduce((a,b)=>a+b,0);}
  function subtotal(){return Array.from(cart).reduce((sum,[id,q])=>sum+getProduct(id).price*q,0);}
  function totals(){const sub=subtotal(),discount=voucher==='half'&&sub>=500000?Math.round(sub*.5):0;return{sub,discount,total:sub-discount};}
@@ -193,6 +198,7 @@
   nextScreenLag=now+100+lagRandom()*(450-strength*230);screenLagBeats++;
  }
  function addToCart(id,source){const p=getProduct(id);if(!p||p.soldOut||model.phase!=='active'||model.breakdownPending)return false;cart.set(id,(cart.get(id)||0)+1);model.adds++;satisfaction.add();updateScreenLag();showAddBanner();$('signal-meter').textContent=model.adds<5?'LIVE':model.adds<10?'SIGNAL UNSTABLE':'SIGNAL FADING';model.imprints.push(SerotoninPrint.stamp(p,model.adds,model.seed,model.elapsed));checkoutPhase='cart';updateBadge();play('confirm',.6);fly(source);announce(`${p.name} added. ${cartCount()} items in your cart.`);if(!$('cart-drawer').hidden)renderCart();return true;}
+ // Freeze purchased lines and split the voucher discount without losing rounding đồng.
  function confirmPurchase(){
   if(checkoutPhase!=='review'||!cart.size||model.breakdownPending)return;
   const summary=totals(),count=cartCount(),orderId=`SC-${String(model.orders.length+1).padStart(3,'0')}`;
@@ -206,16 +212,17 @@
   const order=Object.freeze({id:orderId,...summary,count,lines:Object.freeze(lines),time:model.elapsed});
   model.orders.push(order);model.purchaseHistory.push(...lines);model.purchasedCount+=count;
   receipt=order;cart.clear();updateBadge();checkoutPhase='confirmed';play('confirm',.5);renderCart();
-  announce('CHỐT ĐƠN! Demo purchase confirmed. The excitement will fade. No payment taken.');
+  announce('Order confirmed. No payment taken.');
   if(model.purchasedCount>=cfg.purchaseThreshold)failSignal();
 
  }
+ // The drawer switches between quantities, order review and confirmation.
  function openCart(){if(model.phase!=='active')return;if(model.adds>=cfg.screenLagAt)dismissCartPrompt();cartReturnFocus=document.activeElement;$('cart-backdrop').hidden=false;$('cart-drawer').hidden=false;renderCart();$('close-cart').focus();}
  function closeCart(restore=true){const wasOpen=!$('cart-drawer').hidden;$('cart-backdrop').hidden=true;$('cart-drawer').hidden=true;if(restore&&wasOpen&&cartReturnFocus?.isConnected)cartReturnFocus.focus({preventScroll:true});}
  function renderCart(){const content=$('cart-content');content.replaceChildren();const summary=totals();$('cart-totals').hidden=checkoutPhase==='confirmed';$('cart-totals').innerHTML=`<p><span>Subtotal</span><span>${money(summary.sub)}</span></p>${summary.discount?`<p><span>Demo voucher</span><span>−${money(summary.discount)}</span></p>`:''}<p class="total"><span>Total</span><span>${money(summary.total)}</span></p>`;const actions=$('checkout-actions');actions.replaceChildren();
-  if(checkoutPhase==='confirmed'){content.innerHTML=`<div class="checkout-summary"><span class="confirmation-mark">✦</span><h3>CHỐT ĐƠN!</h3><p>Demo order confirmed.</p><p>${receipt.count} items · ${money(receipt.total)}</p><p>No payment was taken. Nothing will be shipped.</p><p>Your cart is empty. The receipt remembers what you bought.</p></div>`;const b=document.createElement('button');b.textContent='Continue watching';b.onclick=()=>{checkoutPhase='cart';closeCart();};actions.append(b);return;}
-  if(checkoutPhase==='review'){const panel=document.createElement('div');panel.className='checkout-summary';panel.innerHTML='<h3>Review your demo order</h3><p>Check the items below, then confirm. This is a fictional checkout.</p>';const ul=document.createElement('ul');for(const [id,q] of cart){const li=document.createElement('li');li.textContent=`${q} × ${getProduct(id).name}`;ul.append(li);}panel.append(ul);content.append(panel);const back=document.createElement('button');back.textContent='Edit cart';back.className='secondary';back.onclick=()=>{checkoutPhase='cart';renderCart();};const confirm=document.createElement('button');confirm.id='confirm-checkout';confirm.textContent='Confirm demo order';confirm.onclick=confirmPurchase;actions.append(back,confirm);return;}
-  if(!cart.size)content.innerHTML='<p class="empty-cart">A little space for something?<br>Your cart is empty.</p>';
+  if(checkoutPhase==='confirmed'){content.innerHTML=`<div class="checkout-summary"><span class="confirmation-mark">✦</span><h3>CHỐT ĐƠN!</h3><p>Demo order confirmed.</p><p>${receipt.count} items · ${money(receipt.total)}</p><p>No payment was taken. Nothing will be shipped.</p></div>`;const b=document.createElement('button');b.textContent='Continue watching';b.onclick=()=>{checkoutPhase='cart';closeCart();};actions.append(b);return;}
+  if(checkoutPhase==='review'){const panel=document.createElement('div');panel.className='checkout-summary';panel.innerHTML='<h3>Review your order</h3><p>Check your items before confirming.</p>';const ul=document.createElement('ul');for(const [id,q] of cart){const li=document.createElement('li');li.textContent=`${q} × ${getProduct(id).name}`;ul.append(li);}panel.append(ul);content.append(panel);const back=document.createElement('button');back.textContent='Edit cart';back.className='secondary';back.onclick=()=>{checkoutPhase='cart';renderCart();};const confirm=document.createElement('button');confirm.id='confirm-checkout';confirm.textContent='Confirm order';confirm.onclick=confirmPurchase;actions.append(back,confirm);return;}
+  if(!cart.size)content.innerHTML='<p class="empty-cart">Your cart is empty.<br>Use + on a product to add it.</p>';
   for(const [id,q] of cart){const p=getProduct(id),row=document.createElement('article');row.className='cart-row';row.dataset.id=id;row.innerHTML=`<img src="assets/redesign/${p.image}.webp" alt=""><div><h3>${p.name}</h3><p>${money(p.price*q)}</p><div class="quantity"><button data-decrease="${id}" aria-label="Decrease ${p.name} quantity">−</button><span>${q}</span><button data-add="${id}" aria-label="Increase ${p.name} quantity">+</button><button class="remove-item" data-remove="${id}">Remove</button></div></div>`;content.append(row);}
   const checkout=document.createElement('button');checkout.id='checkout';checkout.textContent='Checkout';checkout.disabled=!cart.size;checkout.onclick=()=>{checkoutPhase='review';renderCart();};actions.append(checkout);
  }
@@ -272,16 +279,32 @@
     clearInterval(endingTimer);endingTimer=null;
    }
  }
+ // Leaving stops every scene; a new visit resets purchases and random seeds.
  function leaveShop(){stopEndingSequence();receiptArt.stop();const detail={shopId:cfg.shopId,completed:model.phase==='ending',adds:model.adds,orders:model.orders.length,purchasedItems:model.purchasedCount,returnPosition};pauseSession();clearScheduled();receptionRun++;stopReceptionMotion();closeCart(false);$('failure-overlay').hidden=true;setRoute('departure');model.phase='departed';window.dispatchEvent(new CustomEvent('serotonin:return',{detail}));if(onReturn){onReturn(detail);return;}if(cfg.streetUrl){location.assign(cfg.streetUrl);return;}$('departure-title').focus({preventScroll:true});}
  function newVisit(options={}){cartPromptDismissed=false;stopEndingSequence();model.endingStage=null;model.endingElapsed=0;receiptArt.stop();pauseSession();clearScheduled();model.seed=getSerotoninSeed();lagRandom=makeSerotoninRandom(model.seed^0x43bf91);screenLagBeats=0;model.purchasedCount=0;model.purchaseHistory=[];model.orders=[];model.breakdownPending=false;satisfaction.reset();random=makeSerotoninRandom(model.seed);chatRandom=makeSerotoninRandom(model.seed^0x195b81);chatBeat=0;model.imprints=[];speechRandom=makeSerotoninRandom(model.seed^0x74ba91);nextSpeech=0;nextMouth=0;lastLine=-1;model.speechSerial=0;model.hostSpeaking=false;model.adds=0;model.featured='fish';model.elapsed=0;model.phase='idle';cart.clear();historyMessages=[];sessionStarted=false;deals=['fish','shoes'];checkoutPhase='cart';voucher=null;receipt=null;dialogueComplete=false;onReturn=typeof options.onReturn==='function'?options.onReturn:null;returnPosition=options.returnPosition??null;if(typeof options.reducedMotion==='boolean')setMotion(options.reducedMotion);if(typeof options.soundEnabled==='boolean'){soundEnabled=options.soundEnabled;updateSound();}updateBadge();renderGrid();$('signal-meter').textContent='LIVE';reception();}
  function updateSound(){$('sound-toggle').setAttribute('aria-pressed',String(soundEnabled));$('sound-toggle').textContent=soundEnabled?'Sound on':'Sound off';if(soundEnabled){audioSetup();play('welcome',.4);}else stopAudio();}
  document.addEventListener('click',e=>{const button=e.target.closest('button');if(!button)return;if(button.dataset.add)addToCart(button.dataset.add,button);else if(button.dataset.see)shopping('shop','push',button.dataset.see);else if(button.dataset.remove)removeItem(button.dataset.remove,true);else if(button.dataset.decrease)removeItem(button.dataset.decrease);else if(button.classList.contains('street-exit'))leaveShop();else if(button.dataset.voucher){const kind=button.dataset.voucher;voucher=kind;document.querySelectorAll('.voucher').forEach(v=>v.classList.toggle('applied',v.contains(button)));document.querySelectorAll('[data-voucher]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.voucher===kind)));$('voucher-status').textContent=kind==='club'?'Club voucher claimed. Demo offers unlock at 500,000 VND.':kind==='half'?'50% demo discount selected. Applies over 500,000 VND.':'Free shipping selected. This demo has no delivery charge.';}});
- $('receipt-pause').onclick=()=>{const paused=receiptArt.toggle();$('receipt-pause').textContent=paused?'Animate artwork':'Pause artwork';$('receipt-pause').setAttribute('aria-pressed',String(paused));};$('receipt-save').onclick=()=>receiptArt.save();$('receipt-reflect').onclick=()=>finalReflection();$('view-receipt').onclick=viewReceipt;$('receipt-error-reflect').onclick=()=>{model.endingStage='receipt';finalReflection();};
- $('watch-live').onclick=()=>{play('welcome',.4);shopping('live');};$('skip-dialogue').onclick=finishDialogue;$('live-tab').onclick=()=>shopping('live');$('shop-tab').onclick=()=>shopping('shop');$('back-full-live').onclick=()=>shopping('live');$('home-logo').onclick=()=>leaveShop();$('close-experience').onclick=()=>reception();$('chat-form').onsubmit=sendChat;$('product-search').oninput=renderGrid;$('cart-toggle').onclick=openCart;$('dismiss-cart-prompt').onclick=()=>{dismissCartPrompt();$('cart-toggle').focus({preventScroll:true});};$('close-cart').onclick=()=>closeCart();$('cart-backdrop').onclick=()=>closeCart();$('revisit').onclick=()=>newVisit();$('sound-toggle').onclick=()=>{soundEnabled=!soundEnabled;updateSound();};$('motion-toggle').onclick=()=>setMotion(!model.reduced);motionMedia.addEventListener('change',e=>setMotion(e.matches));
+ // Named controls share these bindings; product buttons use the delegated handler above.
+ const clicks={
+  'receipt-pause':()=>{const paused=receiptArt.toggle();$('receipt-pause').textContent=paused?'Animate artwork':'Pause artwork';$('receipt-pause').setAttribute('aria-pressed',String(paused));},
+  'receipt-save':()=>receiptArt.save(), 'receipt-reflect':()=>finalReflection(), 'view-receipt':viewReceipt,
+  'receipt-error-reflect':()=>{model.endingStage='receipt';finalReflection();},
+  'watch-live':()=>{play('welcome',.4);shopping('live');}, 'skip-dialogue':finishDialogue,
+  'live-tab':()=>shopping('live'), 'shop-tab':()=>shopping('shop'), 'back-full-live':()=>shopping('live'),
+  'home-logo':leaveShop, 'close-experience':()=>reception(), 'cart-toggle':openCart,
+  'dismiss-cart-prompt':()=>{dismissCartPrompt();$('cart-toggle').focus({preventScroll:true});},
+  'close-cart':()=>closeCart(), 'cart-backdrop':()=>closeCart(), 'revisit':()=>newVisit(),
+  'sound-toggle':()=>{soundEnabled=!soundEnabled;updateSound();}, 'motion-toggle':()=>setMotion(!model.reduced)
+ };
+ for(const [id,handler] of Object.entries(clicks))$(id).onclick=handler;
+ $('chat-form').onsubmit=sendChat;$('product-search').oninput=renderGrid;
+ motionMedia.addEventListener('change',e=>setMotion(e.matches));
+ // Keep keyboard focus inside the cart and pause animation when the tab is hidden.
  document.addEventListener('keydown',e=>{if(document.querySelector('.club-panel[open]'))return;if(!$('cart-drawer').hidden){if(e.key==='Escape'){e.preventDefault();closeCart();}if(e.key==='Tab'){const items=Array.from($('cart-drawer').querySelectorAll('button:not(:disabled),input')).filter(x=>x.offsetParent);const first=items[0],last=items.at(-1);if(!$('cart-drawer').contains(document.activeElement)){e.preventDefault();first.focus();}else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}}else if(e.key==='Escape'&&(model.view==='live'||model.view==='shop'))reception();});
  window.addEventListener('popstate',()=>{if(model.phase==='departed'){setRoute('departure','replace');return;}if(model.phase==='ending'||model.phase==='failure'){showEnding('replace');history.replaceState({view:'ending'},'','#ending');return;}const view=location.hash.slice(1);if(view==='live'||view==='shop')shopping(view,'none');else reception('none');});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAudio();artwork?.stop();receiptArt.suspend();}else if(model.phase==='ending'&&(model.endingStage==='receipt'||model.endingStage==='transition')){receiptArt.resume();}else if(model.playing){lastTick=performance.now();artwork?.start();}});
  window.addEventListener('pagehide',()=>{stopEndingSequence();receiptArt.stop();pauseSession();clearScheduled();});window.addEventListener('resize',resize);window.addEventListener('serotonin:enter',e=>newVisit(e.detail||{}));
+ // Expose entry, exit and read-only snapshots for the landing page and browser checks.
  window.Serotonin={enter:newVisit,exit:leaveShop,getState:()=>({...model,purchaseHistory:model.purchaseHistory.map(s=>({...s})),orders:model.orders.map(o=>({...o,lines:o.lines.map(s=>({...s}))})),satisfaction:satisfaction.state,screenLag:{active:$('composition').classList.contains('screen-lag'),beats:screenLagBeats,startsAt:cfg.screenLagAt},endingTimerActive:!!endingTimer,imprints:model.imprints.map(s=>({...s})),receiptArtwork:receiptArt.state,cart:Object.fromEntries(cart),cartCount:cartCount(),subtotal:subtotal(),chat:historyMessages.map(m=>({...m})),checkoutPhase,timers:timers.size,tickerActive:!!ticker,playingAudio:sounds.size,frames:artwork?.frames,fps:artwork?.fps,ready:!!artwork,artworkLayout:artwork?.layout,catalogue:catalogue.state})};
  satisfaction.reset();setMotion(model.reduced);resize();renderGrid();updateBadge();reception('replace');
 })();

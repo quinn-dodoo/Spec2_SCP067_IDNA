@@ -4,7 +4,7 @@
    manage one background instance per visit. No foreground typography layer. */
 window.createSerotoninReceipt = function (model) {
   const cfg = SEROTONIN_CONFIG, W = 1920, H = 1080;
-  const fmt = n => new Intl.NumberFormat('vi-VN').format(n);
+  const fmt = new Intl.NumberFormat('vi-VN').format;
   const region = [[.35,.48],[.65,.48],[.62,.78],[.55,.86],[.45,.86],[.35,.78]];
   const pose = { x: 960, y: 530, w: 0, h: 1080 };
   let sketch, ready = false, loaded = false, active = false, paused = false;
@@ -175,12 +175,12 @@ window.createSerotoninReceipt = function (model) {
     c.textAlign = 'left';
     if (!ledger.length) {
       c.fillStyle = colours.cream; c.fillRect(65, 370, 470, 190); c.fillStyle = colours.purple;
-      c.font = '32px Commonsans'; c.fillText('Nothing bought. Nothing owed.', 88, 418);
-      c.font = '21px Britti'; c.fillText('Your receipt has room to breathe.', 88, 465);
-      c.fillText('An empty cart can be enough.', 88, 503);
+      c.font = '32px Commonsans'; c.fillText('No confirmed purchases.', 88, 418);
+      c.font = '21px Britti'; c.fillText('Total: 0 VND', 88, 465);
     }
     c.restore();
   }
+  // Release cached canvases when a visit ends or a new receipt starts.
   function clearResources() {
     bg?.dispose(); bg = null; tonguePrint = null; tongue = null;
     photoKeys.clear();
@@ -195,6 +195,7 @@ window.createSerotoninReceipt = function (model) {
       update(); render(p.drawingContext); if (paused || model.reduced) p.noLoop();
     };
   });
+  // A receipt keeps one palette and pattern until the next visit.
   return {
     async start(lines, { defer = false } = {}) {
       const token = ++run; active = loaded = false; sketch.noLoop(); clearResources();

@@ -8,6 +8,7 @@
   panel.style.left=Math.max(edge,Math.min(x,innerWidth-box.width-edge))+'px';
   panel.style.top=Math.max(edge,Math.min(y,innerHeight-box.height-edge))+'px';
  }
+ // Mirror the same sound and motion controls shown over the artwork.
  function syncSettings(){
   for(const kind of ['sound','motion']){
    const source=$(kind+'-toggle'),target=$('settings-'+kind);
@@ -29,6 +30,7 @@
   $('settings-'+kind).onclick=()=>{$(kind+'-toggle').click();syncSettings();};
   new MutationObserver(syncSettings).observe($(kind+'-toggle'),{attributes:true,attributeFilter:['aria-pressed'],childList:true});
  }
+ // Dragging and arrow keys keep each open panel inside the viewport.
  for(const panel of panels){
   const bar=panel.querySelector('.panel-titlebar');let drag=null;
   panel.querySelector('.panel-close').onclick=()=>panel.close();
