@@ -7,8 +7,9 @@
  let random=makeSerotoninRandom(model.seed),artwork=null,artworkPromise,ticker=null,lastTick=0,nextChat=0,nextDeal=12000,speechUntil=0,nextSpeech=0,nextMouth=0,speechStart=0,lastLine=-1,speechRandom=makeSerotoninRandom(model.seed^0x74ba91),sessionStarted=false,cart=new Map(),historyMessages=[],deals=['fish','shoes'];
  let soundEnabled=true,checkoutPhase='cart',receipt=null,addBannerTimer=null,voucher=null,cartReturnFocus=null,onReturn=null,returnPosition=null,dialogueComplete=false,receptionRun=0,toastTimer=null,typingIndex=0;
  const products=new Map(cfg.products.map(p=>[p.id,p])),getProduct=id=>products.get(id);
- const receiptArt=createSerotoninReceipt(model,()=>play('arrows',.55,{duration:220,rate:.85+Math.random()*.35})),satisfaction=createSerotoninSatisfaction();
+ const receiptArt=createSerotoninReceipt(model),satisfaction=createSerotoninSatisfaction();
  let hostContext,hostBuffer,hostLoading,hostToken=0,hostMode=null,hostBlocked=false,dialogueTimer=null;
+ let receptionWalking=false,ambienceLoading,ambiencePending=false,ambienceToken=0;
  let nextScreenLag=0,lagRandom=makeSerotoninRandom(model.seed^0x43bf91),screenLagBeats=0;
  let cartPromptDismissed=false;
  let endingTimer=null,endingLast=0,endingRun=0,reflectionStarted=0,transitionStarted=0;
@@ -23,8 +24,8 @@
  function clearScheduled(){for(const id of timers)clearTimeout(id);timers.clear();toastTimer=null;addBannerTimer=null;hideAddBanner();document.querySelectorAll('.cart-flight').forEach(e=>e.remove());$('toast').hidden=true;}
  function resize(){const scale=Math.min(innerWidth/1920,innerHeight/1080);$('composition').style.transform=`scale(${scale})`;positionCartPrompt();}
  function setMotion(value){model.reduced=value;if(value){clearScreenLag();if(model.view==='reception'&&document.querySelector('.scene-piece'))settleReception();}$('composition').classList.toggle('reduced-motion',value);$('motion-toggle').setAttribute('aria-pressed',String(value));$('motion-toggle').textContent=value?'Reduced motion':'Reduce motion';if(model.phase==='ending'&&model.endingStage==='receipt')receiptArt.resume();}
- // Reception speech stays continuous. Live speech uses quieter excerpts with uneven pauses.
- function stopSound(name){if(!name||name==='host'){hostToken++;hostMode=null;}for(const a of sounds)if(!name||a._name===name)a._dispose();}
+ // Stop active clips and cancel pending scene audio when leaving or muting.
+ function stopSound(name){if(!name||name==='ambience'){ambienceToken++;ambiencePending=false;}if(!name||name==='host'){hostToken++;hostMode=null;}for(const a of sounds)if(!name||a._name===name)a._dispose();}
  function stopAudio(){stopSound();}
  function play(name,level=.5,{duration=0,rate=1,loop=false,offset=0}={}){
   if(!soundEnabled||document.hidden||!cfg.sounds[name])return;
@@ -38,6 +39,39 @@
   if(duration)a.onplaying=()=>{if(!timer)timer=setTimeout(a._dispose,duration);};
   a.play().catch(()=>{a._dispose();if(name==='host'){hostMode=null;hostBlocked=true;}});
  }
+ // Blend the end into the start of decoded loops to avoid clicks and restart gaps.
+ function blendLoop(buffer){
+  const fade=Math.min(Math.round(buffer.sampleRate*.04),Math.floor(buffer.length/4)),length=buffer.length-fade;
+  const loop=hostContext.createBuffer(buffer.numberOfChannels,length,buffer.sampleRate);
+  for(let ch=0;ch<buffer.numberOfChannels;ch++){
+   const input=buffer.getChannelData(ch),out=loop.getChannelData(ch);out.set(input.subarray(0,length));
+   for(let i=0;i<fade;i++){const t=i/fade;out[i]=input[length+i]*(1-t)+input[i]*t;}
+  }
+  return loop;
+ }
+ // Receipt ambience continues while the artwork is paused, until the scene is left.
+ async function receiptAmbience(){
+  if(!soundEnabled||document.hidden||ambiencePending||[...sounds].some(a=>a._name==='ambience'))return;
+  if(location.protocol==='file:'){play('ambience',.6,{loop:true});return;}
+  const token=ambienceToken;ambiencePending=true;
+  try{
+   hostContext ||= new (window.AudioContext||window.webkitAudioContext)();
+   await hostContext.resume();
+   ambienceLoading ||= fetch(cfg.sounds.ambience).then(r=>{if(!r.ok)throw new Error('Receipt sound');return r.arrayBuffer();}).then(b=>hostContext.decodeAudioData(b)).then(blendLoop);
+   const buffer=await ambienceLoading;
+   if(token!==ambienceToken||!soundEnabled||document.hidden)return;
+   if(hostContext.state!=='running')return;
+   const source=hostContext.createBufferSource(),gain=hostContext.createGain();
+   source.buffer=buffer;source.loop=true;gain.gain.value=.18;source.connect(gain);gain.connect(hostContext.destination);
+   const clip={_name:'ambience',_dispose:()=>{source.stop();source.disconnect();gain.disconnect();sounds.delete(clip);}};
+   sounds.add(clip);source.start();
+  }catch{if(token===ambienceToken)ambienceLoading=null;}
+  finally{if(token===ambienceToken)ambiencePending=false;}
+ }
+ function syncSceneAudio(){
+  if(model.view==='reception'&&receptionWalking)play('walking',.7,{loop:true});else stopSound('walking');
+  if(model.view==='ending'&&['transition','receipt'].includes(model.endingStage))receiptAmbience();else stopSound('ambience');
+ }
  // Decode once and blend the loop boundary so the livestream has no restart gap.
  async function hostAudio(mode){
   if(!soundEnabled||document.hidden||hostBlocked||hostMode===mode)return;
@@ -46,15 +80,7 @@
   try{
    hostContext ||= new (window.AudioContext||window.webkitAudioContext)();
    hostContext.resume().catch(()=>{});
-   hostLoading ||= fetch(cfg.sounds.host).then(r=>{if(!r.ok)throw new Error('Host sound');return r.arrayBuffer();}).then(b=>hostContext.decodeAudioData(b)).then(buffer=>{
-    const fade=Math.min(Math.round(buffer.sampleRate*.04),Math.floor(buffer.length/4)),length=buffer.length-fade;
-    const loop=hostContext.createBuffer(buffer.numberOfChannels,length,buffer.sampleRate);
-    for(let ch=0;ch<buffer.numberOfChannels;ch++){
-     const input=buffer.getChannelData(ch),out=loop.getChannelData(ch);out.set(input.subarray(0,length));
-     for(let i=0;i<fade;i++){const t=i/fade;out[i]=input[length+i]*(1-t)+input[i]*t;}
-    }
-    return loop;
-   });
+   hostLoading ||= fetch(cfg.sounds.host).then(r=>{if(!r.ok)throw new Error('Host sound');return r.arrayBuffer();}).then(b=>hostContext.decodeAudioData(b)).then(blendLoop);
    hostBuffer=await hostLoading;
    if(token!==hostToken||!soundEnabled||document.hidden)return;
    if(hostContext.state!=='running'){hostMode=null;hostBlocked=true;return;}
@@ -66,6 +92,7 @@
   }catch{if(token===hostToken){hostMode=null;hostLoading=null;}}
  }
  function syncHostSound(){
+  syncSceneAudio();
   if(model.view==='reception'&&typingIndex>0&&typingIndex<cfg.receptionLine.length)hostAudio('reception');
   else if(model.playing&&model.phase==='active')hostAudio('live');
   else stopSound('host');
@@ -77,6 +104,7 @@
  function pauseSession(){clearScreenLag();model.playing=false;model.mouthOpen=false;model.hostSpeaking=false;if(ticker)clearInterval(ticker);ticker=null;artwork?.stop();stopAudio();}
  // Reception is one cancellable entrance timeline. Both mouth poses share the walking body.
  function stopReceptionMotion(){
+  receptionWalking=false;stopSound('walking');
   $('reception').getAnimations({subtree:true}).forEach(a=>a.cancel());
  }
  function revealReceptionCRT(){
@@ -125,10 +153,11 @@
    });
    later(()=>reveal('.counter',[{transform:'translateY(355px)'},{transform:'translateY(0)'}],650),1700);
    later(()=>{
-    character.classList.add('arrived');
+    character.classList.add('arrived');receptionWalking=true;syncSceneAudio();
     character.animate([{transform:'translateX(900px)'},{transform:'translateX(0)'}],{duration:2300,easing:'linear'});
     body.animate([{transform:'translateY(0) rotate(-.5deg)'},{transform:'translateY(-13px) rotate(.5deg)',offset:.45},{transform:'translateY(0) rotate(-.5deg)'}],{duration:330,iterations:7,easing:'ease-in-out'});
    },1950);
+   later(()=>{receptionWalking=false;stopSound('walking');},4260);
    later(()=>{
     scene.classList.add('intro-complete');$('dialogue').hidden=false;
     $('dialogue').animate([{opacity:0,transform:'translateY(15px) scale(.97)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:280,easing:'ease-out'});
@@ -260,13 +289,14 @@
   receipt=order;cart.clear();updateBadge();checkoutPhase='confirmed';renderCart();
   announce('Order confirmed. No payment taken.');
   if(model.purchasedCount>=cfg.purchaseThreshold)failSignal();
+  play('confirm',.8);
 
  }
  // The drawer switches between quantities, order review and confirmation.
  function openCart(){if(model.phase!=='active')return;if(model.adds>=cfg.screenLagAt)dismissCartPrompt();cartReturnFocus=document.activeElement;$('cart-backdrop').hidden=false;$('cart-drawer').hidden=false;renderCart();$('close-cart').focus();}
  function closeCart(restore=true){const wasOpen=!$('cart-drawer').hidden;$('cart-backdrop').hidden=true;$('cart-drawer').hidden=true;if(restore&&wasOpen&&cartReturnFocus?.isConnected)cartReturnFocus.focus({preventScroll:true});}
  function renderCart(){const content=$('cart-content');content.replaceChildren();const summary=totals();$('cart-totals').hidden=checkoutPhase==='confirmed';$('cart-totals').innerHTML=`<p><span>Subtotal</span><span>${money(summary.sub)}</span></p>${summary.discount?`<p><span>Demo voucher</span><span>−${money(summary.discount)}</span></p>`:''}<p class="total"><span>Total</span><span>${money(summary.total)}</span></p>`;const actions=$('checkout-actions');actions.replaceChildren();
-  if(checkoutPhase==='confirmed'){content.innerHTML=`<div class="checkout-summary"><span class="confirmation-mark">✦</span><h3>CHỐT ĐƠN!</h3><p>Demo order confirmed.</p><p>${receipt.count} items · ${money(receipt.total)}</p><p>No payment was taken. Nothing will be shipped.</p></div>`;const b=document.createElement('button');b.textContent='Continue watching';b.onclick=()=>{checkoutPhase='cart';closeCart();};actions.append(b);return;}
+  if(checkoutPhase==='confirmed'){content.innerHTML=`<div class="checkout-summary"><span class="confirmation-mark">✦</span><h3>CHOT DON!</h3><p>Demo order confirmed.</p><p>${receipt.count} items · ${money(receipt.total)}</p><p>No payment was taken. Nothing will be shipped.</p></div>`;const b=document.createElement('button');b.textContent='Continue watching';b.onclick=()=>{checkoutPhase='cart';closeCart();};actions.append(b);return;}
   if(checkoutPhase==='review'){const panel=document.createElement('div');panel.className='checkout-summary';panel.innerHTML='<h3>Review your order</h3><p>Check your items before confirming.</p>';const ul=document.createElement('ul');for(const [id,q] of cart){const li=document.createElement('li');li.textContent=`${q} × ${getProduct(id).name}`;ul.append(li);}panel.append(ul);content.append(panel);const back=document.createElement('button');back.textContent='Edit cart';back.className='secondary';back.onclick=()=>{checkoutPhase='cart';renderCart();};const confirm=document.createElement('button');confirm.id='confirm-checkout';confirm.textContent='Confirm order';confirm.onclick=confirmPurchase;actions.append(back,confirm);return;}
   if(!cart.size)content.innerHTML='<p class="empty-cart">Your cart is empty.<br>Use + on a product to add it.</p>';
   for(const [id,q] of cart){const p=getProduct(id),row=document.createElement('article');row.className='cart-row';row.dataset.id=id;row.innerHTML=`<img src="assets/redesign/${p.image}.webp" alt=""><div><h3>${p.name}</h3><p>${money(p.price*q)}</p><div class="quantity"><button data-decrease="${id}" aria-label="Decrease ${p.name} quantity">−</button><span>${q}</span><button data-add="${id}" aria-label="Increase ${p.name} quantity">+</button><button class="remove-item" data-remove="${id}">Remove</button></div></div>`;content.append(row);}
@@ -279,7 +309,7 @@
  function finalReflection(initial=false){
   if(model.phase!=='ending'||(!initial&&model.endingStage!=='receipt'))return;
   if(!endingTimer){endingLast=performance.now();endingTimer=setInterval(tickEnding,40);}
-  model.endingStage=initial?'intro-typing':'final-typing';reflectionStarted=model.endingElapsed;receiptArt.suspend();
+  model.endingStage=initial?'intro-typing':'final-typing';reflectionStarted=model.endingElapsed;receiptArt.suspend();stopSound('ambience');
   $('receipt-page').hidden=true;$('receipt-page').inert=true;$('signal-intro').hidden=false;$('signal-intro').inert=false;
   $('ending').classList.remove('receipt-visible');$('final-actions').hidden=true;
   reflectionIds.forEach(id=>{$(id).textContent='';$(id).classList.remove('is-typing');});
@@ -290,7 +320,7 @@
   if(!endingTimer){endingLast=performance.now();endingTimer=setInterval(tickEnding,40);}
   stopSound('typing');model.endingStage='transition';transitionStarted=model.endingElapsed;
   $('signal-intro').inert=true;$('receipt-page').hidden=false;$('receipt-page').inert=false;
-  receiptArt.reveal();
+  receiptArt.reveal();syncSceneAudio();
   requestAnimationFrame(()=>{if(model.endingStage==='transition')$('ending').classList.add('receipt-visible');});
  }
  function showEnding(mode='push'){
