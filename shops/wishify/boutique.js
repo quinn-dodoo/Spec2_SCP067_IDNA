@@ -165,6 +165,7 @@ function typeNext(now, instant = false) {
     return;
   }
   typingFrame = 0;
+  wishEffects.voice(false);
   const moveFocus = document.activeElement === showFullText;
   showFullText.hidden = true;
   message.cursor?.removeAttribute("data-writing");
@@ -198,8 +199,13 @@ function showMessage(message) {
   speech.replaceChildren(...message.nodes);
   const now = performance.now();
   message.started = now - message.elapsed;
+  wishEffects.voice(!pressed && message.index < message.letters.length);
   typeNext(now);
 }
+// Typing pauses in a hidden tab, so the voice does too.
+document.addEventListener("visibilitychange", () => {
+  wishEffects.voice(!document.hidden && !!typingFrame && !pressed);
+});
 
 function say(...lines) {
   // Keep short-lived hints readable before the hold or purchase ends.

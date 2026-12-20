@@ -174,8 +174,8 @@ body {
   z-index: 3;
   inset: 0 0 auto;
   height: var(--top-bar-height);
-  background: linear-gradient(180deg, #ff03c4, #ff16c7 25%, #ff3ad0 55%, #ff77df 92%, #ffd9f3);
-  box-shadow: 0 1px 5px #ffd9f3;
+  /* Same flat bar as The Serotonin Club: IDNA purple, no glow. */
+  background: #7500ff;
 }
 
 /* Both ribbons stay between the canopy and the counter. */
@@ -237,10 +237,16 @@ html[data-intro] .manifesto-track { animation-play-state: paused; }
   grid-column: col 12 / span 1;
   inset: 0 0 auto;
   height: var(--top-bar-height);
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--grid-space);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--grid-space);
   align-items: center;
+}
+.top-controls .icon-button {
+  flex: 0 0 auto;
+  width: 2.7083cqw; /* 52px at 1920, as in The Serotonin Club. */
+  aspect-ratio: 1;
+  transition: filter .16s, translate .16s;
 }
 
 /* Original WISHIFY controls exported from the UI artboard, without sample text. */
@@ -259,12 +265,17 @@ html[data-intro] .manifesto-track { animation-play-state: paused; }
   aspect-ratio: 123 / 120;
   border-radius: 50%;
 }
-#menu-toggle { background-image: url("assets/ui/menu.png"); }
+#menu-toggle { background-image: url("../../edited-media/assets/Setting.svg"); }
 #search-toggle { background-image: url("assets/ui/search.png"); }
-#about { background-image: url("assets/ui/info.png"); }
+#about { background-image: url("../../edited-media/assets/Info.svg"); }
 .icon-button:is(:hover, [aria-expanded="true"]), .stepper:hover {
   filter: brightness(1.08) saturate(1.25);
   scale: 1.045;
+}
+.top-controls .icon-button:is(:hover, [aria-expanded="true"]) {
+  filter: brightness(1.08);
+  scale: none;
+  translate: 0 -2px;
 }
 
 .pill {
@@ -809,7 +820,7 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
     align-items: center;
     background: none;
     box-shadow: none;
-    color: #4200ac;
+    color: #fff;
     font-size: 1.08cqw;
   }
   .manifesto p { writing-mode: horizontal-tb; justify-content: center; }

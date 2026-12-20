@@ -135,6 +135,7 @@ const wishEffects = (() => {
     removeEventListener("pointerdown", warm, true);
     removeEventListener("keydown", warm, true);
     load("wishify-purchase.wav");
+    load(voiceFile);
     for (const [file] of Object.values(cues)) load(file);
     for (const name of Object.keys(themes)) for (const event of wishEvents) load(wishFile(name, event));
   }
@@ -152,12 +153,51 @@ const wishEffects = (() => {
     if (cues[name]) play(cues[name][0], cues[name][1]);
   }
 
+  // The shopkeeper's voice (Serotonin's host voice, slowed to 85% and three
+  // semitones lower) loops only while her words are typing.
+  const voiceFile = "shopkeeper-voice.wav";
+  const voiceLevel = .2;
+  let voiceSource = null, voiceGain = null, voiceWanted = false;
+  function voice(on) {
+    voiceWanted = on && enabled;
+    if (!voiceWanted) {
+      if (voiceSource && audio) {
+        const source = voiceSource, gain = voiceGain;
+        gain.gain.setTargetAtTime(0, audio.currentTime, .04);
+        setTimeout(() => { try { source.stop(); } catch { /* It already ended. */ } }, 250);
+      }
+      voiceSource = voiceGain = null;
+      return;
+    }
+    if (voiceSource) return;
+    const ctx = context();
+    if (!ctx) return;
+    load(voiceFile).then(buffer => {
+      if (!buffer || !voiceWanted || voiceSource || audio !== ctx) return;
+      const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      source.buffer = buffer;
+      source.loop = true;
+      gain.gain.setValueAtTime(0, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(voiceLevel, ctx.currentTime + .06);
+      source.connect(gain).connect(master);
+      live.add(source);
+      source.onended = () => live.delete(source);
+      // Start somewhere new each time so short lines don't repeat one syllable.
+      source.start(0, Math.random() * buffer.duration);
+      voiceSource = source;
+      voiceGain = gain;
+    });
+  }
+
   function silence() {
+    voiceWanted = false;
+    voiceSource = voiceGain = null;
     for (const source of live) {
       try { source.stop(); } catch { /* It already ended. */ }
     }
     live.clear();
   }
-  return { silence, theme: name => themes[name], paint, collage, setMotif, sound, cue,
+  return { silence, theme: name => themes[name], paint, collage, setMotif, sound, cue, voice,
     toggleSound() { enabled = !enabled; if (!enabled) silence(); return enabled; } };
 })();
