@@ -78,18 +78,20 @@ body[data-view=ending]:has(#signal-intro:not([hidden])) .utility-controls{left:a
 .product-search-field .asset-icon{width:30px;height:30px;right:10px}
 
 /* Compact reward meter, aligned to the same header grid column. */
-.header #satisfaction{width:360px;height:42px;gap:12px}
-.header .pixel-heart{width:40px;height:38px}
-.header .serotonin-track{height:36px}
+.header #satisfaction{width:300px;height:34px;gap:10px}
+.header .pixel-heart{width:32px;height:30px}
+.header .serotonin-track{height:28px}
 
 /* Shared Wishify proportions: 72px topbar, 72px margins and 24px gaps. */
 #composition{--header-height:72px}
-.header{z-index:45;background:linear-gradient(#ff03c4,#ff3ad0 55%,#ffd9f3)}
+.header{z-index:45;background:var(--purple)}
 .logo-button{height:72px}
 .logo-button img{width:96px;height:auto}
 .header .asset-icon,.header #cart-toggle{width:52px;height:52px;min-width:52px}
+.header #cart-toggle img{display:block;width:100%;height:100%}
+.header #cart-badge{min-width:24px;height:24px;font-size:18px;line-height:24px;top:-4px;right:-2px}
 .header .header-right{gap:24px}
-.header .nav-tab{font-size:28px}
+.header .nav-tab{font-size:24px;width:168px;justify-self:center;padding:5px 12px;line-height:1.2}
 body:not([data-view=live]):not([data-view=shop]) .header nav,body:not([data-view=live]):not([data-view=shop]) .header #satisfaction,body:not([data-view=live]):not([data-view=shop]) #cart-toggle,body:not([data-view=live]):not([data-view=shop]) #close-experience{display:none}
 body:not([data-view=live]):not([data-view=shop]) .header-right{grid-column:11 / 13}
 .reception-character{left:1122px;top:96px;width:726px;height:777px}
@@ -127,3 +129,15 @@ body:not([data-view=live]):not([data-view=shop]) .header-right{grid-column:11 / 
 .menu-actions button:hover{background:var(--blue)}
 @media(max-width:1100px){#info-panel{width:92.5vw}}
 @media(max-width:810px){.info-columns{grid-template-columns:1fr}#info-panel{border-radius:22px}#info-panel footer{padding:18px 24px}#info-panel .panel-titlebar{padding:14px 52px}#info-panel .panel-close{right:14px;width:34px;height:34px}}
+
+/* A pair of identical strips makes the sale message loop without a jump. */
+.sale-ticker{position:absolute;left:0;right:0;bottom:0;height:48px;overflow:hidden;background:var(--pink);color:white;display:flex;align-items:center}
+.sale-ticker-track{display:flex;width:max-content;animation:sale-scroll 32s linear infinite}
+.sale-ticker-track span{flex:none;min-width:1920px;white-space:nowrap;font:24px/48px var(--heading);text-align:center}
+@keyframes sale-scroll{to{transform:translateX(-50%)}}
+.reduced-motion .sale-ticker-track{animation:none}
+@media(prefers-reduced-motion:reduce){.sale-ticker-track{animation:none}}
+
+/* Scale the laptop and its screen content together below the 72px header. */
+.reflection-device{position:absolute;inset:96px 0 auto;height:1080px;transform:scale(.84);transform-origin:50% 0}
+.reflection-device>.signal-pill{position:absolute;left:50%;transform:translateX(-50%);top:205px;padding:9px 25px;font:30px var(--heading);color:#c8ff00;border-radius:40px;box-shadow:inset 0 8px 12px #ffffff88,inset 0 -7px 10px #ffffff88}
