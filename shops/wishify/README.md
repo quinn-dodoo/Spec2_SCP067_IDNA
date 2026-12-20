@@ -27,4 +27,4 @@ Every sound is a WAV file in [sounds](sounds/), played through Web Audio. The fi
 | `pop.wav` | A click bursts the scene or a notification window |
 | `datamosh.wav` | The overload melt |
 | `notification_end.wav` | The noise stops and the receipt appears |
-| `shopkeeper-voice.wav` | Loops while the shopkeeper's words are typing (not while you hold a bottle). The Serotonin Club's host voice, 15 semitones lower (about 980 Hz down to 410 Hz), slowed to 78%, compressed so it stays even, softened, with a little reverb |
+| `shopkeeper-voice.wav` | Loops while the shopkeeper's words are typing (not while you hold a bottle). The Serotonin Club's host voice, 18 semitones lower (about 980 Hz down to 345 Hz), slowed to 75%, compressed so it stays even, no reverb, peak normalised to −3 dBFS |

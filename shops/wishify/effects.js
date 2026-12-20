@@ -153,9 +153,9 @@ const wishEffects = (() => {
     if (cues[name]) play(cues[name][0], cues[name][1]);
   }
 
-  // The shopkeeper's voice (Serotonin's host voice, 15 semitones lower, slowed
-  // to 78% and evened out) loops only while her words are typing.
-  const voiceFile = "shopkeeper-voice.wav?v=2";
+  // The shopkeeper's voice (Serotonin's host voice, 18 semitones lower, slowed
+  // to 75% and evened out, no reverb) loops only while her words are typing.
+  const voiceFile = "shopkeeper-voice.wav?v=3";
   const voiceLevel = .15;
   let voiceSource = null, voiceGain = null, voiceWanted = false;
   function voice(on) {
