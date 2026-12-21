@@ -146,10 +146,10 @@ body {
   --grid-edge: calc(var(--grid-margin) - var(--grid-gutter));
   --grid-columns: repeat(12, [col] minmax(0, 1fr));
   --grid-space: 1.25cqw; /* Same gutter inside nested panels. */
-  /* Where the desk top ends and its front begins: the PNG's top is 117/355 of its
+  /* Where the desk top ends and its front begins: the PNG's top is 89/355 of its
      height, the PNG is drawn 112% as tall as the desk area, and it is lifted by its
      slanted transparent top edge (13/355 rows) so no gap shows. */
-  --desk-front-top: calc(var(--counter-top) + (100% - var(--counter-top)) * .3281);
+  --desk-front-top: calc(var(--counter-top) + (100% - var(--counter-top)) * .2398);
   --top-bar-height: 3.75cqw;
   display: grid;
   grid-template-columns: var(--grid-edge) var(--grid-columns) var(--grid-edge);
