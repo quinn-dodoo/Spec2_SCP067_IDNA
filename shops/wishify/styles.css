@@ -6,9 +6,12 @@
   --lime-ink: #0e2af5;
   /* Lime capsule fill shared by the speech bubble and the Purchase button. */
   --lime-capsule: linear-gradient(180deg,
-    #e6f5c1 0%, #d6ef9c 6.8%, #caea7f 13.6%, #c2e76a 20.3%, #bbe55b 27.1%,
-    #b8e351 33.9%, #b6e24d 40.7%, #b5e24b 47.5%, #b5e24b 54.2%, #b6e24e 61%,
-    #b9e354 67.8%, #bde55f 74.6%, #c4e870 81.4%, #ceec87 88.1%, #daf0a4 94.9%, #e6f5c1 100%);
+    #fefffc 0%, #f0f8d9 4.9%, #e3f2b9 9.7%, #d8ed9f 14.6%, #cfe98b 19.5%, #c9e67c 24.3%,
+    #c4e471 29.2%, #c1e26a 34.1%, #bfe266 38.9%, #bee165 43.8%, #bee164 48.6%, #bee164 53.5%,
+    #bfe165 58.4%, #c1e269 63.2%, #c4e470 68.1%, #c8e679 73%, #cee886 77.8%, #d6ec98 82.7%,
+    #dff0af 87.6%, #ebf6cb 92.4%, #f8fcec 97.3%, #fefffd 100%);
+  /* Speech bubble corners: about a third of its height, as in the design. */
+  --speech-radius: 3.6cqw;
   --pink: #ea33b7;
   --white: #fffefb;
   --display-font: Commonsans, sans-serif;
@@ -618,8 +621,8 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
      margin before the rounded right end. */
   padding: 1.5cqw 3.75cqw 1.5cqw 7.8125cqw;
   color: var(--lime-ink);
-  /* Lime capsule, lighter at the top and bottom edges (sampled from the design). */
-  border-radius: 999px;
+  /* Rounded lime panel, near white at the top and bottom edges (sampled from the design). */
+  border-radius: var(--speech-radius);
   background: var(--lime-capsule);
 }
 
@@ -630,7 +633,7 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   inset: 0;
   z-index: 1;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--speech-radius);
   background: transparent;
   touch-action: manipulation;
 }
