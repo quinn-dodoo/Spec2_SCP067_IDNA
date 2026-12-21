@@ -164,7 +164,7 @@
   min-width:21cqw; max-width:36cqw; background:linear-gradient(#fff,#faffdf 56%,#dfff7b);
   border:.17cqw solid #3900ae; border-radius:1.38cqw;
   box-shadow:.42cqw .48cqw #4300c9,-.26cqw .1cqw #1ffffa,.21cqw -.12cqw #ff0090;
-  color:#5100da; font:1.28cqw/1.18 var(--display-font);
+  color:#0e2af5; font:1.28cqw/1.18 var(--display-font);
   animation:offer-burst .34s cubic-bezier(.18,.77,.19,1) backwards;
   overflow:hidden;
 }
@@ -182,6 +182,7 @@
 .shop-alert.dominant.cost {background:linear-gradient(white,#c6ff0b 45%,#c6ff0b 78%,white);}
 .shop-alert.dominant.cost span {background:#ff009a;color:white;}
 .shop-alert.dominant.cost b {background:#4600cc;}
+.shop-alert.dominant.cost {color:#0e2af5;}
 @keyframes offer-burst {
   0% {opacity:0;transform:translate(var(--ox),var(--oy)) skew(-22deg) scale(.13);}
   28% {opacity:1;transform:translate(calc(var(--ox) * .24),calc(var(--oy) * .24)) skew(13deg) scale(1.29,.78);}
@@ -254,7 +255,7 @@
   font:1.6cqw/1.28 "Britti",Arial,sans-serif;text-align:left; border-block:.13cqw dashed;}
 .tally-lines :is(dt,dd){padding:.41cqw .38cqw;}
 .tally-lines dd {text-align:right;font-weight:600;font-variant-numeric:tabular-nums;}
-.tally-lines :is(dt,dd):nth-of-type(3){background:#dfff72;font-weight:600;padding-block:.64cqw;margin:.25cqw 0;}
+.tally-lines :is(dt,dd):nth-of-type(3){background:#dfff72;color:#0e2af5;font-weight:600;padding-block:.64cqw;margin:.25cqw 0;}
 .barcode {width:88%;height:2.95cqw;margin:1.47cqw auto .68cqw;background:repeating-linear-gradient(90deg,#3b007c 0 .24cqw,transparent .24cqw .46cqw,#3b007c .46cqw 1cqw,transparent 1cqw 1.28cqw,#3b007c 1.28cqw 1.38cqw,transparent 1.38cqw 1.55cqw);}
 .serial {font-size:1.11cqw;letter-spacing:.12em;}
 .reflection-copy { grid-column:7 / span 6; text-align:left; }

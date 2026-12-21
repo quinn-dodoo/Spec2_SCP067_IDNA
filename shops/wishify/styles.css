@@ -2,6 +2,8 @@
   --lime: #b7e44a;
   --violet: #6912f5;
   --blue: #002cff;
+  /* Text that sits on any lime surface (matches the reception sample). */
+  --lime-ink: #0e2af5;
   --pink: #ea33b7;
   --white: #fffefb;
   --display-font: Commonsans, sans-serif;
@@ -189,7 +191,7 @@ body {
   overflow: hidden;
   background: linear-gradient(90deg, #fffefa, #edffbe 28%, #c0e747 67%, #f6ffe6);
   box-shadow: inset -.065cqw 0 #fff, .07cqw 0 .35cqw #ff37d975;
-  color: #5400d6;
+  color: var(--lime-ink);
   font: 1.1cqw/1 var(--display-font);
 }
 .manifesto-right {
@@ -302,7 +304,7 @@ html[data-intro] .manifesto-track { animation-play-state: paused; }
 }
 .pill-gloss {
   --button-art: url("assets/ui/gloss.png");
-  color: #0e2bf5;
+  color: var(--lime-ink);
 }
 .pill-gloss:not([aria-disabled="true"]):is(:hover, :focus-visible) {
   --button-art: url("assets/ui/gloss-hover.png");
@@ -318,7 +320,7 @@ html[data-intro] .manifesto-track { animation-play-state: paused; }
 .pill-pink { --button-art: url("assets/ui/pink.png"); }
 .pill-violet:hover, .pill-pink:hover, .pill-violet:focus-visible, .pill-pink:focus-visible {
   --button-art: url("assets/ui/lime.png");
-  color: var(--violet);
+  color: var(--lime-ink);
 }
 
 .brand, .wordmark {
@@ -453,7 +455,7 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   padding: 0 .28cqw;
   border: .15cqw solid #fff7db;
   border-radius: 999px;
-  color: #5400c7;
+  color: var(--lime-ink);
   background: linear-gradient(#fffbe5 2%, #d9ef95 26%, #bde04e 53%, #e6f4b5 81%, #ffffe9);
   box-shadow: inset 0 0 .48cqw white;
   font: 1.14cqw/1 var(--display-font);
@@ -594,7 +596,9 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   bottom: 2.25%;
   display: flex;
   align-items: center;
-  padding: 1.3cqw 3.5cqw 1.3cqw 2.5cqw;
+  /* Inset by the grid margin so text and replies clear the rounded ends. */
+  padding: 1.5cqw 3.75cqw;
+  color: var(--lime-ink);
   /* Lime capsule, lighter at the top and bottom edges (sampled from the design). */
   border-radius: 999px;
   background: linear-gradient(180deg,
@@ -603,8 +607,8 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
     #b9e354 67.8%, #bde55f 74.6%, #c4e870 81.4%, #ceec87 88.1%, #daf0a4 94.9%, #e6f5c1 100%);
 }
 
-.speech p { margin: 0; font-size: 1.64cqw; line-height: 1.23; color: #5600dc; }
-.speech[data-detail] p { font-size: 1.53cqw; line-height: 1.42; }
+.speech p { margin: 0; font-size: 1.56cqw; line-height: 1.25; }
+.speech[data-detail] p { font-size: 1.4cqw; line-height: 1.38; }
 #show-full-text {
   position: absolute;
   inset: 0;
@@ -614,18 +618,18 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   background: transparent;
   touch-action: manipulation;
 }
-#show-full-text:focus-visible { outline: .15cqw solid #5400d7; outline-offset: -.25cqw; }
-.speech strong { font: 1.66cqw/1.08 var(--display-font); color: #3e00ba; }
+#show-full-text:focus-visible { outline: .15cqw solid var(--lime-ink); outline-offset: -.25cqw; }
+.speech strong { font: 1.58cqw/1.08 var(--display-font); }
 .speech .prompt { font-weight: 600; }
-/* Two lines and the visitor’s replies fit the original speech artwork. */
+/* Two lines and the visitor’s replies fit inside the capsule. */
 .speech[data-question] {
   flex-direction: column;
   justify-content: flex-start;
   align-items: flex-start;
-  gap: .86cqw;
-  padding-block: var(--grid-space) 1cqw;
+  gap: .75cqw;
+  padding-block: 1.4cqw 1.3cqw;
 }
-.speech[data-question] p { font-size: 1.48cqw; line-height: 1.34; }
+.speech[data-question] p { font-size: 1.4cqw; line-height: 1.3; }
 /* Reserve every line from the first keystroke, including during previews. */
 #speech-text > span { display: block; min-height: 1lh; }
 .speech [data-writing]::after {
@@ -842,10 +846,10 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   padding: max(8px, .625cqw) var(--info-inset);
   background: #e6ffa1;
   border-top: max(2px, .104cqw) solid var(--club-lime);
-  color: var(--club-purple);
+  color: var(--lime-ink);
   font-size: max(14px, .88em);
 }
-.info-footer span:first-child { font: 1.1em/1.2 var(--display-font); color: var(--club-purple); }
+.info-footer span:first-child { font: 1.1em/1.2 var(--display-font); color: var(--lime-ink); }
 @container (max-width: 1100px) {
   #wish-info { width: 92.5cqw; max-height: 93dvh; }
   .info-columns { grid-template-columns: 2fr 3fr; column-gap: calc(var(--info-inset) * 2); }
