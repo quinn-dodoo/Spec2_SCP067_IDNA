@@ -794,6 +794,7 @@ function prepareEntrance() {
 
   function start() {
     root.dataset.intro = "playing";
+    wishEffects.intro();
     const finalBottle = perfumeButtons.at(-1);
     const animation = finalBottle.getAnimations().find(({ animationName }) => animationName === "perfume-pop");
     if (animation) animation.finished.then(finish, finish);

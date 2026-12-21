@@ -6,14 +6,14 @@ Every sound the shop plays is a WAV file in this folder. Each one has an **edite
 
 | Requirement | How it is met |
 | --- | --- |
-| Format `.wav`, `.ogg` or `.mp3` | Edited files are WAV (PCM, 24-bit). Raw files keep their original format (WAV or OGG); the interface sounds and music are raw synth renders in 32-bit float WAV, so nothing in them is clipped even where they go over 0 dBFS. |
+| Format `.wav`, `.ogg` or `.mp3` | Edited files are WAV (PCM, 24-bit). The game streams the music from a light MP3 copy of its WAV (`wishify-music.mp3`, 192 kb/s), checked to the same spec after decoding. Raw files keep their original format (WAV or OGG); the interface sounds and music are raw synth renders in 32-bit float WAV, so nothing in them is clipped even where they go over 0 dBFS. |
 | 48 kHz sample rate | All edited and raw files are 48 kHz. |
-| Mono or stereo | Mono, except `challenge_click.wav`, which stays stereo like its source, and `wishify-music.wav`, which is stereo. |
+| Mono or stereo | Mono, except `challenge_click.wav`, which stays stereo like its source, and `wishify-music.wav` / `.mp3` and `intro-wind.wav`, which are stereo. |
 | Raw and edited files | `raw/` holds every original as received or rendered. Edited files keep the names the game loads. |
 | Normalised to −3 dB | Every edited file peaks at exactly −3.00 dBFS (sample peak). |
 | Noise-free, proper envelopes | DC offset and rumble below 20 Hz removed. The quietest frames of every file were checked for broadband hiss (spectral flatness 0.00–0.09, so none). Each file starts with a 0.5–10 ms raised-cosine fade-in and ends with a 10–60 ms fade-out, so nothing clicks. |
 | No clipping | No clipped samples. `challenge_click.wav` was clipped at 0 dBFS in its source and was repaired before normalising. |
-| No silence at the start or end | Trimmed at −60 dBFS. Digital silence (below −80 dBFS) is at most 2 ms at the start and 10.3 ms at the end, and only inside the fades. |
+| No silence at the start or end | Trimmed at −60 dBFS. Digital silence (below −80 dBFS) is at most 3.2 ms at the start and 11.6 ms at the end, and only inside the fades. |
 | Appropriate dynamics | No extra compression was added. Crest factor 7–24 dB and short-term loudness range 10–29 dB, as in the sources. |
 
 The game plays each file at the level it was mixed at before normalising: `effects.js` holds a small gain trim for each file. In-game levels changed by at most 0.01 dB.
@@ -30,11 +30,12 @@ These were made from code for WISHIFY: [`source/make_ui_and_music.py`](source/ma
 | `ui-open.wav` | A panel opens: menu, search, the ⓘ guide, the claim panel (after Purchase), the enlarged portrait |
 | `ui-close.wav` | A panel closes: its close button, Esc, or a click outside the guide |
 | `ui-toggle-on.wav` / `ui-toggle-off.wav` | **Sound on / off** in the menu (the off sound still plays once) |
-| `wishify-music.wav` | "Boutique Daydream", the shop's background loop |
+| `intro-wind.wav` | A light wind while the opening clouds part: the first gust leans left with the west clouds, the second right with the east ones |
+| `wishify-music.wav` / `.mp3` | "Boutique Daydream", the shop's background loop (the game plays the MP3) |
 
-The palette follows the shop: glassy perfume-bottle chimes and bubbles in A major. The music is a slow, glossy Y2K dream-pop loop at 84 BPM: a soft detuned pad over a bass line that walks down A–G♯–F♯–E–D–C♯–B (Amaj9, G♯m7, F♯m9, Emaj9, Dmaj7♯11, C♯m9, B9sus4, B), a glass-bell arpeggio with a ping-pong delay, finger snaps, soft swung hats, and a perfume spritz with a sparkle run at the end of each 8 bars. The drums come in at bar 5, so each pass starts quietly. The reverb and pad tails of the last bar are wrapped onto the first, so the loop has no seam.
+The palette follows the shop: glassy perfume-bottle chimes and bubbles in A major. The music is a slow, glossy Y2K dream-pop loop at 84 BPM: a soft detuned pad over a bass line that walks down A–G♯–F♯–E–D–C♯–B (Amaj9, G♯m7, F♯m9, Emaj9, Dmaj7♯11, C♯m9, B9sus4, B), a glass-bell arpeggio with a ping-pong delay, finger snaps, soft swung hats, and a perfume spritz with a sparkle run at the end of each 8 bars. The drums come in at bar 5, so each pass starts quietly. The reverb and pad tails of the last bar are wrapped onto the first, so the loop has no seam. The file carries 200 ms of the loop's end before it and 300 ms of its start after it, so the loop points (0.200–45.914 s) stay seamless even if an MP3 decoder shifts the audio.
 
-The music starts after the first click or key press and fades in over 2.5 s. It dips to 62% while the shopkeeper talks, fades out in the temple, comes back where it stopped when you return to the shop, and pauses while the tab is hidden. **Sound on/off** stops and restarts it.
+The music and the wind are fetched as the page opens, and the music is queued at once, so it starts the moment the browser lets sound play, with a 0.35 s fade-in. Browsers hold back sound until the visitor clicks or presses a key on the site; where they already allow it (for example after a click on the landing page in Chrome), the wind plays with the clouds and the music starts straight away. Otherwise the music starts on the first click and the wind is skipped, so it never plays late. It dips to 62% while the shopkeeper talks, fades out in the temple, comes back where it stopped when you return to the shop, and pauses while the tab is hidden. **Sound on/off** stops and restarts it.
 
 Levels: the interface sounds sit about 3–10 LU under the wish sounds (around −34 to −37 LUFS momentary in game, hover −44), and the music about 10 LU under them (around −39 LUFS).
 
@@ -86,6 +87,7 @@ Peak in dBFS. Silence is digital silence (below −80 dBFS) at the start / end, 
 | `fame/wishify-fame-sample.wav` | `raw/fame/wishify-fame-sample.wav` | 48 kHz / 24-bit / mono | 1.73 s | -3.00 | 0 | 0.9 / 6.3 | 14.5 / 27.0 | Normalised from -5.6 dBFS |
 | `fame/wishify-fame-start.wav` | `raw/fame/wishify-fame-start.wav` | 48 kHz / 24-bit / mono | 1.01 s | -3.00 | 0 | 0.3 / 6.0 | 20.2 / 18.4 | Normalised from -3.6 dBFS |
 | `game-start.wav` | `raw/game-start.ogg` | 48 kHz / 24-bit / mono | 0.88 s | -3.00 | 0 | 0.4 / 8.1 | 24.4 / 20.8 | Normalised from -3.6 dBFS |
+| `intro-wind.wav` | `raw/intro-wind.wav` (32-bit float render) | 48 kHz / 24-bit / stereo | 3.56 s | -3.00 | 0 | 3.2 / 11.6 | 16.3 / 30.0 | Wind under the opening clouds: two gusts, the first leaning left, the second right. Shaped noise on purpose; no hiss floor. Played at 0.15. Normalised from 0.0 dBFS |
 | `happy/wishify-happy-advert.wav` | `raw/happy/wishify-happy-advert.wav` | 48 kHz / 24-bit / mono | 0.79 s | -3.00 | 0 | 0.4 / 6.1 | 13.6 / 23.6 | Normalised from -10.6 dBFS |
 | `happy/wishify-happy-cast.wav` | `raw/happy/wishify-happy-cast.wav` | 48 kHz / 24-bit / mono | 4.26 s | -3.00 | 0 | 0.5 / 6.0 | 11.4 / 23.8 | Normalised from -9.9 dBFS |
 | `happy/wishify-happy-multiply.wav` | `raw/happy/wishify-happy-multiply.wav` | 48 kHz / 24-bit / mono | 0.37 s | -3.00 | 0 | 0.4 / 6.1 | 15.3 / 25.1 | Normalised from -7.2 dBFS |
@@ -121,4 +123,5 @@ Peak in dBFS. Silence is digital silence (below −80 dBFS) at the start / end, 
 | `ui-toggle-off.wav` | `raw/ui-toggle-off.wav` (32-bit float render) | 48 kHz / 24-bit / mono | 0.39 s | -3.00 | 0 | 0.1 / 6.8 | 15.1 / 36.6 | Sound off, B6 slides to E6. Played at 0.119. Normalised from 0.6 dBFS |
 | `ui-toggle-on.wav` | `raw/ui-toggle-on.wav` (32-bit float render) | 48 kHz / 24-bit / mono | 0.39 s | -3.00 | 0 | 0.1 / 8.1 | 14.1 / 40.6 | Sound on, E6 slides to B6. Played at 0.122. Normalised from 0.0 dBFS |
 | `wishify-purchase.wav` | `raw/wishify-purchase.wav` | 48 kHz / 24-bit / mono | 1.62 s | -3.00 | 0 | 0.7 / 6.0 | 15.4 / 29.0 | Normalised from -3.5 dBFS |
-| `wishify-music.wav` | `raw/wishify-music.wav` (32-bit float render) | 48 kHz / 24-bit / stereo | 45.84 s | -3.00 | 0 | 0.1 / 0.9 | 12.6 / 5.8 | Background loop, 16 bars at 84 BPM. 10 ms fade-in, loop 0.010–45.724 s, 60 ms fade-out after. Played at 0.058. Normalised from -6.6 dBFS |
+| `wishify-music.mp3` | `raw/wishify-music.wav` (32-bit float render) | 48 kHz / MP3 192 kb/s / stereo | 46.21 s | -3.01 | 0 | 0.0 / 0.6 | 12.6 / 5.7 | The copy the game streams (1.1 MB). Gain set so the decoded MP3 peaks at -3.00 dBFS; peak and silence measured on the decoded audio. Loop 0.200–45.914 s. Normalised from -6.6 dBFS |
+| `wishify-music.wav` | `raw/wishify-music.wav` (32-bit float render) | 48 kHz / 24-bit / stereo | 46.21 s | -3.00 | 0 | 0.1 / 0.9 | 12.6 / 5.7 | Background loop, 16 bars at 84 BPM, the lossless master. 200 ms lead-in (10 ms fade-in), loop 0.200–45.914 s, 300 ms tail (60 ms fade-out). Played at 0.058 from the MP3 copy. Normalised from -6.6 dBFS |

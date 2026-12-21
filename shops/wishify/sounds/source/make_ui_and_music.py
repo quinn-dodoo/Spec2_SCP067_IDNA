@@ -155,6 +155,51 @@ def ui_toggle_off():
     return small_room(_slide(midi(95), midi(88)) * .9, .35, .2, 9)
 
 
+def intro_wind():
+    """Wind for the opening clouds (0.25-3.3 s): two soft gusts, the first
+    leaning left with the west clouds, the second right with the east ones,
+    and a faint whistle as they clear."""
+    seconds = 3.6
+    n = int(seconds * SR)
+    t = np.arange(n) / SR
+    rng = np.random.default_rng(77)
+
+    def gust(center, width):
+        return np.exp(-.5 * ((t - center) / width) ** 2)
+
+    swell = np.clip(t / .25, 0, 1) ** 2
+    g1, g2, g3 = gust(.95, .3), gust(1.8, .36), gust(2.6, .3)
+    body = swell * (.18 + .7 * g1 + g2 + .5 * g3) * np.clip((3.6 - t) / 1.2, 0, 1)
+    body = body / body.max()
+    # Each channel's noise goes through a band that opens and closes with the gusts.
+    out = []
+    for ch, (w1, w2) in enumerate(((1.0, .4), (.4, 1.0))):
+        noise = rng.standard_normal(n)
+        f, tt, Z = signal.stft(noise, SR, nperseg=2048, noverlap=1536)
+        env = np.interp(tt, t, body)
+        centre = 260 + 700 * env                     # 260 Hz at rest, ~960 Hz in a gust
+        width = .55 + .25 * env                      # in octaves
+        logf = np.log2(np.maximum(f, 20))[:, None]
+        mask = np.exp(-.5 * ((logf - np.log2(centre)[None, :]) / width[None, :]) ** 2)
+        mask *= (f[:, None] > 90) * (f[:, None] < 4500)
+        _, y = signal.istft(Z * mask, SR, nperseg=2048, noverlap=1536)
+        y = y[:n]
+        # The first gust leans left with the west clouds, the second right.
+        side = swell * (.18 + .7 * g1 * w1 + g2 * w2 + .5 * g3 * .75) * np.clip((3.6 - t) / 1.2, 0, 1)
+        y *= side / body.max()
+        out.append(y)
+    x = np.stack(out, axis=1)
+    # A faint whistle that rises as the last clouds clear.
+    whistle_f = 640 + 360 * np.clip((t - 1.2) / 1.8, 0, 1)
+    flutter = signal.sosfilt(signal.butter(2, 18, fs=SR, output="sos"), rng.standard_normal(n))
+    flutter /= np.abs(flutter).max()
+    whistle = np.sin(phase_of(whistle_f * (1 + .004 * flutter))) * (1 + .5 * flutter)
+    whistle *= .04 * gust(2.1, .6) * (1 + .3 * np.sin(2 * np.pi * 5.3 * t))
+    x[:, 0] += whistle * .8
+    x[:, 1] += whistle
+    return x / np.abs(x).max()
+
+
 UI = {
     "ui-hover": ui_hover,
     "ui-click": ui_click,
@@ -415,14 +460,16 @@ def edit_oneshot(x, fade_in=.002, fade_out=.03):
 
 
 def edit_loop(body):
-    """Loop file: 10 ms fade-in, the seamless body, then 120 ms of the body's
-    start again with a 60 ms fade-out. The game loops 0.010 s .. 0.010 s + body."""
+    """Loop file: 200 ms of the body's end (10 ms fade-in), the seamless body,
+    then 300 ms of its start again (60 ms fade-out). The game loops
+    0.200 s .. 0.200 s + body. The margins keep the loop seamless even when an
+    MP3 decoder adds or drops up to ~180 ms of encoder delay."""
     body = hp20(body, circular=True)
-    lead = int(.01 * SR)
+    lead = int(.2 * SR)
     pre = body[-lead:]
-    post = body[: int(.12 * SR)]
+    post = body[: int(.3 * SR)]
     x = np.concatenate([pre, body, post])
-    fi, fo = lead, int(.06 * SR)
+    fi, fo = int(.01 * SR), int(.06 * SR)
     shape = np.ones(len(x))
     shape[:fi] = raised_cosine(fi)
     shape[len(x) - fo:] = raised_cosine(fo)[::-1]
@@ -438,12 +485,36 @@ def main(folder):
         raw = make()
         sf.write(folder / "raw" / f"{name}.wav", raw.astype(np.float32), SR, subtype="FLOAT")
         sf.write(folder / f"{name}.wav", edit_oneshot(raw), SR, subtype="PCM_24")
+    raw = intro_wind()
+    sf.write(folder / "raw" / "intro-wind.wav", raw.astype(np.float32), SR, subtype="FLOAT")
+    sf.write(folder / "intro-wind.wav", edit_oneshot(raw, .01, .08), SR, subtype="PCM_24")
     raw = render_music()
     sf.write(folder / "raw" / "wishify-music.wav", raw.astype(np.float32), SR, subtype="FLOAT")
     edited, start, end = edit_loop(raw)
     sf.write(folder / "wishify-music.wav", edited, SR, subtype="PCM_24")
     report["music_loop"] = (start, end)
     print("music loop", start, end, "body seconds", len(raw) / SR)
+    write_mp3(edited, folder / "wishify-music.mp3")
+
+
+def write_mp3(x, path, kbps=192):
+    """The game streams this light copy of the edited WAV. The gain is set so
+    the decoded MP3 also peaks at -3.00 dBFS. Needs ffmpeg."""
+    import subprocess, tempfile
+    gain = 1.0
+    with tempfile.TemporaryDirectory() as tmp:
+        src, back = Path(tmp) / "in.wav", Path(tmp) / "back.wav"
+        for _ in range(4):
+            sf.write(src, x * gain, SR, subtype="FLOAT")
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-c:a", "libmp3lame",
+                            "-b:a", f"{kbps}k", "-ar", str(SR), path], check=True)
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-c:a", "pcm_f32le", back], check=True)
+            y, _ = sf.read(back)
+            peak = 20 * np.log10(np.abs(y).max())
+            if abs(peak - PEAK_DBFS) < .02:
+                break
+            gain *= 10 ** ((PEAK_DBFS - peak) / 20)
+    print("mp3 peak", round(peak, 3))
 
 
 if __name__ == "__main__":

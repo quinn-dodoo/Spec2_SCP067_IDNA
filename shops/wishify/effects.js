@@ -149,13 +149,17 @@ const wishEffects = (() => {
     on: ["ui-toggle-on.wav", .122],         // sound on
     off: ["ui-toggle-off.wav", .119]        // sound off
   };
-  // "Boutique Daydream": a 16-bar loop at 84 BPM in A major. The file fades in
-  // and out; the loop runs on the seamless body between.
-  const musicFile = "wishify-music.wav";
+  // "Boutique Daydream": a 16-bar loop at 84 BPM in A major. The game streams
+  // the light MP3 copy of wishify-music.wav (1 MB instead of 13 MB). The file
+  // fades in and out; the loop runs on the seamless body between.
+  const musicFile = "wishify-music.mp3";
   const musicLevel = .058;
-  const musicLoop = { start: 0.01, end: 45.724291666666666 };
+  const musicLoop = { start: 0.2, end: 45.914291666666664 };
+  // Wind under the opening clouds: one gust leans left, the next right.
+  const windFile = "intro-wind.wav";
+  const windLevel = .15;
   const voiceLoop = { start: 0.01, end: 11.924625 };
-  const soundVersion = "ui-1";
+  const soundVersion = "wind-1";
   let audio, master, enabled = true;
   const cache = new Map();
   const live = new Set();
@@ -282,7 +286,7 @@ const wishEffects = (() => {
       source.loopStart = musicLoop.start;
       source.loopEnd = musicLoop.end;
       gain.gain.setValueAtTime(0, ctx.currentTime);
-      gain.gain.linearRampToValueAtTime(musicTarget(), ctx.currentTime + 2.5);
+      gain.gain.linearRampToValueAtTime(musicTarget(), ctx.currentTime + .35);
       source.connect(gain).connect(master);
       source.start(0, musicLoop.start + musicOffset);
       musicStarted = ctx.currentTime;
@@ -296,6 +300,35 @@ const wishEffects = (() => {
     syncMusic();
   }
   document.addEventListener("visibilitychange", () => syncMusic(.4));
+
+  // The opening wind plays only where the browser already allows sound (for
+  // example after a click on the landing page). It never starts late.
+  function intro() {
+    const ctx = context();
+    if (!ctx || !enabled) return;
+    const asked = performance.now();
+    const ready = Promise.race([ctx.state === "running" ? Promise.resolve() : ctx.resume().catch(() => {}),
+      new Promise(done => setTimeout(done, 400))]);
+    Promise.all([load(windFile), ready]).then(([buffer]) => {
+      const late = (performance.now() - asked) / 1000;
+      if (!buffer || !enabled || audio !== ctx || ctx.state !== "running" || late > 1.5) return;
+      const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      source.buffer = buffer;
+      gain.gain.value = windLevel;
+      source.connect(gain).connect(master);
+      live.add(source);
+      source.onended = () => live.delete(source);
+      source.start(0, late);
+    });
+  }
+
+  // Fetch the music and the wind as the page opens. The music is queued
+  // straight away, so it starts the moment the browser lets sound play.
+  if (context()) {
+    load(windFile);
+    syncMusic();
+  }
 
   // The shopkeeper's voice (Serotonin's host voice, 18 semitones lower, slowed
   // to 75% and evened out, no reverb) loops only while her words are typing.
@@ -347,7 +380,7 @@ const wishEffects = (() => {
     }
     live.clear();
   }
-  return { silence, theme: name => themes[name], paint, collage, setMotif, sound, cue, voice, ui, music,
+  return { silence, theme: name => themes[name], paint, collage, setMotif, sound, cue, voice, ui, music, intro,
     toggleSound() {
       enabled = !enabled;
       if (!enabled) silence();
