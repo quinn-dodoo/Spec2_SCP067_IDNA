@@ -687,11 +687,17 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
 }
 
 
-/* The information panel spans the centre ten columns of the street grid.
+/* The information panel sits on the IDNA grid (1920 x 1080: 72px margins,
+   twelve 126px columns, 24px gutters). Its frame stands in the gutters outside
+   columns 2-11, so every line of content starts and ends on a column edge:
+   THE CONCEPT spans columns 2-5, HOW TO PLAY columns 6-11.
    Colours and frame follow the IDNA club panel (The Serotonin Club's settings):
    purple title bar, lime frame, cream body, pink close button with a gold ring. */
 #wish-info {
-  --info-inset: max(20px, 2.05cqw);
+  --frame: max(2px, .2083cqw);                 /* 4px at 1920 */
+  --gutter: 1.25cqw;                           /* 24px */
+  --info-inset: var(--gutter);
+  --info-block: 2.5cqw;                        /* 48px, two gutters */
   --club-purple: #7500ff;
   --club-lime: #aaec00;
   --club-pink: #ff00ba;
@@ -699,13 +705,16 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   --club-cream: #fffbea;
   --club-ink: #421278;
   --club-rule: #e9bfdc;
-  width: 76.875cqw;
+  width: 79.375cqw;                            /* 10 columns + 11 gutters */
   max-width: calc(100vw - 24px);
   max-height: min(93dvh, 53cqw);
   margin: auto;
   padding: 0;
   overflow: hidden;
-  border: max(3px, .2083cqw) solid var(--club-lime);
+  /* Drawn as an inner outline so the frame never shifts content off the grid. */
+  border: 0;
+  outline: var(--frame) solid var(--club-lime);
+  outline-offset: calc(var(--frame) * -1);
   border-radius: max(15px, 1.146cqw);
   color: var(--club-ink);
   background: var(--club-cream);
@@ -718,7 +727,7 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
 .info-canopy {
   position: relative;
   flex: none;
-  padding: max(10px, .7cqw) 0;
+  padding: max(10px, .625cqw) var(--info-inset);
   background: linear-gradient(#a155ff, var(--club-purple));
   border-bottom: max(2px, .156cqw) solid var(--club-lime);
 }
@@ -768,9 +777,22 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
 #close-info:focus-visible { outline: 2px solid white; outline-offset: max(6px, .4cqw); }
 .info-scroll { overflow: auto; overscroll-behavior: contain; scrollbar-color: var(--club-pink) #ffe6f6; }
 .info-scroll:focus-visible { outline: 2px solid var(--club-purple); outline-offset: -3px; }
-.info-columns { display: grid; grid-template-columns: 2fr 3fr; }
-.info-columns section { min-width: 0; padding: var(--info-inset); }
-.info-concept { border-right: 1px solid var(--club-rule); }
+.info-columns {
+  display: grid;
+  grid-template-columns: 30cqw 45.625cqw;      /* 4 columns | 6 columns */
+  column-gap: var(--gutter);
+  padding: 0 var(--info-inset);
+}
+.info-columns section { min-width: 0; padding: var(--info-block) 0; }
+/* The rule sits in the middle of the gutter between columns 5 and 6. */
+.info-concept { position: relative; }
+.info-concept::after {
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--gutter) / -2 - .5px) 0 auto;
+  width: 1px;
+  background: var(--club-rule);
+}
 .info-columns h3 {
   font: 1.5em/1.12 var(--display-font);
   color: var(--club-purple);
@@ -782,22 +804,28 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
 .info-question { font: 1.95em/1.08 var(--display-font); text-wrap: balance; color: var(--club-purple); }
 .info-question em { font-style: normal; color: var(--club-pink); }
 .info-play ol { list-style: none; padding: 0; counter-reset: wish-step; }
-.info-play li { counter-increment: wish-step; position: relative; padding-left: 2.45em; }
+.info-play li { counter-increment: wish-step; position: relative; padding-left: 2.4em; }
 .info-play li + li { margin-top: .78em; }
 /* Step numbers use the club's purple buttons with a lime rim. */
 .info-play li::before {
   content: counter(wish-step);
   position: absolute;
   inset: 0 auto auto 0;
-  width: 1.64em;
+  box-sizing: border-box;
+  width: 1.82em;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
+  /* Commonsans digits sit a little above the cap line; this drops them to the centre. */
+  padding-top: .17em;
   border: max(2px, .12cqw) solid var(--club-lime);
   border-radius: 50%;
   background: var(--club-purple);
   color: white;
   font: 1.05em/1 var(--display-font);
+  font-variant-numeric: tabular-nums;
+  /* Centre the digit itself, not its line box. */
+  text-box: trim-both cap alphabetic;
 }
 .info-play .info-nav { margin-top: 1em; padding-top: .82em; border-top: 1px solid var(--club-rule); }
 .info-footer {
@@ -806,7 +834,7 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   justify-content: space-between;
   gap: .55em 1.2em;
   flex-wrap: wrap;
-  padding: .7em var(--info-inset);
+  padding: max(8px, .625cqw) var(--info-inset);
   background: #e6ffa1;
   border-top: max(2px, .104cqw) solid var(--club-lime);
   color: var(--club-purple);
@@ -815,9 +843,12 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
 .info-footer span:first-child { font: 1.1em/1.2 var(--display-font); color: var(--club-purple); }
 @container (max-width: 1100px) {
   #wish-info { width: 92.5cqw; max-height: 93dvh; }
+  .info-columns { grid-template-columns: 2fr 3fr; column-gap: calc(var(--info-inset) * 2); }
 }
 @container (max-width: 810px) {
   .info-columns { grid-template-columns: 1fr; }
+  .info-concept::after { display: none; }
+  .info-play { border-top: 1px solid var(--club-rule); }
   .info-question { font-size: 1.6em; }
   .info-footer { display: grid; }
 }
