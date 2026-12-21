@@ -29,3 +29,6 @@ __pycache__/
 # Preserve ignores for local pre-refactor verification output
 /code/tests/*-results.json
 /code/tests/results.json
+
+# Files the Claude app saves for you while working
+/Claude outputs/

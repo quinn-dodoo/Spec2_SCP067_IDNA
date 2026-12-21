@@ -13,10 +13,10 @@
     <link rel="preload" as="image" href="assets/wish-motifs.svg" />
     <link rel="preload" as="image" href="assets/ui/gloss-hover.png" />
     <link rel="preload" as="image" href="assets/ui/lime.png" />
-    <link rel="stylesheet" href="styles.css?v=info-out-1" />
-    <link rel="stylesheet" href="wishes.css?v=idna-grid-2" />
-    <link rel="stylesheet" href="ritual.css?v=palms-2" />
-    <script src="effects.js?v=wav-3" defer></script>
+    <link rel="stylesheet" href="styles.css?v=desk-8" />
+    <link rel="stylesheet" href="wishes.css?v=desk-1" />
+    <link rel="stylesheet" href="ritual.css?v=club-1" />
+    <script src="effects.js?v=wind-2" defer></script>
     <script src="particles.js?v=portrait-1" defer></script>
     <script src="desire.js?v=portrait-1" defer></script>
     <script src="portrait.js?v=portrait-1" defer></script>
@@ -25,8 +25,9 @@
     <script src="ritual.js?v=wav-1" defer></script>
     <script src="reflection.js?v=portrait-1" defer></script>
     <script src="overload.js?v=portrait-1" defer></script>
-    <script src="prayer.js?v=wav-2" defer></script>
-    <script src="boutique.js?v=wav-3" defer></script>
+    <script src="prayer.js?v=club-1" defer></script>
+    <script src="boutique.js?v=wind-1" defer></script>
+    <script src="ui-sounds.js?v=ui-1" defer></script>
   </head>
   <body>
     <div class="shop-entrance" id="shop-entrance">
@@ -75,7 +76,7 @@
       <img class="backdrop" src="assets/background-proportional.svg?v=curtain-2" alt="" />
       <div class="room-light" aria-hidden="true"></div>
       <div class="top-gradient" aria-hidden="true"></div>
-      <a class="brand street-link" href="../../landing/index.html" aria-label="Back to the street" title="Back to the street"><img src="assets/LOGO.svg" alt="IDNA" /></a>
+      <a class="brand street-link" href="../../landing/index.html" aria-label="Back to the street" title="Back to the street"><img src="../../edited-media/assets/Logo%20group.svg" alt="IDNA" /></a>
       <img class="wordmark" src="assets/wishify.svg" alt="WISHIFY" />
 
       <nav class="top-controls" aria-label="Boutique controls">
@@ -90,8 +91,8 @@
         </div>
       </div>
 
-      <img class="shelf shelf-one" src="assets/shelf.svg" alt="" />
-      <img class="shelf shelf-two" src="assets/shelf.svg" alt="" />
+      <img class="shelf shelf-one" src="assets/shelf.svg?v=joined-1" alt="" />
+      <img class="shelf shelf-two" src="assets/shelf.svg?v=joined-1" alt="" />
       <div class="perfume-grid perfume-grid-top" aria-label="Wishes on the top shelf"></div>
       <div class="perfume-grid perfume-grid-bottom" aria-label="Wishes on the lower shelf"></div>
 
@@ -132,7 +133,7 @@
         </div>
       </div>
 
-      <div class="reception-desk" aria-hidden="true"><img src="assets/reception-desk.svg" alt="" /></div>
+      <div class="reception-desk" aria-hidden="true"><img src="assets/reception-desk.png?v=2" alt="" /></div>
       <button class="pill pill-gloss purchase" id="purchase" type="button" aria-disabled="true" aria-describedby="speech-text">Purchase</button>
       <div class="speech">
         <p id="speech-text" role="status" aria-atomic="true"></p>
@@ -179,29 +180,35 @@
             </section>
           </div>
           <footer class="info-footer">
-            <span>WISHIFY by Trần Thanh Tâm</span>
+            <span>WISHIFY by Tran Thanh Tam</span>
             <span>All purchases are fictional. The camera is optional. Video stays on your device.</span>
           </footer>
         </div>
       </dialog>
-      <dialog id="entry" aria-labelledby="entry-title" aria-describedby="entry-note">
-        <button type="button" id="close-entry" aria-label="Back to the shop">×</button>
+      <dialog id="entry" aria-labelledby="entry-title" aria-describedby="entry-intro entry-note">
+        <header class="entry-canopy">
+          <h2 id="entry-title">Claim <span></span></h2>
+          <button type="button" id="close-entry" aria-label="Back to the shop"></button>
+        </header>
+        <div class="entry-body">
         <svg class="entry-hands" viewBox="0 0 320 180" aria-hidden="true">
           <g class="palm-left"><use href="#offering"/></g>
           <g transform="translate(320) scale(-1 1)"><g class="palm-left"><use href="#offering"/></g></g>
         </svg>
-        <h2 id="entry-title">Claim <span></span></h2>
-        <p>Move to stir the temple. Bring your palms together to make your wish.</p>
-        <p id="entry-note" role="status">The camera follows your hands until reflection. Stop it anytime. Video stays on this device.</p>
-        <div class="entry-actions">
-          <button type="button" class="pill pill-gloss" id="allow-camera" autofocus>Use camera</button>
-          <button type="button" class="pill pill-violet" id="orb-only">Use the orb instead</button>
+          <p id="entry-intro">Move to stir the temple. Bring your palms together to make your wish.</p>
+          <div class="entry-actions">
+            <button type="button" class="pill pill-gloss" id="allow-camera" autofocus>Use camera</button>
+            <button type="button" class="pill pill-violet" id="orb-only">Use the orb instead</button>
+          </div>
         </div>
+        <footer class="entry-footer">
+          <p id="entry-note" role="status">The camera follows your hands until reflection. Stop it anytime. Video stays on this device.</p>
+        </footer>
       </dialog>
       <section class="experience" id="experience" role="dialog" aria-modal="true" aria-label="Wish ritual" tabindex="-1" hidden>
         <div class="temple-bar">
           <div class="top-gradient"></div>
-          <a class="brand street-link" href="../../landing/index.html" aria-label="Back to the street" title="Back to the street"><img src="assets/LOGO.svg" alt="IDNA" /></a>
+          <a class="brand street-link" href="../../landing/index.html" aria-label="Back to the street" title="Back to the street"><img src="../../edited-media/assets/Logo%20group.svg" alt="IDNA" /></a>
           <span></span>
         </div>
         <canvas id="temple" width="1806" height="1014" aria-hidden="true"></canvas>

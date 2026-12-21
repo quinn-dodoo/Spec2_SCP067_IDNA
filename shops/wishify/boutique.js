@@ -165,6 +165,7 @@ function typeNext(now, instant = false) {
     return;
   }
   typingFrame = 0;
+  wishEffects.voice(false);
   const moveFocus = document.activeElement === showFullText;
   showFullText.hidden = true;
   message.cursor?.removeAttribute("data-writing");
@@ -198,8 +199,13 @@ function showMessage(message) {
   speech.replaceChildren(...message.nodes);
   const now = performance.now();
   message.started = now - message.elapsed;
+  wishEffects.voice(!pressed && message.index < message.letters.length);
   typeNext(now);
 }
+// Typing pauses in a hidden tab, so the voice does too.
+document.addEventListener("visibilitychange", () => {
+  wishEffects.voice(!document.hidden && !!typingFrame && !pressed);
+});
 
 function say(...lines) {
   // Keep short-lived hints readable before the hold or purchase ends.
@@ -613,6 +619,7 @@ function enterTemple(wish,preview=false) {
   wish.button.classList.add("is-locked");
   wishEffects.sound(keyOf(wish), "purchase");
   wishEffects.cue("transition");
+  wishEffects.music(false);
   say("Come on in. Let’s see where " + titleOf(wish) + " takes you.");
   for (const el of scene.querySelectorAll(":scope > .brand, .top-controls, .perfume-grid, .purchase, .popover")) el.inert = true;
   if(!preview) {
@@ -647,6 +654,7 @@ $("#new-player").addEventListener("click", newPlayer);
 function backToShop() {
   if (!prayer.canLeave()) return;
   const outcome = prayer.exit();
+  wishEffects.music(true);
   if(outcome==="lesson"){wishSpray.resetDesires();desire.reset();}
   experience.hidden = true;
   const previous = selected;
@@ -786,6 +794,7 @@ function prepareEntrance() {
 
   function start() {
     root.dataset.intro = "playing";
+    wishEffects.intro();
     const finalBottle = perfumeButtons.at(-1);
     const animation = finalBottle.getAnimations().find(({ animationName }) => animationName === "perfume-pop");
     if (animation) animation.finished.then(finish, finish);

@@ -2,6 +2,13 @@
   --lime: #b7e44a;
   --violet: #6912f5;
   --blue: #002cff;
+  /* Text that sits on any lime surface (matches the reception sample). */
+  --lime-ink: #0e2af5;
+  /* Lime capsule fill shared by the speech bubble and the Purchase button. */
+  --lime-capsule: linear-gradient(180deg,
+    #e6f5c1 0%, #d6ef9c 6.8%, #caea7f 13.6%, #c2e76a 20.3%, #bbe55b 27.1%,
+    #b8e351 33.9%, #b6e24d 40.7%, #b5e24b 47.5%, #b5e24b 54.2%, #b6e24e 61%,
+    #b9e354 67.8%, #bde55f 74.6%, #c4e870 81.4%, #ceec87 88.1%, #daf0a4 94.9%, #e6f5c1 100%);
   --pink: #ea33b7;
   --white: #fffefb;
   --display-font: Commonsans, sans-serif;
@@ -139,6 +146,10 @@ body {
   --grid-edge: calc(var(--grid-margin) - var(--grid-gutter));
   --grid-columns: repeat(12, [col] minmax(0, 1fr));
   --grid-space: 1.25cqw; /* Same gutter inside nested panels. */
+  /* Where the desk top ends and its front begins: the PNG's top is 89/355 of its
+     height, the PNG is drawn 112% as tall as the desk area, and it is lifted by its
+     slanted transparent top edge (13/355 rows) so no gap shows. */
+  --desk-front-top: calc(var(--counter-top) + (100% - var(--counter-top)) * .2398);
   --top-bar-height: 3.75cqw;
   display: grid;
   grid-template-columns: var(--grid-edge) var(--grid-columns) var(--grid-edge);
@@ -174,8 +185,8 @@ body {
   z-index: 3;
   inset: 0 0 auto;
   height: var(--top-bar-height);
-  background: linear-gradient(180deg, #ff03c4, #ff16c7 25%, #ff3ad0 55%, #ff77df 92%, #ffd9f3);
-  box-shadow: 0 1px 5px #ffd9f3;
+  /* Same flat bar as The Serotonin Club: IDNA purple, no glow. */
+  background: #7500ff;
 }
 
 /* Both ribbons stay between the canopy and the counter. */
@@ -189,7 +200,7 @@ body {
   overflow: hidden;
   background: linear-gradient(90deg, #fffefa, #edffbe 28%, #c0e747 67%, #f6ffe6);
   box-shadow: inset -.065cqw 0 #fff, .07cqw 0 .35cqw #ff37d975;
-  color: #5400d6;
+  color: var(--lime-ink);
   font: 1.1cqw/1 var(--display-font);
 }
 .manifesto-right {
@@ -237,10 +248,16 @@ html[data-intro] .manifesto-track { animation-play-state: paused; }
   grid-column: col 12 / span 1;
   inset: 0 0 auto;
   height: var(--top-bar-height);
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--grid-space);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--grid-space);
   align-items: center;
+}
+.top-controls .icon-button {
+  flex: 0 0 auto;
+  width: 2.7083cqw; /* 52px at 1920, as in The Serotonin Club. */
+  aspect-ratio: 1;
+  transition: filter .16s, translate .16s;
 }
 
 /* Original WISHIFY controls exported from the UI artboard, without sample text. */
@@ -259,12 +276,17 @@ html[data-intro] .manifesto-track { animation-play-state: paused; }
   aspect-ratio: 123 / 120;
   border-radius: 50%;
 }
-#menu-toggle { background-image: url("assets/ui/menu.png"); }
+#menu-toggle { background-image: url("../../edited-media/assets/Setting.svg"); }
 #search-toggle { background-image: url("assets/ui/search.png"); }
-#about { background-image: url("assets/ui/info.png"); }
+#about { background-image: url("../../edited-media/assets/Info.svg"); }
 .icon-button:is(:hover, [aria-expanded="true"]), .stepper:hover {
   filter: brightness(1.08) saturate(1.25);
   scale: 1.045;
+}
+.top-controls .icon-button:is(:hover, [aria-expanded="true"]) {
+  filter: brightness(1.08);
+  scale: none;
+  translate: 0 -2px;
 }
 
 .pill {
@@ -291,7 +313,7 @@ html[data-intro] .manifesto-track { animation-play-state: paused; }
 }
 .pill-gloss {
   --button-art: url("assets/ui/gloss.png");
-  color: #0e2bf5;
+  color: var(--lime-ink);
 }
 .pill-gloss:not([aria-disabled="true"]):is(:hover, :focus-visible) {
   --button-art: url("assets/ui/gloss-hover.png");
@@ -307,7 +329,7 @@ html[data-intro] .manifesto-track { animation-play-state: paused; }
 .pill-pink { --button-art: url("assets/ui/pink.png"); }
 .pill-violet:hover, .pill-pink:hover, .pill-violet:focus-visible, .pill-pink:focus-visible {
   --button-art: url("assets/ui/lime.png");
-  color: var(--violet);
+  color: var(--lime-ink);
 }
 
 .brand, .wordmark {
@@ -442,7 +464,7 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   padding: 0 .28cqw;
   border: .15cqw solid #fff7db;
   border-radius: 999px;
-  color: #5400c7;
+  color: var(--lime-ink);
   background: linear-gradient(#fffbe5 2%, #d9ef95 26%, #bde04e 53%, #e6f4b5 81%, #ffffe9);
   box-shadow: inset 0 0 .48cqw white;
   font: 1.14cqw/1 var(--display-font);
@@ -544,72 +566,86 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   pointer-events: none;
 }
 
+/* Show the desk artwork with its own vertical gradient, stretched so the desk
+   front (6%–94% of the PNG) fills the stage edge to edge. The rounded ends of the
+   top and the bottom corners run off-stage. */
+.reception-desk { clip-path: inset(-10% 0 0 0); }
 .reception-desk img {
   position: absolute;
-  top: 0;
+  /* The PNG's top edge tilts from row 3 to row 13, so lift it until the opaque
+     edge covers the line where the shop above ends. */
+  top: -4.1%;
   left: 50%;
-  width: 109%;
+  width: 116%;
+  height: 112%;
   max-width: none;
-  transform: translateX(-50%) scaleY(.97);
-  transform-origin: top;
-}
-
-.reception-desk::after {
-  content: "";
-  position: absolute;
-  inset: 27% 0 0;
-  background: linear-gradient(90deg, #fffafd, #fff0fb 5%, #ffc9f2 12%, #ff8be3 22%, #ff35cf 34%, #ff00c3 41%);
+  translate: -50% 0;
 }
 
 .purchase {
   position: absolute;
   z-index: 5;
-  grid-column: col 1 / span 3;
-  left: 50%;
-  top: 88.05%;
-  translate: -50% -50%;
-  width: calc((200% - var(--grid-space)) / 3);
+  /* Columns 1–2, centred on the desk front beside the speech bubble. */
+  grid-column: col 1 / span 2;
+  left: 0;
+  width: 100%;
+  top: calc((var(--desk-front-top) + 100%) / 2);
+  translate: 0 -50%;
   height: 7.8%;
   --cap: 2.90cqw;
   font-size: 1.91cqw;
+  color: var(--lime-ink);
+}
+/* Solid lime capsule, so the button reads the same on the pink desk. */
+.purchase::before {
+  border-image: none;
+  border-radius: 999px;
+  background: var(--lime-capsule);
+  box-shadow: 0 .1cqw .35cqw #a1008055;
 }
 
 .speech {
   position: absolute;
   z-index: 5;
-  grid-column: col 4 / span 9;
+  /* Columns 3–12, one gutter inside the desk front at the top and bottom. */
+  grid-column: col 3 / span 10;
   inset-inline: 0;
-  top: 78.35%;
-  bottom: 2.25%;
+  top: calc(var(--desk-front-top) + var(--grid-space));
+  bottom: var(--grid-space);
   display: flex;
   align-items: center;
-  padding: 1.3cqw 3.5cqw 1.3cqw 2.5cqw;
-  background: url("assets/ui/speech.svg") center / 100% 100% no-repeat;
+  /* Text and replies start on column 4 (one column + gutter in) and stop a grid
+     margin before the rounded right end. */
+  padding: 1.5cqw 3.75cqw 1.5cqw 7.8125cqw;
+  color: var(--lime-ink);
+  /* Lime capsule, lighter at the top and bottom edges (sampled from the design). */
+  border-radius: 999px;
+  background: var(--lime-capsule);
 }
 
-.speech p { margin: 0; font-size: 1.64cqw; line-height: 1.23; color: #5600dc; }
-.speech[data-detail] p { font-size: 1.53cqw; line-height: 1.42; }
+.speech p { margin: 0; font-size: 1.56cqw; line-height: 1.25; }
+.speech[data-detail] p { font-size: 1.4cqw; line-height: 1.38; }
 #show-full-text {
   position: absolute;
   inset: 0;
   z-index: 1;
   border: 0;
-  border-radius: 3cqw 3cqw 0 3cqw;
+  border-radius: 999px;
   background: transparent;
   touch-action: manipulation;
 }
-#show-full-text:focus-visible { outline: .15cqw solid #5400d7; outline-offset: -.25cqw; }
-.speech strong { font: 1.66cqw/1.08 var(--display-font); color: #3e00ba; }
+#show-full-text:focus-visible { outline: .15cqw solid var(--lime-ink); outline-offset: -.25cqw; }
+.speech strong { font: 1.58cqw/1.08 var(--display-font); }
 .speech .prompt { font-weight: 600; }
-/* Two lines and the visitor’s replies fit the original speech artwork. */
+/* Two lines and the visitor’s replies fit inside the capsule. */
 .speech[data-question] {
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: center;
   align-items: flex-start;
-  gap: .86cqw;
-  padding-block: var(--grid-space) 1cqw;
+  gap: .55cqw;
+  padding-block: 1cqw;
 }
-.speech[data-question] p { font-size: 1.48cqw; line-height: 1.34; }
+.speech[data-question] p { font-size: 1.3cqw; line-height: 1.28; }
 /* Reserve every line from the first keystroke, including during previews. */
 #speech-text > span { display: block; min-height: 1lh; }
 .speech [data-writing]::after {
@@ -629,9 +665,9 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
 }
 #replies { display: flex; align-items: center; gap: .85cqw; max-width: 100%; }
 #replies .pill {
-  font-size: 1.44cqw;
-  padding: .36em 1em;
-  min-height: 2.24em;
+  font-size: 1.3cqw;
+  padding: .32em 1em;
+  min-height: 2.1em;
   --cap: 1.4em;
 }
 #replies .pill::after { content: ""; position: absolute; inset: -.29cqw -.17cqw; }
@@ -676,31 +712,49 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
 }
 
 
-/* The information panel spans the centre ten columns of the street grid. */
+/* The information panel sits on the IDNA grid (1920 x 1080: 72px margins,
+   twelve 126px columns, 24px gutters). Its frame stands in the gutters outside
+   columns 2-11, so every line of content starts and ends on a column edge:
+   THE CONCEPT spans columns 2-5, HOW TO PLAY columns 6-11.
+   Colours and frame follow the IDNA club panel (The Serotonin Club's settings):
+   purple title bar, lime frame, cream body, pink close button with a gold ring. */
 #wish-info {
-  --info-inset: max(20px, 2.05cqw);
-  width: 76.875cqw;
+  --frame: max(2px, .2083cqw);                 /* 4px at 1920 */
+  --gutter: 1.25cqw;                           /* 24px */
+  --info-inset: var(--gutter);
+  --info-block: 2.5cqw;                        /* 48px, two gutters */
+  --club-purple: #7500ff;
+  --club-lime: #aaec00;
+  --club-pink: #ff00ba;
+  --club-gold: #ffce00;
+  --club-cream: #fffbea;
+  --club-ink: #421278;
+  --club-rule: #e9bfdc;
+  width: 79.375cqw;                            /* 10 columns + 11 gutters */
   max-width: calc(100vw - 24px);
   max-height: min(93dvh, 53cqw);
   margin: auto;
   padding: 0;
   overflow: hidden;
-  border: max(2px, .14cqw) solid #fffdf4;
-  border-radius: max(20px, 2.15cqw);
-  color: #4300b5;
-  background: #fffdf8;
-  box-shadow: 0 0 0 .15cqw #6900ed, .5cqw .64cqw #ee00b4, 0 1.6cqw 4cqw #29008285;
+  /* Drawn as an inner outline so the frame never shifts content off the grid. */
+  border: 0;
+  outline: var(--frame) solid var(--club-lime);
+  outline-offset: calc(var(--frame) * -1);
+  border-radius: max(15px, 1.146cqw);
+  color: var(--club-ink);
+  background: var(--club-cream);
+  box-shadow: max(6px, .4167cqw) max(6px, .4167cqw) 0 var(--club-purple);
   font-size: clamp(16px, 1.2cqw, 28px);
   line-height: 1.36;
 }
 #wish-info[open] { display: flex; flex-direction: column; animation: gate-in .23s ease-out; }
-#wish-info::backdrop { background: #26005ab3; backdrop-filter: blur(.32cqw); }
+#wish-info::backdrop { background: #18062f44; backdrop-filter: blur(.32cqw); }
 .info-canopy {
   position: relative;
   flex: none;
-  padding: max(12px, .96cqw) 0;
-  background: radial-gradient(ellipse 60% 130% at 50% 5%, #ff49cf, transparent 82%),
-              linear-gradient(#ff00bb 8%, #ea00be 48%, #7400f5);
+  padding: max(10px, .625cqw) var(--info-inset);
+  background: linear-gradient(#a155ff, var(--club-purple));
+  border-bottom: max(2px, .156cqw) solid var(--club-lime);
 }
 .info-canopy h2 {
   margin: 0;
@@ -717,21 +771,20 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   background: radial-gradient(white 20%, #e5ff44 62%);
   clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
 }
-#close-info, .info-play li::before {
-  border: 0;
-  border-radius: 50%;
-  background: linear-gradient(#fffff4, #dcf884 36%, #b7e44a 75%);
-  box-shadow: .065em .08em #330076;
-  color: #5200e9;
-}
 #close-info {
   position: absolute;
   right: var(--info-inset);
   top: 50%;
   translate: 0 -50%;
-  width: clamp(34px, 2.6cqw, 62px);
+  width: clamp(30px, 1.98cqw, 52px);
   aspect-ratio: 1;
   padding: 0;
+  border: max(2px, .104cqw) solid white;
+  border-radius: 50%;
+  background: var(--club-pink);
+  color: white;
+  /* Gold ring with a thin purple gap, as on the club panel. */
+  box-shadow: 0 0 0 max(2px, .12cqw) #8a2aff, 0 0 0 max(5px, .3cqw) var(--club-gold);
 }
 #close-info::before, #close-info::after {
   content: "";
@@ -739,62 +792,88 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   left: 24%;
   top: 46%;
   width: 52%;
-  height: 8%;
+  height: 9%;
   border-radius: 8px;
   background: currentColor;
   rotate: 45deg;
 }
 #close-info::after { rotate: -45deg; }
-#close-info:hover { filter: brightness(1.1); }
-#close-info:focus-visible { outline-color: white; }
-.info-scroll { overflow: auto; overscroll-behavior: contain; scrollbar-color: #ca00a8 #ffe6f9; }
-.info-scroll:focus-visible { outline: 2px solid #6900ef; outline-offset: -3px; }
-.info-columns { display: grid; grid-template-columns: 2fr 3fr; }
-.info-columns section { min-width: 0; padding: var(--info-inset); }
-.info-concept {
-  background: radial-gradient(ellipse 98% 64% at 0 100%, #ffadea, transparent 90%),
-              linear-gradient(145deg, #fffaf6, #ffe4f4 63%, #fff4fc);
+#close-info:hover { background: var(--blue); }
+#close-info:focus-visible { outline: 2px solid white; outline-offset: max(6px, .4cqw); }
+.info-scroll { overflow: auto; overscroll-behavior: contain; scrollbar-color: var(--club-pink) #ffe6f6; }
+.info-scroll:focus-visible { outline: 2px solid var(--club-purple); outline-offset: -3px; }
+.info-columns {
+  display: grid;
+  grid-template-columns: 30cqw 45.625cqw;      /* 4 columns | 6 columns */
+  column-gap: var(--gutter);
+  padding: 0 var(--info-inset);
+}
+.info-columns section { min-width: 0; padding: var(--info-block) 0; }
+/* The rule sits in the middle of the gutter between columns 5 and 6. */
+.info-concept { position: relative; }
+.info-concept::after {
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--gutter) / -2 - .5px) 0 auto;
+  width: 1px;
+  background: var(--club-rule);
 }
 .info-columns h3 {
   font: 1.5em/1.12 var(--display-font);
-  color: #6900ef;
+  color: var(--club-purple);
   margin: 0 0 .7em;
 }
+.info-columns strong { color: var(--club-purple); }
 .info-columns p, .info-play ol { margin: 0; }
 .info-columns p + p { margin-top: .9em; }
-.info-question { font: 1.95em/1.08 var(--display-font); text-wrap: balance; color: #6000d3; }
-.info-question em { font-style: normal; color: #d70091; }
+.info-question { font: 1.95em/1.08 var(--display-font); text-wrap: balance; color: var(--club-purple); }
+.info-question em { font-style: normal; color: var(--club-pink); }
 .info-play ol { list-style: none; padding: 0; counter-reset: wish-step; }
-.info-play li { counter-increment: wish-step; position: relative; padding-left: 2.45em; }
+.info-play li { counter-increment: wish-step; position: relative; padding-left: 2.4em; }
 .info-play li + li { margin-top: .78em; }
+/* Step numbers use the club's purple buttons with a lime rim. */
 .info-play li::before {
   content: counter(wish-step);
   position: absolute;
   inset: 0 auto auto 0;
-  width: 1.64em;
+  box-sizing: border-box;
+  width: 1.82em;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
+  /* Commonsans digits sit a little above the cap line; this drops them to the centre. */
+  padding-top: .17em;
+  border: max(2px, .12cqw) solid var(--club-lime);
+  border-radius: 50%;
+  background: var(--club-purple);
+  color: white;
   font: 1.05em/1 var(--display-font);
+  font-variant-numeric: tabular-nums;
+  /* Centre the digit itself, not its line box. */
+  text-box: trim-both cap alphabetic;
 }
-.info-play .info-nav { margin-top: 1em; padding-top: .82em; border-top: 1px dashed #ac71ec; }
+.info-play .info-nav { margin-top: 1em; padding-top: .82em; border-top: 1px solid var(--club-rule); }
 .info-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: .55em 1.2em;
   flex-wrap: wrap;
-  padding: .94em var(--info-inset);
-  background: #5b00df;
-  color: white;
+  padding: max(8px, .625cqw) var(--info-inset);
+  background: #e6ffa1;
+  border-top: max(2px, .104cqw) solid var(--club-lime);
+  color: var(--lime-ink);
   font-size: max(14px, .88em);
 }
-.info-footer span:first-child { font: 1.1em/1.2 var(--display-font); color: #dfff57; }
+.info-footer span:first-child { font: 1.1em/1.2 var(--display-font); color: var(--lime-ink); }
 @container (max-width: 1100px) {
   #wish-info { width: 92.5cqw; max-height: 93dvh; }
+  .info-columns { grid-template-columns: 2fr 3fr; column-gap: calc(var(--info-inset) * 2); }
 }
 @container (max-width: 810px) {
   .info-columns { grid-template-columns: 1fr; }
+  .info-concept::after { display: none; }
+  .info-play { border-top: 1px solid var(--club-rule); }
   .info-question { font-size: 1.6em; }
   .info-footer { display: grid; }
 }
@@ -809,7 +888,7 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
     align-items: center;
     background: none;
     box-shadow: none;
-    color: #4200ac;
+    color: #fff;
     font-size: 1.08cqw;
   }
   .manifesto p { writing-mode: horizontal-tb; justify-content: center; }
