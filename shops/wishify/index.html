@@ -15,7 +15,7 @@
     <link rel="preload" as="image" href="assets/ui/lime.png" />
     <link rel="stylesheet" href="styles.css?v=desk-7" />
     <link rel="stylesheet" href="wishes.css?v=desk-1" />
-    <link rel="stylesheet" href="ritual.css?v=ink-1" />
+    <link rel="stylesheet" href="ritual.css?v=club-1" />
     <script src="effects.js?v=norm-1" defer></script>
     <script src="particles.js?v=portrait-1" defer></script>
     <script src="desire.js?v=portrait-1" defer></script>
@@ -25,7 +25,7 @@
     <script src="ritual.js?v=wav-1" defer></script>
     <script src="reflection.js?v=portrait-1" defer></script>
     <script src="overload.js?v=portrait-1" defer></script>
-    <script src="prayer.js?v=wav-2" defer></script>
+    <script src="prayer.js?v=club-1" defer></script>
     <script src="boutique.js?v=voice-1" defer></script>
   </head>
   <body>
@@ -184,19 +184,25 @@
           </footer>
         </div>
       </dialog>
-      <dialog id="entry" aria-labelledby="entry-title" aria-describedby="entry-note">
-        <button type="button" id="close-entry" aria-label="Back to the shop">×</button>
+      <dialog id="entry" aria-labelledby="entry-title" aria-describedby="entry-intro entry-note">
+        <header class="entry-canopy">
+          <h2 id="entry-title">Claim <span></span></h2>
+          <button type="button" id="close-entry" aria-label="Back to the shop"></button>
+        </header>
+        <div class="entry-body">
         <svg class="entry-hands" viewBox="0 0 320 180" aria-hidden="true">
           <g class="palm-left"><use href="#offering"/></g>
           <g transform="translate(320) scale(-1 1)"><g class="palm-left"><use href="#offering"/></g></g>
         </svg>
-        <h2 id="entry-title">Claim <span></span></h2>
-        <p>Move to stir the temple. Bring your palms together to make your wish.</p>
-        <p id="entry-note" role="status">The camera follows your hands until reflection. Stop it anytime. Video stays on this device.</p>
-        <div class="entry-actions">
-          <button type="button" class="pill pill-gloss" id="allow-camera" autofocus>Use camera</button>
-          <button type="button" class="pill pill-violet" id="orb-only">Use the orb instead</button>
+          <p id="entry-intro">Move to stir the temple. Bring your palms together to make your wish.</p>
+          <div class="entry-actions">
+            <button type="button" class="pill pill-gloss" id="allow-camera" autofocus>Use camera</button>
+            <button type="button" class="pill pill-violet" id="orb-only">Use the orb instead</button>
+          </div>
         </div>
+        <footer class="entry-footer">
+          <p id="entry-note" role="status">The camera follows your hands until reflection. Stop it anytime. Video stays on this device.</p>
+        </footer>
       </dialog>
       <section class="experience" id="experience" role="dialog" aria-modal="true" aria-label="Wish ritual" tabindex="-1" hidden>
         <div class="temple-bar">

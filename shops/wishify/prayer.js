@@ -14,7 +14,7 @@ const prayer = (() => {
   const note = entry.querySelector("#entry-note");
   const privacy = note.textContent;
   let proceed, dismiss;
-  const describe=entry.querySelector("#entry-title + p");
+  const describe=entry.querySelector("#entry-intro");
   const normalIntro=describe.textContent;
   let preview=false;
   function prepare(name, accept, cancel, test=false) {
