@@ -50,26 +50,20 @@
   }
   return loop;
  }
- // Quiet receipt blips: occasional short clusters, with longer rests after each cluster.
+ // Pitch the supplied blip sample in short clusters, with longer rests between them.
  function blipsAllowed(){return soundEnabled&&!document.hidden&&model.view==='ending'&&['transition','receipt'].includes(model.endingStage);}
- function receiptBlip(frequency){
-  if(!blipsAllowed()||hostContext?.state!=='running')return;
-  const voice=hostContext.createOscillator(),gain=hostContext.createGain(),now=hostContext.currentTime,duration=.09+Math.random()*.06;
-  voice.type='sine';voice.frequency.value=frequency;
-  gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.025+Math.random()*.015,now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
-  voice.connect(gain);gain.connect(hostContext.destination);
-  const clip={_name:'blip',_dispose:()=>{voice.onended=null;voice.stop();voice.disconnect();gain.disconnect();sounds.delete(clip);}};
-  sounds.add(clip);voice.onended=clip._dispose;voice.start();voice.stop(now+duration+.01);
+ function receiptBlip(rate){
+  if(blipsAllowed())play('blip',.35,{rate});
  }
  function startReceiptBlips(){
   if(blipTimer!==null||!blipsAllowed())return;
   const later=(fn,ms)=>{blipTimer=setTimeout(()=>{blipTimer=null;if(blipsAllowed())fn();},ms);};
   const phrase=()=>{
    const chance=Math.random(),count=chance<.1?3:chance<.35?2:1;
-   const notes=[0,3,5,7,10,12],pitch=()=>440*2**(notes[Math.floor(Math.random()*notes.length)]/12),base=pitch();
+   const notes=[-3,0,2,4,5],pitch=()=>2**(notes[Math.floor(Math.random()*notes.length)]/12),base=pitch();
    let index=0;
    const note=()=>{
-    receiptBlip(index===2?base*2**(5/12):index===1&&Math.random()<.25?pitch():base);
+    receiptBlip(index===2?base*2**(3/12):index===1&&Math.random()<.25?pitch():base);
     if(++index<count)later(note,180+Math.random()*140);
     else later(phrase,count>1?3000+Math.random()*3000:1000+Math.random()*5000);
    };note();
