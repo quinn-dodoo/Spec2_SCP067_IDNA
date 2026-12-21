@@ -619,6 +619,7 @@ function enterTemple(wish,preview=false) {
   wish.button.classList.add("is-locked");
   wishEffects.sound(keyOf(wish), "purchase");
   wishEffects.cue("transition");
+  wishEffects.music(false);
   say("Come on in. Let’s see where " + titleOf(wish) + " takes you.");
   for (const el of scene.querySelectorAll(":scope > .brand, .top-controls, .perfume-grid, .purchase, .popover")) el.inert = true;
   if(!preview) {
@@ -653,6 +654,7 @@ $("#new-player").addEventListener("click", newPlayer);
 function backToShop() {
   if (!prayer.canLeave()) return;
   const outcome = prayer.exit();
+  wishEffects.music(true);
   if(outcome==="lesson"){wishSpray.resetDesires();desire.reset();}
   experience.hidden = true;
   const previous = selected;

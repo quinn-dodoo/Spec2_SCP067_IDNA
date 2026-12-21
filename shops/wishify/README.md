@@ -10,7 +10,7 @@ This is a static site. It uses the team's shared fonts and the local MediaPipe f
 
 ## Sound
 
-Every sound is a WAV file in [sounds](sounds/), played through Web Audio. Each file is 48 kHz, trimmed, faded and peak-normalised to −3 dBFS, with its raw source in `sounds/raw/`. See [sounds/README.md](sounds/README.md) for the technical check of every file. The files load after the first click or key press. **Sound on/off** in the menu mutes them all.
+Every sound is a WAV file in [sounds](sounds/), played through Web Audio. Each file is 48 kHz, trimmed, faded and peak-normalised to −3 dBFS, with its raw source in `sounds/raw/`. See [sounds/README.md](sounds/README.md) for the technical check of every file. The files load after the first click or key press. Buttons have their own glassy interface sounds, and a background loop made from code ("Boutique Daydream") plays in the shop; both are in [sounds/README.md](sounds/README.md#interface-sounds-and-background-music). **Sound on/off** in the menu mutes them all, music included.
 
 | File | When it plays |
 | --- | --- |

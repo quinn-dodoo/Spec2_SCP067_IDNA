@@ -138,8 +138,24 @@ const wishEffects = (() => {
     "transition.wav": 1.0,
     "wishify-purchase.wav": 0.9414
   };
+  // Interface sounds and music were made for the game (sounds/source/), so
+  // their levels are set here directly, about 2-4 LU under the wish sounds.
+  const uiSounds = {
+    hover: ["ui-hover.wav", .065],          // a glass tink when the pointer finds a button
+    click: ["ui-click.wav", .155],          // a bubble for an ordinary press
+    confirm: ["ui-confirm.wav", .094],      // two bells for a choice that moves you on
+    open: ["ui-open.wav", .076],            // a rising sparkle when a panel opens
+    close: ["ui-close.wav", .087],          // the sparkle falling when it closes
+    on: ["ui-toggle-on.wav", .122],         // sound on
+    off: ["ui-toggle-off.wav", .119]        // sound off
+  };
+  // "Boutique Daydream": a 16-bar loop at 84 BPM in A major. The file fades in
+  // and out; the loop runs on the seamless body between.
+  const musicFile = "wishify-music.wav";
+  const musicLevel = .058;
+  const musicLoop = { start: 0.01, end: 45.724291666666666 };
   const voiceLoop = { start: 0.01, end: 11.924625 };
-  const soundVersion = "norm-1";
+  const soundVersion = "ui-1";
   let audio, master, enabled = true;
   const cache = new Map();
   const live = new Set();
@@ -168,14 +184,14 @@ const wishEffects = (() => {
     return cache.get(path);
   }
 
-  function play(path, volume, rate = 1) {
-    if (!enabled) return;
+  function play(path, volume, rate = 1, always = false) {
+    if (!enabled && !always) return;
     const ctx = context();
     if (!ctx) return;
     const asked = performance.now();
     load(path).then(buffer => {
       // A sound that arrives late would no longer match the moment.
-      if (!buffer || !enabled || audio !== ctx || performance.now() - asked > 350) return;
+      if (!buffer || (!enabled && !always) || audio !== ctx || performance.now() - asked > 350) return;
       const source = ctx.createBufferSource();
       const gain = ctx.createGain();
       source.buffer = buffer;
@@ -199,6 +215,8 @@ const wishEffects = (() => {
     load("wishify-purchase.wav");
     load(voiceFile);
     for (const [file] of Object.values(cues)) load(file);
+    for (const [file] of Object.values(uiSounds)) load(file);
+    music(musicWanted);
     for (const name of Object.keys(themes)) for (const event of wishEvents) load(wishFile(name, event));
   }
   addEventListener("pointerdown", warm, true);
@@ -215,6 +233,70 @@ const wishEffects = (() => {
     if (cues[name]) play(cues[name][0], cues[name][1]);
   }
 
+  // Hover tinks are spaced out so sweeping across a row stays gentle.
+  let lastHover = 0;
+  function ui(name, always = false) {
+    const sound = uiSounds[name];
+    if (!sound) return;
+    if (name === "hover") {
+      const now = performance.now();
+      if (now - lastHover < 70) return;
+      lastHover = now;
+    }
+    play(sound[0], sound[1], 1, always);
+  }
+
+  // Background music plays in the shop, steps aside in the temple, dips while
+  // the shopkeeper talks, and pauses when the tab is hidden. It picks up
+  // where it stopped.
+  let musicSource = null, musicGain = null, musicWanted = true, musicDuck = 1;
+  let musicStarted = 0, musicOffset = 0;
+  function musicTarget() {
+    return musicLevel * musicDuck * (trims[musicFile] ?? 1);
+  }
+  function syncMusic(fade = 1.2) {
+    const want = musicWanted && enabled && !document.hidden && !!audio;
+    if (!want) {
+      if (musicSource && audio) {
+        const source = musicSource, gain = musicGain, span = musicLoop.end - musicLoop.start;
+        musicOffset = (musicOffset + audio.currentTime - musicStarted) % span;
+        gain.gain.cancelScheduledValues(audio.currentTime);
+        gain.gain.setTargetAtTime(0, audio.currentTime, fade / 4);
+        setTimeout(() => { try { source.stop(); } catch { /* It already ended. */ } }, fade * 1000 + 200);
+      }
+      musicSource = musicGain = null;
+      return;
+    }
+    if (musicSource) {
+      musicGain.gain.cancelScheduledValues(audio.currentTime);
+      musicGain.gain.setTargetAtTime(musicTarget(), audio.currentTime, .35);
+      return;
+    }
+    const ctx = audio;
+    load(musicFile).then(buffer => {
+      if (!buffer || musicSource || audio !== ctx || !(musicWanted && enabled && !document.hidden)) return;
+      const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      source.buffer = buffer;
+      source.loop = true;
+      source.loopStart = musicLoop.start;
+      source.loopEnd = musicLoop.end;
+      gain.gain.setValueAtTime(0, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(musicTarget(), ctx.currentTime + 2.5);
+      source.connect(gain).connect(master);
+      source.start(0, musicLoop.start + musicOffset);
+      musicStarted = ctx.currentTime;
+      musicSource = source;
+      musicGain = gain;
+    });
+  }
+  function music(on) {
+    musicWanted = on;
+    if (on && enabled) context();
+    syncMusic();
+  }
+  document.addEventListener("visibilitychange", () => syncMusic(.4));
+
   // The shopkeeper's voice (Serotonin's host voice, 18 semitones lower, slowed
   // to 75% and evened out, no reverb) loops only while her words are typing.
   const voiceFile = "shopkeeper-voice.wav";
@@ -222,6 +304,8 @@ const wishEffects = (() => {
   let voiceSource = null, voiceGain = null, voiceWanted = false;
   function voice(on) {
     voiceWanted = on && enabled;
+    const duck = voiceWanted ? .62 : 1;
+    if (duck !== musicDuck) { musicDuck = duck; if (musicSource) syncMusic(); }
     if (!voiceWanted) {
       if (voiceSource && audio) {
         const source = voiceSource, gain = voiceGain;
@@ -263,6 +347,13 @@ const wishEffects = (() => {
     }
     live.clear();
   }
-  return { silence, theme: name => themes[name], paint, collage, setMotif, sound, cue, voice,
-    toggleSound() { enabled = !enabled; if (!enabled) silence(); return enabled; } };
+  return { silence, theme: name => themes[name], paint, collage, setMotif, sound, cue, voice, ui, music,
+    toggleSound() {
+      enabled = !enabled;
+      if (!enabled) silence();
+      syncMusic(.5);
+      // The off sound still plays once, so the press is heard.
+      ui(enabled ? "on" : "off", true);
+      return enabled;
+    } };
 })();

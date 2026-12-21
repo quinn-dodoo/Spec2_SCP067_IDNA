@@ -6,9 +6,9 @@ Every sound the shop plays is a WAV file in this folder. Each one has an **edite
 
 | Requirement | How it is met |
 | --- | --- |
-| Format `.wav`, `.ogg` or `.mp3` | Edited files are WAV (PCM, 24-bit). Raw files keep their original format (WAV or OGG). |
+| Format `.wav`, `.ogg` or `.mp3` | Edited files are WAV (PCM, 24-bit). Raw files keep their original format (WAV or OGG); the interface sounds and music are raw synth renders in 32-bit float WAV, so nothing in them is clipped even where they go over 0 dBFS. |
 | 48 kHz sample rate | All edited and raw files are 48 kHz. |
-| Mono or stereo | Mono, except `challenge_click.wav`, which stays stereo like its source. |
+| Mono or stereo | Mono, except `challenge_click.wav`, which stays stereo like its source, and `wishify-music.wav`, which is stereo. |
 | Raw and edited files | `raw/` holds every original as received or rendered. Edited files keep the names the game loads. |
 | Normalised to −3 dB | Every edited file peaks at exactly −3.00 dBFS (sample peak). |
 | Noise-free, proper envelopes | DC offset and rumble below 20 Hz removed. The quietest frames of every file were checked for broadband hiss (spectral flatness 0.00–0.09, so none). Each file starts with a 0.5–10 ms raised-cosine fade-in and ends with a 10–60 ms fade-out, so nothing clicks. |
@@ -17,6 +17,26 @@ Every sound the shop plays is a WAV file in this folder. Each one has an **edite
 | Appropriate dynamics | No extra compression was added. Crest factor 7–24 dB and short-term loudness range 10–29 dB, as in the sources. |
 
 The game plays each file at the level it was mixed at before normalising: `effects.js` holds a small gain trim for each file. In-game levels changed by at most 0.01 dB.
+
+## Interface sounds and background music
+
+These were made from code for WISHIFY: [`source/make_ui_and_music.py`](source/make_ui_and_music.py) renders every one of them (`python3 make_ui_and_music.py ..` from `source/`, with numpy, scipy and soundfile). The script writes the raw render to `raw/` and the edited file here, using the same steps as below.
+
+| Sound | Where it plays |
+| --- | --- |
+| `ui-hover.wav` | The pointer moves onto a button (mouse only, at most every 70 ms) |
+| `ui-click.wav` | An ordinary press: menu items, replies, Order details, Back to shop, street links |
+| `ui-confirm.wav` | A choice that moves you on: Use camera, Use the orb instead, Double it for free, Keep playing, View receipt, Save PNG |
+| `ui-open.wav` | A panel opens: menu, search, the ⓘ guide, the claim panel (after Purchase), the enlarged portrait |
+| `ui-close.wav` | A panel closes: its close button, Esc, or a click outside the guide |
+| `ui-toggle-on.wav` / `ui-toggle-off.wav` | **Sound on / off** in the menu (the off sound still plays once) |
+| `wishify-music.wav` | "Boutique Daydream", the shop's background loop |
+
+The palette follows the shop: glassy perfume-bottle chimes and bubbles in A major. The music is a slow, glossy Y2K dream-pop loop at 84 BPM: a soft detuned pad over a bass line that walks down A–G♯–F♯–E–D–C♯–B (Amaj9, G♯m7, F♯m9, Emaj9, Dmaj7♯11, C♯m9, B9sus4, B), a glass-bell arpeggio with a ping-pong delay, finger snaps, soft swung hats, and a perfume spritz with a sparkle run at the end of each 8 bars. The drums come in at bar 5, so each pass starts quietly. The reverb and pad tails of the last bar are wrapped onto the first, so the loop has no seam.
+
+The music starts after the first click or key press and fades in over 2.5 s. It dips to 62% while the shopkeeper talks, fades out in the temple, comes back where it stopped when you return to the shop, and pauses while the tab is hidden. **Sound on/off** stops and restarts it.
+
+Levels: the interface sounds sit about 3–10 LU under the wish sounds (around −34 to −37 LUFS momentary in game, hover −44), and the music about 10 LU under them (around −39 LUFS).
 
 ## Processing
 
@@ -93,4 +113,12 @@ Peak in dBFS. Silence is digital silence (below −80 dBFS) at the start / end, 
 | `prize.wav` | `raw/prize.wav` | 48 kHz / 24-bit / mono | 0.85 s | -3.00 | 0 | 0.9 / 4.3 | 19.0 / 10.3 | Normalised from -2.8 dBFS. Not used in the game (kept for reference) |
 | `shopkeeper-voice.wav` | `raw/shopkeeper-voice-source-serotonin-host-barking.wav (source), raw/shopkeeper-voice-pitched.wav (pitch and tempo edit)` | 48 kHz / 24-bit / mono | 11.94 s | -3.00 | 0 | 0.2 / 0.2 | 13.3 / 11.8 | Looping voice: 10 ms fade in/out around a seamless loop body |
 | `transition.wav` | `raw/transition.wav` | 48 kHz / 24-bit / mono | 1.79 s | -3.00 | 0 | 0.5 / 5.1 | 15.2 / 13.1 | Abrupt start faded in |
+| `ui-click.wav` | `raw/ui-click.wav` (32-bit float render) | 48 kHz / 24-bit / mono | 0.28 s | -3.00 | 0 | 0.1 / 10.5 | 17.3 / 38.8 | Press bubble. Played at 0.155. Normalised from 2.6 dBFS |
+| `ui-close.wav` | `raw/ui-close.wav` (32-bit float render) | 48 kHz / 24-bit / mono | 0.78 s | -3.00 | 0 | 0.4 / 7.4 | 15.2 / 41.8 | Falling sparkle. Played at 0.087. Normalised from 2.2 dBFS |
+| `ui-confirm.wav` | `raw/ui-confirm.wav` (32-bit float render) | 48 kHz / 24-bit / mono | 0.79 s | -3.00 | 0 | 0.1 / 7.8 | 15.8 / 37.6 | Two bells, A6 then E7. Played at 0.094. Normalised from 5.9 dBFS |
+| `ui-hover.wav` | `raw/ui-hover.wav` (32-bit float render) | 48 kHz / 24-bit / mono | 0.18 s | -3.00 | 0 | 0.1 / 6.2 | 16.8 / 28.0 | Hover tink (E7). Played at 0.065. Normalised from 1.5 dBFS |
+| `ui-open.wav` | `raw/ui-open.wav` (32-bit float render) | 48 kHz / 24-bit / mono | 1.00 s | -3.00 | 0 | 0.5 / 8.0 | 13.8 / 43.1 | Rising A-major sparkle and spritz. Played at 0.076. Normalised from 6.7 dBFS |
+| `ui-toggle-off.wav` | `raw/ui-toggle-off.wav` (32-bit float render) | 48 kHz / 24-bit / mono | 0.39 s | -3.00 | 0 | 0.1 / 6.8 | 15.1 / 36.6 | Sound off, B6 slides to E6. Played at 0.119. Normalised from 0.6 dBFS |
+| `ui-toggle-on.wav` | `raw/ui-toggle-on.wav` (32-bit float render) | 48 kHz / 24-bit / mono | 0.39 s | -3.00 | 0 | 0.1 / 8.1 | 14.1 / 40.6 | Sound on, E6 slides to B6. Played at 0.122. Normalised from 0.0 dBFS |
 | `wishify-purchase.wav` | `raw/wishify-purchase.wav` | 48 kHz / 24-bit / mono | 1.62 s | -3.00 | 0 | 0.7 / 6.0 | 15.4 / 29.0 | Normalised from -3.5 dBFS |
+| `wishify-music.wav` | `raw/wishify-music.wav` (32-bit float render) | 48 kHz / 24-bit / stereo | 45.84 s | -3.00 | 0 | 0.1 / 0.9 | 12.6 / 5.8 | Background loop, 16 bars at 84 BPM. 10 ms fade-in, loop 0.010–45.724 s, 60 ms fade-out after. Played at 0.058. Normalised from -6.6 dBFS |
