@@ -2,7 +2,7 @@ window.SEROTONIN_CONFIG = {
   shopId:'serotonin-club', width:1920, height:1080, fps:30,
   threshold:15, screenLagAt:10, purchaseThreshold:10, failureMs:3600, blackoutMs:650,
   // Adds drive visual pressure; ten cumulatively confirmed units trigger the ending.
-  ending:{typeMs:24,transitionMs:750},
+  ending:{typeMs:45,leadInMs:1500,transitionMs:750},
   livePacing:{chatRhythm:{burst:[220,480],normal:[700,1300],lull:[1900,3200]},dealMin:6500,dealMax:8500,speechMin:3000,speechMax:4200,pauseMin:220,pauseMax:480,collageMin:850,collageMax:1400},
   // Shared IDNA landing page; return coordinates are restored below.
   streetUrl:'../../landing/index.html',

@@ -9,6 +9,7 @@
  const products=new Map(cfg.products.map(p=>[p.id,p])),getProduct=id=>products.get(id);
  const receiptArt=createSerotoninReceipt(model),satisfaction=createSerotoninSatisfaction();
  let hostContext,hostBuffer,hostLoading,hostToken=0,hostMode=null,hostBlocked=false,dialogueTimer=null;
+ let blipTimer=null;
  let receptionWalking=false,ambienceLoading,ambiencePending=false,ambienceToken=0;
  let nextScreenLag=0,lagRandom=makeSerotoninRandom(model.seed^0x43bf91),screenLagBeats=0;
  let cartPromptDismissed=false;
@@ -25,7 +26,7 @@
  function resize(){const scale=Math.min(innerWidth/1920,innerHeight/1080);$('composition').style.transform=`scale(${scale})`;positionCartPrompt();}
  function setMotion(value){model.reduced=value;if(value){clearScreenLag();if(model.view==='reception'&&document.querySelector('.scene-piece'))settleReception();}$('composition').classList.toggle('reduced-motion',value);$('motion-toggle').setAttribute('aria-pressed',String(value));$('motion-toggle').textContent=value?'Reduced motion':'Reduce motion';if(model.phase==='ending'&&model.endingStage==='receipt')receiptArt.resume();}
  // Stop active clips and cancel pending scene audio when leaving or muting.
- function stopSound(name){if(!name||name==='ambience'){ambienceToken++;ambiencePending=false;}if(!name||name==='host'){hostToken++;hostMode=null;}for(const a of sounds)if(!name||a._name===name)a._dispose();}
+ function stopSound(name){if(!name||name==='blip'){clearTimeout(blipTimer);blipTimer=null;}if(!name||name==='ambience'){ambienceToken++;ambiencePending=false;}if(!name||name==='host'){hostToken++;hostMode=null;}for(const a of sounds)if(!name||a._name===name)a._dispose();}
  function stopAudio(){stopSound();}
  function play(name,level=.5,{duration=0,rate=1,loop=false,offset=0}={}){
   if(!soundEnabled||document.hidden||!cfg.sounds[name])return;
@@ -49,6 +50,32 @@
   }
   return loop;
  }
+ // Quiet receipt blips: occasional short clusters, with longer rests after each cluster.
+ function blipsAllowed(){return soundEnabled&&!document.hidden&&model.view==='ending'&&['transition','receipt'].includes(model.endingStage);}
+ function receiptBlip(frequency){
+  if(!blipsAllowed()||hostContext?.state!=='running')return;
+  const voice=hostContext.createOscillator(),gain=hostContext.createGain(),now=hostContext.currentTime,duration=.09+Math.random()*.06;
+  voice.type='sine';voice.frequency.value=frequency;
+  gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.025+Math.random()*.015,now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  voice.connect(gain);gain.connect(hostContext.destination);
+  const clip={_name:'blip',_dispose:()=>{voice.onended=null;voice.stop();voice.disconnect();gain.disconnect();sounds.delete(clip);}};
+  sounds.add(clip);voice.onended=clip._dispose;voice.start();voice.stop(now+duration+.01);
+ }
+ function startReceiptBlips(){
+  if(blipTimer!==null||!blipsAllowed())return;
+  const later=(fn,ms)=>{blipTimer=setTimeout(()=>{blipTimer=null;if(blipsAllowed())fn();},ms);};
+  const phrase=()=>{
+   const chance=Math.random(),count=chance<.1?3:chance<.35?2:1;
+   const notes=[0,3,5,7,10,12],pitch=()=>440*2**(notes[Math.floor(Math.random()*notes.length)]/12),base=pitch();
+   let index=0;
+   const note=()=>{
+    receiptBlip(index===2?base*2**(5/12):index===1&&Math.random()<.25?pitch():base);
+    if(++index<count)later(note,180+Math.random()*140);
+    else later(phrase,count>1?3000+Math.random()*3000:1000+Math.random()*5000);
+   };note();
+  };
+  later(phrase,1000+Math.random()*5000);
+ }
  // Receipt ambience continues while the artwork is paused, until the scene is left.
  async function receiptAmbience(){
   if(!soundEnabled||document.hidden||ambiencePending||[...sounds].some(a=>a._name==='ambience'))return;
@@ -70,7 +97,7 @@
  }
  function syncSceneAudio(){
   if(model.view==='reception'&&receptionWalking)play('walking',.7,{loop:true});else stopSound('walking');
-  if(model.view==='ending'&&['transition','receipt'].includes(model.endingStage))receiptAmbience();else stopSound('ambience');
+  if(model.view==='ending'&&['transition','receipt'].includes(model.endingStage)){receiptAmbience();startReceiptBlips();}else{stopSound('ambience');stopSound('blip');}
  }
  // Decode once and blend the loop boundary so the livestream has no restart gap.
  async function hostAudio(mode){
@@ -309,7 +336,7 @@
  function finalReflection(initial=false){
   if(model.phase!=='ending'||(!initial&&model.endingStage!=='receipt'))return;
   if(!endingTimer){endingLast=performance.now();endingTimer=setInterval(tickEnding,40);}
-  model.endingStage=initial?'intro-typing':'final-typing';reflectionStarted=model.endingElapsed;receiptArt.suspend();stopSound('ambience');
+  model.endingStage=initial?'intro-typing':'final-typing';reflectionStarted=model.endingElapsed;receiptArt.suspend();stopSound('ambience');stopSound('blip');
   $('receipt-page').hidden=true;$('receipt-page').inert=true;$('signal-intro').hidden=false;$('signal-intro').inert=false;
   $('ending').classList.remove('receipt-visible');$('final-actions').hidden=true;
   reflectionIds.forEach(id=>{$(id).textContent='';$(id).classList.remove('is-typing');});
@@ -343,8 +370,10 @@
    const now=performance.now(),dt=Math.min(100,now-endingLast);endingLast=now;if(document.hidden)return;
    model.endingElapsed+=dt;
    if(model.endingStage==='intro-typing'||model.endingStage==='final-typing'){
+    const typingElapsed=model.endingElapsed-reflectionStarted-cfg.ending.leadInMs;
+    if(typingElapsed<0)return;
     if(!model.reduced)play('typing',.7,{loop:true});
-    const totalChars=reflectionLines.join('').length;let remaining=model.reduced?totalChars:Math.floor((model.endingElapsed-reflectionStarted)/cfg.ending.typeMs);
+    const totalChars=reflectionLines.join('').length;let remaining=model.reduced?totalChars:Math.floor(typingElapsed/cfg.ending.typeMs);
     reflectionLines.forEach((line,i)=>{const count=Math.max(0,Math.min(line.length,remaining));$(reflectionIds[i]).textContent=line.slice(0,count);$(reflectionIds[i]).classList.toggle('is-typing',!model.reduced&&remaining>=0&&remaining<line.length);remaining-=line.length;});
     if(remaining>=0){
      stopSound('typing');model.endingStage='final';$('final-actions').hidden=false;clearInterval(endingTimer);endingTimer=null;
