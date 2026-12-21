@@ -2,7 +2,7 @@
    AI-assisted: adapt original settings.js, objects.js, assets.js and pointers.js
    to confirmed order snapshots; cache palette-specific halftones, recolour backgrounds and
    manage one background instance per visit. No foreground typography layer. */
-window.createSerotoninReceipt = function (model, onPointerJump = () => {}) {
+window.createSerotoninReceipt = function (model, onDissolve = () => {}) {
   const cfg = SEROTONIN_CONFIG, W = 1920, H = 1080;
   const fmt = new Intl.NumberFormat('vi-VN').format;
   const region = [[.35,.48],[.65,.48],[.62,.78],[.55,.86],[.45,.86],[.35,.78]];
@@ -11,6 +11,8 @@ window.createSerotoninReceipt = function (model, onPointerJump = () => {}) {
   let time = 0, last = 0, run = 0, ledger = [], objects = [], pointers = [], order = [], cursor = 0;
   let images = {}, prints = {}, endpoints = {}, tongue, tonguePrint, photoKeys = new Set(), seed = 1, total = 0, units = 0;
   let rnd, bg, colours, paletteName, moves = 0, seen = new Set(), backgroundInstances = 0;
+  const dissolved = new Set(), masks = {};
+  let dissolves = [];
   const range = (a, b) => a + (b - a) * rnd();
   function shuffle(values) {
     const a = [...values];
@@ -57,23 +59,23 @@ window.createSerotoninReceipt = function (model, onPointerJump = () => {}) {
     return { objectIndex: index, anchor: anchor(), size: range(38, 84), visible: true, showAt: 0, changeAt: time + range(300, 480) };
   }
   function updatePointers() {
-    let jumped = false;
+
     for (const p of pointers) {
       if (p.visible && time >= p.changeAt) { p.visible = false; p.showAt = time + 45; }
       if (!p.visible && time >= p.showAt) {
         const available = objects.map((_, i) => i).filter(i => time >= objects[i].showAt && (objects.length === 1 || i !== p.objectIndex));
         if (!available.length) continue;
         p.objectIndex = available[Math.floor(rnd() * available.length)]; p.anchor = anchor(); p.size = range(38, 84);
-        p.visible = rnd() > .12; jumped ||= p.visible; p.showAt = time + 45; p.changeAt = time + 480 * range(.8, 1.2);
+        p.visible = rnd() > .12; p.showAt = time + 45; p.changeAt = time + 480 * range(.8, 1.2);
       }
     }
-    if (jumped) onPointerJump();
+
   }
   function update() {
     // Mode, seed and colour treatment stay fixed until a new visit.
     if (model.reduced || paused) return;
     objects.forEach((o, index) => {
-      if (time < o.next) return;
+      if (time < o.next || dissolves.some(d => d.key === o.line.key)) return;
       o.line = nextLine(objects.filter(n => n !== o)); locate(o, objects.filter(n => n !== o)); moves++;
       for (const p of pointers) if (p.objectIndex === index) { p.visible = false; p.showAt = o.showAt + 45; p.changeAt = p.showAt; }
     });
@@ -109,12 +111,12 @@ window.createSerotoninReceipt = function (model, onPointerJump = () => {}) {
     return best;
   }
   function drawObject(c, o, all = false) {
-    if (!all && time < o.showAt) return;
+    if (!all && (time < o.showAt || dissolved.has(o.line.key))) return;
     const s = o.line; seen.add(s.key);
     c.drawImage(photoKeys.has(s.key) ? images[s.id] : prints[s.id][paletteName], o.x - o.w / 2, o.y - o.h / 2, o.w, o.h);
   }
   function drawLabel(c, o, all = false) {
-    if (!all && time < o.showAt) return;
+    if (!all && (time < o.showAt || dissolved.has(o.line.key))) return;
     const s = o.line, labelWidth = Math.max(230, o.w);
     c.save(); c.textAlign = 'center'; c.textBaseline = 'top';
     const top = o.y + o.h / 2 + 5;
@@ -124,6 +126,43 @@ window.createSerotoninReceipt = function (model, onPointerJump = () => {}) {
     c.fillStyle = colours.ink; c.font = '15px Britti'; c.fillText(`${s.orderId}.${s.index} · ×${s.quantity} · ${fmt(s.unitPrice)} ea.`, o.x, top + 29, labelWidth - 12);
     c.font = 'bold 18px Britti'; c.fillText(`${fmt(s.lineTotal)} VND${s.discount ? ' · voucher applied' : ''}`, o.x, top + 50, labelWidth - 12);
     c.restore();
+  }
+  // Clicked cutouts break into coloured print dots and drifting rectangular patches.
+  function dissolve(o) {
+    if (!active || model.endingStage !== 'receipt' || dissolved.has(o.line.key)) return;
+    dissolved.add(o.line.key); onDissolve();
+    if (!model.reduced) {
+      const mask = masks[o.line.id], dots = [], inks = [colours.pink, colours.blue, colours.green, colours.yellow, '#ffffff'];
+      for (let y = 0; y < o.h; y += 5) for (let x = 0; x < o.w; x += 5) {
+        const mx = Math.min(79, Math.floor(x / o.w * 80)), my = Math.min(79, Math.floor(y / o.h * 80));
+        if (mask[(my * 80 + mx) * 4 + 3] < 30) continue;
+        const block = Math.floor(x / 35) + Math.floor(y / 28) * 11;
+        dots.push({x:o.x-o.w/2+x,y:o.y-o.h/2+y,dx:Math.sin(block*4.7)*95,dy:Math.cos(block*2.3)*65,ink:inks[block%inks.length],delay:Math.random()*.22});
+      }
+      dissolves.push({key:o.line.key,start:performance.now(),dots});
+    }
+    document.getElementById('a11y-status').textContent = o.line.name + ' dissolved. Your purchase remains on the receipt.';
+    sketch.loop(); sketch.redraw();
+  }
+  function drawDissolves(c) {
+    const now = performance.now(); dissolves = dissolves.filter(d => now-d.start < 1400);
+    c.save();
+    for (const d of dissolves) for (const dot of d.dots) {
+      const t = Math.max(0, Math.min(1, (now-d.start)/1400-dot.delay));
+      c.globalAlpha = (1-t)**1.4; c.fillStyle = dot.ink;
+      const x=dot.x+dot.dx*t, y=dot.y+dot.dy*t;
+      c.fillRect(x,y,4+10*Math.sin(t*Math.PI),3);
+      c.fillStyle='#ffffff';c.fillRect(x,y,1,1);
+    }
+    c.restore();
+  }
+  function visibleObjects() { return model.reduced ? exportObjects() : objects; }
+  function hitObject(x,y) {
+    return visibleObjects().slice().reverse().find(o => {
+      if (dissolved.has(o.line.key) || (!model.reduced && time<o.showAt)) return false;
+      const u=(x-o.x+o.w/2)/o.w,v=(y-o.y+o.h/2)/o.h;
+      return u>=0&&u<1&&v>=0&&v<1&&masks[o.line.id][(Math.floor(v*80)*80+Math.floor(u*80))*4+3]>30;
+    });
   }
   // Animate the original photo and its tracking points with the same stepped tilt.
   function tongueAngle() {
@@ -138,7 +177,7 @@ window.createSerotoninReceipt = function (model, onPointerJump = () => {}) {
     return { x:pose.x+x*Math.cos(angle)-y*Math.sin(angle), y:pose.y+x*Math.sin(angle)+y*Math.cos(angle) };
   }
   function drawPointer(c, p, o, all = false) {
-    if (!all && (!p.visible || time < o.showAt)) return;
+    if (!all && (!p.visible || time < o.showAt || dissolved.has(o.line.key))) return;
     const a = movingAnchor(p.anchor), ep = endpoints[o.line.id], bx = o.x + (ep.x - .5) * o.w, by = o.y + (ep.y - .5) * o.h;
     const half = p.size / 2, reach = Math.max(Math.abs(bx - a.x), Math.abs(by - a.y), 1);
     c.save(); c.strokeStyle = colours.yellow; c.fillStyle = colours.yellow; c.lineWidth = 3.2;
@@ -162,19 +201,20 @@ window.createSerotoninReceipt = function (model, onPointerJump = () => {}) {
     // Saving never advances animation/randomness. Background remains internally generative in draw().
     bg.draw(c, W, H, all || model.reduced || paused ? bg.lastPaint ?? 0 : time);
     const list = all || model.reduced ? exportObjects() : objects;
-    for (const o of list) drawObject(c, o, all || model.reduced);
+    for (const o of list) if (all || !dissolved.has(o.line.key)) drawObject(c, o, all || model.reduced);
+    if (!all) drawDissolves(c);
     c.save();
     c.translate(pose.x, pose.y); c.rotate(tongueAngle());
     c.drawImage(tonguePrint, -pose.w / 2, -pose.h / 2, pose.w, pose.h); c.restore();
-    if (all || model.reduced) for (const o of list) drawPointer(c, o.pointer, o, true);
+    if (all || model.reduced) for (const o of list) if (all || !dissolved.has(o.line.key)) drawPointer(c, o.pointer, o, true);
     else for (const p of pointers) drawPointer(c, p, objects[p.objectIndex]);
     // Receipt labels sit above other side cutouts so a jumping image cannot erase a price.
-    for (const o of list) drawLabel(c, o, all || model.reduced);
+    for (const o of list) if (all || !dissolved.has(o.line.key)) drawLabel(c, o, all || model.reduced);
     // Functional receipt framing only. Intentionally no SerotoninPrint.headline / TASTE typography.
     c.save(); c.fillStyle = colours.purple; c.fillRect(0, 0, W, 68); c.fillRect(0, 1000, W, 80);
     c.fillStyle = colours.cream; c.font = '31px Commonsans'; c.fillText('Your receipt', 72, 44);
     c.textAlign = 'right'; c.font = '21px Britti'; c.fillText(`${model.orders.length} ${model.orders.length === 1 ? 'order' : 'orders'} · ${units} ${units === 1 ? 'item' : 'items'} · ${fmt(total)} VND`, 1848, 43);
-    c.textAlign = 'left';
+    c.textAlign = 'left'; c.font = '21px Britti'; c.fillText('Click an item to let it dissolve.', 72, 1048);
     if (!ledger.length) {
       c.fillStyle = colours.cream; c.fillRect(65, 370, 470, 190); c.fillStyle = colours.purple;
       c.font = '32px Commonsans'; c.fillText('No confirmed purchases.', 88, 418);
@@ -185,16 +225,19 @@ window.createSerotoninReceipt = function (model, onPointerJump = () => {}) {
   // Release cached canvases when a visit ends or a new receipt starts.
   function clearResources() {
     bg?.dispose(); bg = null; tonguePrint = null; tongue = null;
-    photoKeys.clear();
+    photoKeys.clear(); dissolved.clear(); dissolves=[]; for (const key of Object.keys(masks)) delete masks[key];
     for (const pair of Object.values(prints)) for (const c of Object.values(pair)) { c.width = c.height = 0; }
     images = {}; prints = {}; endpoints = {}; objects = []; pointers = []; seen.clear();
   }
   sketch = new p5(p => {
-    p.setup = () => { p.pixelDensity(1); p.createCanvas(W, H).parent('receipt-stage'); p.frameRate(30); ready = true; p.noLoop(); };
+    p.setup = () => { p.pixelDensity(1); const canvas=p.createCanvas(W, H).parent('receipt-stage');
+      canvas.elt.addEventListener('pointerdown',e=>{const box=canvas.elt.getBoundingClientRect(),o=hitObject((e.clientX-box.left)*W/box.width,(e.clientY-box.top)*H/box.height);if(o)dissolve(o);});
+      canvas.elt.addEventListener('pointermove',e=>{const box=canvas.elt.getBoundingClientRect();canvas.elt.style.cursor=hitObject((e.clientX-box.left)*W/box.width,(e.clientY-box.top)*H/box.height)?'pointer':'default';});
+      document.getElementById('receipt-stage').addEventListener('keydown',e=>{if(e.target!==e.currentTarget||!['Enter',' '].includes(e.key))return;e.preventDefault();const o=visibleObjects().find(o=>!dissolved.has(o.line.key)&&(model.reduced||time>=o.showAt));if(o)dissolve(o);}); p.frameRate(30); ready = true; p.noLoop(); };
     p.draw = () => {
       if (!active || !loaded) return;
       const now = performance.now(); if (!paused && !model.reduced) time += Math.min(100, now - last); last = now;
-      update(); render(p.drawingContext); if (paused || model.reduced) p.noLoop();
+      update(); render(p.drawingContext); if ((paused || model.reduced) && !dissolves.length) p.noLoop();
     };
   });
   // A receipt keeps one palette and pattern until the next visit.
@@ -212,7 +255,7 @@ window.createSerotoninReceipt = function (model, onPointerJump = () => {}) {
       // Stable per-purchase mixture, shared by animated positions and PNG export.
       // Shuffle uses the visit/purchase seed; two or more lines always include both.
       photoKeys = new Set(order.filter((_, i) => i % 2 === 1).map(s => s.key));
-      for (const [id, image] of loadedImages) { images[id] = image; prints[id] = { pink: screenPrint(image, '#ffffff', colours.blue), purple: screenPrint(image, '#ffffff', colours.green), blue: screenPrint(image, '#ffffff', colours.yellow) }; endpoints[id] = solidEndpoint(image); }
+      for (const [id, image] of loadedImages) { const mask=surface(80,80).getContext('2d');mask.drawImage(image,0,0,80,80);masks[id]=mask.getImageData(0,0,80,80).data; images[id] = image; prints[id] = { pink: screenPrint(image, '#ffffff', colours.blue), purple: screenPrint(image, '#ffffff', colours.green), blue: screenPrint(image, '#ffffff', colours.yellow) }; endpoints[id] = solidEndpoint(image); }
       bg = new TasteBackground({ seed, palette: SerotoninEndingPalette.treatment(paletteName, colours), purchaseTotal: total,
         purchaseRows: ledger.map(s => `${s.quantity}x ${s.name} / ${fmt(s.lineTotal)} VND`) });
       backgroundInstances++;
@@ -225,14 +268,14 @@ window.createSerotoninReceipt = function (model, onPointerJump = () => {}) {
     stop() { run++; active = loaded = false; sketch.noLoop(); clearResources(); ledger = []; order = []; },
     suspend() { sketch.noLoop(); },
     resume() { if (active && loaded) { last = performance.now(); sketch.loop(); sketch.redraw(); } },
-    toggle() { paused = !paused; last = performance.now(); if (active) { sketch.loop(); sketch.redraw(); } return paused; },
+    toggle() { paused = !paused; if(paused)objects.forEach(o=>{o.showAt=Math.min(o.showAt,time);}); last = performance.now(); if (active) { sketch.loop(); sketch.redraw(); } return paused; },
     save() {
       if (!loaded) return; const out = surface(W, H); render(out.getContext('2d'), true);
       out.toBlob(blob => { if (!blob) return; const a = document.createElement('a'), url = URL.createObjectURL(blob); a.href = url; a.download = `serotonin-purchases-${seed.toString(16)}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); });
     },
     get state() {
-      return { active, loaded, paused, time, seed, total, units, frames: sketch.frameCount, fps: Math.round(sketch.frameRate()),
-        lines: ledger.map(s => ({ ...s })), objects: objects.map(o => ({ id: o.line.id, key: o.line.key, x: o.x, y: o.y, w: o.w, h: o.h, visible: time >= o.showAt })),
+      return { active, loaded, paused, time, seed, total, units, dissolved:[...dissolved], dissolving:dissolves.length, frames: sketch.frameCount, fps: Math.round(sketch.frameRate()),
+        lines: ledger.map(s => ({ ...s })), objects: objects.map(o => ({ id: o.line.id, key: o.line.key, x: o.x, y: o.y, w: o.w, h: o.h, visible: time >= o.showAt && !dissolved.has(o.line.key) })),
         pointers: pointers.map(p => ({ ...p, anchor: { ...p.anchor } })), tongue: !!tonguePrint, tongueTreatment: 'original photo', tongueAngle: tongueAngle(), pointerColour: colours?.yellow,
         productTreatments: ledger.map(s => ({ key: s.key, id: s.id, treatment: photoKeys.has(s.key) ? 'original' : `${paletteName} halftone` })), cachedTongues: 0,
         background: bg?.mode, backgroundSeed: bg?.seed, backgroundBeat: bg?.beat, backgroundInstances, palette: paletteName, paletteBase: bg?.palette.base, backgroundInks: bg?.palette.inks.slice(),

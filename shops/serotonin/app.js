@@ -7,7 +7,7 @@
  let random=makeSerotoninRandom(model.seed),artwork=null,artworkPromise,ticker=null,lastTick=0,nextChat=0,nextDeal=12000,speechUntil=0,nextSpeech=0,nextMouth=0,speechStart=0,lastLine=-1,speechRandom=makeSerotoninRandom(model.seed^0x74ba91),sessionStarted=false,cart=new Map(),historyMessages=[],deals=['fish','shoes'];
  let soundEnabled=true,checkoutPhase='cart',receipt=null,addBannerTimer=null,voucher=null,cartReturnFocus=null,onReturn=null,returnPosition=null,dialogueComplete=false,receptionRun=0,toastTimer=null,typingIndex=0;
  const products=new Map(cfg.products.map(p=>[p.id,p])),getProduct=id=>products.get(id);
- const receiptArt=createSerotoninReceipt(model),satisfaction=createSerotoninSatisfaction();
+ const receiptArt=createSerotoninReceipt(model,()=>receiptBlip(2**([-3,0,2,4,5][Math.floor(Math.random()*5)]/12))),satisfaction=createSerotoninSatisfaction();
  let hostContext,hostBuffer,hostLoading,hostToken=0,hostMode=null,hostBlocked=false,dialogueTimer=null;
  let receptionWalking=false,ambienceLoading,ambiencePending=false,ambienceToken=0;
  let nextScreenLag=0,lagRandom=makeSerotoninRandom(model.seed^0x43bf91),screenLagBeats=0;
@@ -49,6 +49,11 @@
   }
   return loop;
  }
+ // Each receipt item click plays the supplied blip at a slightly different pitch.
+ function blipsAllowed(){return soundEnabled&&!document.hidden&&model.view==='ending'&&['transition','receipt'].includes(model.endingStage);}
+ function receiptBlip(rate){
+  if(blipsAllowed())play('blip',.35,{rate});
+ }
  // Receipt ambience continues while the artwork is paused, until the scene is left.
  async function receiptAmbience(){
   if(!soundEnabled||document.hidden||ambiencePending||[...sounds].some(a=>a._name==='ambience'))return;
@@ -70,7 +75,7 @@
  }
  function syncSceneAudio(){
   if(model.view==='reception'&&receptionWalking)play('walking',.7,{loop:true});else stopSound('walking');
-  if(model.view==='ending'&&['transition','receipt'].includes(model.endingStage))receiptAmbience();else stopSound('ambience');
+  if(model.view==='ending'&&['transition','receipt'].includes(model.endingStage)){receiptAmbience();}else{stopSound('ambience');stopSound('blip');}
  }
  // Decode once and blend the loop boundary so the livestream has no restart gap.
  async function hostAudio(mode){
@@ -309,7 +314,7 @@
  function finalReflection(initial=false){
   if(model.phase!=='ending'||(!initial&&model.endingStage!=='receipt'))return;
   if(!endingTimer){endingLast=performance.now();endingTimer=setInterval(tickEnding,40);}
-  model.endingStage=initial?'intro-typing':'final-typing';reflectionStarted=model.endingElapsed;receiptArt.suspend();stopSound('ambience');
+  model.endingStage=initial?'intro-typing':'final-typing';reflectionStarted=model.endingElapsed;receiptArt.suspend();stopSound('ambience');stopSound('blip');
   $('receipt-page').hidden=true;$('receipt-page').inert=true;$('signal-intro').hidden=false;$('signal-intro').inert=false;
   $('ending').classList.remove('receipt-visible');$('final-actions').hidden=true;
   reflectionIds.forEach(id=>{$(id).textContent='';$(id).classList.remove('is-typing');});
@@ -343,8 +348,10 @@
    const now=performance.now(),dt=Math.min(100,now-endingLast);endingLast=now;if(document.hidden)return;
    model.endingElapsed+=dt;
    if(model.endingStage==='intro-typing'||model.endingStage==='final-typing'){
+    const typingElapsed=model.endingElapsed-reflectionStarted-cfg.ending.leadInMs;
+    if(typingElapsed<0)return;
     if(!model.reduced)play('typing',.7,{loop:true});
-    const totalChars=reflectionLines.join('').length;let remaining=model.reduced?totalChars:Math.floor((model.endingElapsed-reflectionStarted)/cfg.ending.typeMs);
+    const totalChars=reflectionLines.join('').length;let remaining=model.reduced?totalChars:Math.floor(typingElapsed/cfg.ending.typeMs);
     reflectionLines.forEach((line,i)=>{const count=Math.max(0,Math.min(line.length,remaining));$(reflectionIds[i]).textContent=line.slice(0,count);$(reflectionIds[i]).classList.toggle('is-typing',!model.reduced&&remaining>=0&&remaining<line.length);remaining-=line.length;});
     if(remaining>=0){
      stopSound('typing');model.endingStage='final';$('final-actions').hidden=false;clearInterval(endingTimer);endingTimer=null;
