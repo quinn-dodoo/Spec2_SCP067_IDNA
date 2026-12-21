@@ -146,6 +146,9 @@ body {
   --grid-edge: calc(var(--grid-margin) - var(--grid-gutter));
   --grid-columns: repeat(12, [col] minmax(0, 1fr));
   --grid-space: 1.25cqw; /* Same gutter inside nested panels. */
+  /* Where the desk top ends and its front begins: the PNG's top is 117/355 of its
+     height, and the PNG is drawn 112% as tall as the desk area. */
+  --desk-front-top: calc(var(--counter-top) + (100% - var(--counter-top)) * .3691);
   --top-bar-height: 3.75cqw;
   display: grid;
   grid-template-columns: var(--grid-edge) var(--grid-columns) var(--grid-edge);
@@ -579,11 +582,12 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
 .purchase {
   position: absolute;
   z-index: 5;
-  grid-column: col 1 / span 3;
-  left: 50%;
-  top: 88.05%;
-  translate: -50% -50%;
-  width: calc((200% - var(--grid-space)) / 3);
+  /* Columns 1–2, centred on the desk front beside the speech bubble. */
+  grid-column: col 1 / span 2;
+  left: 0;
+  width: 100%;
+  top: calc((var(--desk-front-top) + 100%) / 2);
+  translate: 0 -50%;
   height: 7.8%;
   --cap: 2.90cqw;
   font-size: 1.91cqw;
@@ -600,14 +604,16 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
 .speech {
   position: absolute;
   z-index: 5;
-  grid-column: col 4 / span 9;
+  /* Columns 3–12, one gutter inside the desk front at the top and bottom. */
+  grid-column: col 3 / span 10;
   inset-inline: 0;
-  top: 78.35%;
-  bottom: 2.25%;
+  top: calc(var(--desk-front-top) + var(--grid-space));
+  bottom: var(--grid-space);
   display: flex;
   align-items: center;
-  /* Inset by the grid margin so text and replies clear the rounded ends. */
-  padding: 1.5cqw 3.75cqw;
+  /* Text and replies start on column 4 (one column + gutter in) and stop a grid
+     margin before the rounded right end. */
+  padding: 1.5cqw 3.75cqw 1.5cqw 7.8125cqw;
   color: var(--lime-ink);
   /* Lime capsule, lighter at the top and bottom edges (sampled from the design). */
   border-radius: 999px;
@@ -631,12 +637,12 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
 /* Two lines and the visitor’s replies fit inside the capsule. */
 .speech[data-question] {
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: center;
   align-items: flex-start;
-  gap: .75cqw;
-  padding-block: 1.4cqw 1.3cqw;
+  gap: .55cqw;
+  padding-block: 1cqw;
 }
-.speech[data-question] p { font-size: 1.4cqw; line-height: 1.3; }
+.speech[data-question] p { font-size: 1.3cqw; line-height: 1.28; }
 /* Reserve every line from the first keystroke, including during previews. */
 #speech-text > span { display: block; min-height: 1lh; }
 .speech [data-writing]::after {
@@ -656,9 +662,9 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
 }
 #replies { display: flex; align-items: center; gap: .85cqw; max-width: 100%; }
 #replies .pill {
-  font-size: 1.44cqw;
-  padding: .36em 1em;
-  min-height: 2.24em;
+  font-size: 1.3cqw;
+  padding: .32em 1em;
+  min-height: 2.1em;
   --cap: 1.4em;
 }
 #replies .pill::after { content: ""; position: absolute; inset: -.29cqw -.17cqw; }
