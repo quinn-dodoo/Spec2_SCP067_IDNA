@@ -4,6 +4,11 @@
   --blue: #002cff;
   /* Text that sits on any lime surface (matches the reception sample). */
   --lime-ink: #0e2af5;
+  /* Lime capsule fill shared by the speech bubble and the Purchase button. */
+  --lime-capsule: linear-gradient(180deg,
+    #e6f5c1 0%, #d6ef9c 6.8%, #caea7f 13.6%, #c2e76a 20.3%, #bbe55b 27.1%,
+    #b8e351 33.9%, #b6e24d 40.7%, #b5e24b 47.5%, #b5e24b 54.2%, #b6e24e 61%,
+    #b9e354 67.8%, #bde55f 74.6%, #c4e870 81.4%, #ceec87 88.1%, #daf0a4 94.9%, #e6f5c1 100%);
   --pink: #ea33b7;
   --white: #fffefb;
   --display-font: Commonsans, sans-serif;
@@ -557,21 +562,16 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   pointer-events: none;
 }
 
+/* Show the desk artwork with its own vertical gradient. It is drawn 108% wide so
+   the desk front reaches the grid margins; the rounded top ends run off-stage. */
 .reception-desk img {
   position: absolute;
   top: 0;
   left: 50%;
-  width: 109%;
+  width: 108%;
+  height: 100%;
   max-width: none;
-  transform: translateX(-50%) scaleY(.97);
-  transform-origin: top;
-}
-
-.reception-desk::after {
-  content: "";
-  position: absolute;
-  inset: 27% 0 0;
-  background: linear-gradient(90deg, #fffafd, #fff0fb 5%, #ffc9f2 12%, #ff8be3 22%, #ff35cf 34%, #ff00c3 41%);
+  translate: -50% 0;
 }
 
 .purchase {
@@ -585,6 +585,14 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   height: 7.8%;
   --cap: 2.90cqw;
   font-size: 1.91cqw;
+  color: var(--lime-ink);
+}
+/* Solid lime capsule, so the button reads the same on the pink desk. */
+.purchase::before {
+  border-image: none;
+  border-radius: 999px;
+  background: var(--lime-capsule);
+  box-shadow: 0 .1cqw .35cqw #a1008055;
 }
 
 .speech {
@@ -601,10 +609,7 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   color: var(--lime-ink);
   /* Lime capsule, lighter at the top and bottom edges (sampled from the design). */
   border-radius: 999px;
-  background: linear-gradient(180deg,
-    #e6f5c1 0%, #d6ef9c 6.8%, #caea7f 13.6%, #c2e76a 20.3%, #bbe55b 27.1%,
-    #b8e351 33.9%, #b6e24d 40.7%, #b5e24b 47.5%, #b5e24b 54.2%, #b6e24e 61%,
-    #b9e354 67.8%, #bde55f 74.6%, #c4e870 81.4%, #ceec87 88.1%, #daf0a4 94.9%, #e6f5c1 100%);
+  background: var(--lime-capsule);
 }
 
 .speech p { margin: 0; font-size: 1.56cqw; line-height: 1.25; }

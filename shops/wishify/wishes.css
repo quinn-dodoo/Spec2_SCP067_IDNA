@@ -33,12 +33,15 @@
 @keyframes fill-meter { to { transform: scaleX(1); } }
 
 .purchase[aria-disabled="true"] {
-  color: #0e2bf5;
-  opacity: .61;
+  color: #0e2af59c;
   cursor: default;
 }
 .purchase[aria-disabled="false"] { animation: beckon 1.75s ease-in-out infinite; }
+/* Hover flips the capsule to purple with lime text, like the club buttons. */
 .purchase[aria-disabled="false"]:is(:hover, :focus-visible) { color: var(--lime); }
+.purchase[aria-disabled="false"]:is(:hover, :focus-visible)::before {
+  background: linear-gradient(#a155ff, #7500ff 55%, #5a00d6);
+}
 @keyframes beckon { 50% { scale: 1.045; box-shadow: 0 0 1.55cqw .13cqw #fff9b8; } }
 
 .collage, .collage::before, .collage::after, .scatter, .scatter i { position: absolute; pointer-events: none; }
