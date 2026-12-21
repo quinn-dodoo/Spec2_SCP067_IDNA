@@ -595,7 +595,12 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   display: flex;
   align-items: center;
   padding: 1.3cqw 3.5cqw 1.3cqw 2.5cqw;
-  background: url("assets/ui/speech.svg") center / 100% 100% no-repeat;
+  /* Lime capsule, lighter at the top and bottom edges (sampled from the design). */
+  border-radius: 999px;
+  background: linear-gradient(180deg,
+    #e6f5c1 0%, #d6ef9c 6.8%, #caea7f 13.6%, #c2e76a 20.3%, #bbe55b 27.1%,
+    #b8e351 33.9%, #b6e24d 40.7%, #b5e24b 47.5%, #b5e24b 54.2%, #b6e24e 61%,
+    #b9e354 67.8%, #bde55f 74.6%, #c4e870 81.4%, #ceec87 88.1%, #daf0a4 94.9%, #e6f5c1 100%);
 }
 
 .speech p { margin: 0; font-size: 1.64cqw; line-height: 1.23; color: #5600dc; }
@@ -605,7 +610,7 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   inset: 0;
   z-index: 1;
   border: 0;
-  border-radius: 3cqw 3cqw 0 3cqw;
+  border-radius: 999px;
   background: transparent;
   touch-action: manipulation;
 }
