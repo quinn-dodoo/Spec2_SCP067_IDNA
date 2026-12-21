@@ -562,14 +562,16 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   pointer-events: none;
 }
 
-/* Show the desk artwork with its own vertical gradient. It is drawn 108% wide so
-   the desk front reaches the grid margins; the rounded top ends run off-stage. */
+/* Show the desk artwork with its own vertical gradient, stretched so the desk
+   front (6%–94% of the PNG) fills the stage edge to edge. The rounded ends of the
+   top and the bottom corners run off-stage. */
+.reception-desk { overflow: hidden; }
 .reception-desk img {
   position: absolute;
   top: 0;
   left: 50%;
-  width: 108%;
-  height: 100%;
+  width: 116%;
+  height: 112%;
   max-width: none;
   translate: -50% 0;
 }
