@@ -1,0 +1,96 @@
+# WISHIFY sounds
+
+Every sound the shop plays is a WAV file in this folder. Each one has an **edited** version (this folder, the file the game loads) and the **raw** file it was made from (`raw/`).
+
+## Technical specification
+
+| Requirement | How it is met |
+| --- | --- |
+| Format `.wav`, `.ogg` or `.mp3` | Edited files are WAV (PCM, 24-bit). Raw files keep their original format (WAV or OGG). |
+| 48 kHz sample rate | All edited and raw files are 48 kHz. |
+| Mono or stereo | Mono, except `challenge_click.wav`, which stays stereo like its source. |
+| Raw and edited files | `raw/` holds every original as received or rendered. Edited files keep the names the game loads. |
+| Normalised to −3 dB | Every edited file peaks at exactly −3.00 dBFS (sample peak). |
+| Noise-free, proper envelopes | DC offset and rumble below 20 Hz removed. The quietest frames of every file were checked for broadband hiss (spectral flatness 0.00–0.09, so none). Each file starts with a 0.5–10 ms raised-cosine fade-in and ends with a 10–60 ms fade-out, so nothing clicks. |
+| No clipping | No clipped samples. `challenge_click.wav` was clipped at 0 dBFS in its source and was repaired before normalising. |
+| No silence at the start or end | Trimmed at −60 dBFS. Digital silence (below −80 dBFS) is at most 2 ms at the start and 10.3 ms at the end, and only inside the fades. |
+| Appropriate dynamics | No extra compression was added. Crest factor 7–24 dB and short-term loudness range 10–29 dB, as in the sources. |
+
+The game plays each file at the level it was mixed at before normalising: `effects.js` holds a small gain trim for each file. In-game levels changed by at most 0.01 dB.
+
+## Processing
+
+1. Decode the raw file at 48 kHz (OGG sources decoded to PCM).
+2. Remove DC offset; 20 Hz high-pass (2nd-order, zero-phase).
+3. Repair clipped peaks where needed (`challenge_click.wav`).
+4. Trim the start and end where the level falls below −60 dBFS (relative to the final −3 dBFS peak).
+5. Apply a raised-cosine fade-in and fade-out.
+6. Normalise the sample peak to −3.00 dBFS and write 24-bit PCM WAV.
+
+The per-wish sounds and `wishify-purchase.wav` were rendered from the shop's original Web Audio synth code; those renders are in `raw/`. The shopkeeper voice comes from The Serotonin Club's host voice (`raw/shopkeeper-voice-source-serotonin-host-barking.wav`). It was lowered 18 semitones (about 980 Hz to 345 Hz), slowed to 75%, compressed so it stays even, with no reverb (`raw/shopkeeper-voice-pitched.wav`). The game loops the body between its fades (0.010–11.925 s).
+
+## File check
+
+Peak in dBFS. Silence is digital silence (below −80 dBFS) at the start / end, in ms. Dynamics are crest factor / loudness range, in dB.
+
+| Edited file | Raw file | Format | Length | Peak | Clipped runs | Silence | Dynamics | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `beauty/wishify-beauty-advert.wav` | `raw/beauty/wishify-beauty-advert.wav` | 48 kHz / 24-bit / mono | 0.79 s | -3.00 | 0 | 0.4 / 6.6 | 14.3 / 21.4 | Normalised from -9.9 dBFS |
+| `beauty/wishify-beauty-cast.wav` | `raw/beauty/wishify-beauty-cast.wav` | 48 kHz / 24-bit / mono | 4.26 s | -3.00 | 0 | 0.5 / 6.0 | 11.5 / 24.0 | Normalised from -9.8 dBFS |
+| `beauty/wishify-beauty-multiply.wav` | `raw/beauty/wishify-beauty-multiply.wav` | 48 kHz / 24-bit / mono | 0.37 s | -3.00 | 0 | 0.5 / 5.8 | 15.8 / 21.4 | Normalised from -6.5 dBFS |
+| `beauty/wishify-beauty-notify.wav` | `raw/beauty/wishify-beauty-notify.wav` | 48 kHz / 24-bit / mono | 0.19 s | -3.00 | 0 | 0.7 / 5.0 | 15.3 / 24.3 | Normalised from -12.7 dBFS |
+| `beauty/wishify-beauty-overload.wav` | `raw/beauty/wishify-beauty-overload.wav` | 48 kHz / 24-bit / mono | 2.01 s | -3.00 | 0 | 0.6 / 10.1 | 20.4 / 21.3 | Normalised from -8.9 dBFS |
+| `beauty/wishify-beauty-sample.wav` | `raw/beauty/wishify-beauty-sample.wav` | 48 kHz / 24-bit / mono | 1.72 s | -3.00 | 0 | 0.5 / 5.7 | 16.0 / 25.9 | Normalised from -4.0 dBFS |
+| `beauty/wishify-beauty-start.wav` | `raw/beauty/wishify-beauty-start.wav` | 48 kHz / 24-bit / mono | 1.01 s | -3.00 | 0 | 0.5 / 6.2 | 20.7 / 17.2 | Trimmed and faded |
+| `belong/wishify-belong-advert.wav` | `raw/belong/wishify-belong-advert.wav` | 48 kHz / 24-bit / mono | 0.79 s | -3.00 | 0 | 0.4 / 7.0 | 12.8 / 23.6 | Normalised from -11.3 dBFS |
+| `belong/wishify-belong-cast.wav` | `raw/belong/wishify-belong-cast.wav` | 48 kHz / 24-bit / mono | 4.26 s | -3.00 | 0 | 0.4 / 6.0 | 11.7 / 23.7 | Normalised from -9.6 dBFS |
+| `belong/wishify-belong-multiply.wav` | `raw/belong/wishify-belong-multiply.wav` | 48 kHz / 24-bit / mono | 0.37 s | -3.00 | 0 | 0.5 / 6.1 | 15.7 / 21.8 | Normalised from -6.7 dBFS |
+| `belong/wishify-belong-notify.wav` | `raw/belong/wishify-belong-notify.wav` | 48 kHz / 24-bit / mono | 0.19 s | -3.00 | 0 | 0.7 / 5.3 | 15.3 / 24.3 | Normalised from -12.7 dBFS |
+| `belong/wishify-belong-overload.wav` | `raw/belong/wishify-belong-overload.wav` | 48 kHz / 24-bit / mono | 2.00 s | -3.00 | 0 | 0.6 / 10.1 | 20.7 / 19.4 | Normalised from -8.6 dBFS |
+| `belong/wishify-belong-sample.wav` | `raw/belong/wishify-belong-sample.wav` | 48 kHz / 24-bit / mono | 1.73 s | -3.00 | 0 | 1.0 / 6.0 | 14.7 / 26.9 | Normalised from -5.4 dBFS |
+| `belong/wishify-belong-start.wav` | `raw/belong/wishify-belong-start.wav` | 48 kHz / 24-bit / mono | 1.01 s | -3.00 | 0 | 0.5 / 6.1 | 20.4 / 18.4 | Normalised from -3.4 dBFS |
+| `body/wishify-body-advert.wav` | `raw/body/wishify-body-advert.wav` | 48 kHz / 24-bit / mono | 0.79 s | -3.00 | 0 | 0.4 / 6.3 | 13.5 / 24.0 | Normalised from -10.7 dBFS |
+| `body/wishify-body-cast.wav` | `raw/body/wishify-body-cast.wav` | 48 kHz / 24-bit / mono | 4.26 s | -3.00 | 0 | 0.5 / 6.0 | 11.8 / 23.8 | Normalised from -9.5 dBFS |
+| `body/wishify-body-multiply.wav` | `raw/body/wishify-body-multiply.wav` | 48 kHz / 24-bit / mono | 0.38 s | -3.00 | 0 | 0.5 / 6.4 | 14.7 / 25.1 | Normalised from -7.9 dBFS |
+| `body/wishify-body-notify.wav` | `raw/body/wishify-body-notify.wav` | 48 kHz / 24-bit / mono | 0.19 s | -3.00 | 0 | 0.8 / 5.1 | 15.4 / 24.3 | Normalised from -12.6 dBFS |
+| `body/wishify-body-overload.wav` | `raw/body/wishify-body-overload.wav` | 48 kHz / 24-bit / mono | 2.01 s | -3.00 | 0 | 0.5 / 10.2 | 20.7 / 19.3 | Normalised from -8.6 dBFS |
+| `body/wishify-body-sample.wav` | `raw/body/wishify-body-sample.wav` | 48 kHz / 24-bit / mono | 1.72 s | -3.00 | 0 | 0.6 / 7.8 | 16.1 / 26.2 | Normalised from -4.0 dBFS |
+| `body/wishify-body-start.wav` | `raw/body/wishify-body-start.wav` | 48 kHz / 24-bit / mono | 1.01 s | -3.00 | 0 | 0.4 / 6.1 | 20.2 / 17.6 | Normalised from -3.4 dBFS |
+| `challenge_click.wav` | `raw/challenge_click.wav` | 48 kHz / 24-bit / stereo | 0.60 s | -3.00 | 0 | 0.2 / 7.1 | 15.9 / 23.8 | Clipping repaired (9 clipped runs, adeclip). Not used in the game (kept for reference) |
+| `datamosh.wav` | `raw/datamosh.wav` | 48 kHz / 24-bit / mono | 4.27 s | -3.00 | 0 | 2.0 / 5.5 | 7.3 / 24.5 | Normalised from -3.8 dBFS |
+| `fame/wishify-fame-advert.wav` | `raw/fame/wishify-fame-advert.wav` | 48 kHz / 24-bit / mono | 0.79 s | -3.00 | 0 | 0.4 / 5.6 | 13.3 / 23.8 | Normalised from -10.9 dBFS |
+| `fame/wishify-fame-cast.wav` | `raw/fame/wishify-fame-cast.wav` | 48 kHz / 24-bit / mono | 4.26 s | -3.00 | 0 | 0.5 / 5.9 | 11.3 / 24.3 | Normalised from -10.0 dBFS |
+| `fame/wishify-fame-multiply.wav` | `raw/fame/wishify-fame-multiply.wav` | 48 kHz / 24-bit / mono | 0.37 s | -3.00 | 0 | 0.5 / 6.4 | 15.8 / 21.6 | Normalised from -6.5 dBFS |
+| `fame/wishify-fame-notify.wav` | `raw/fame/wishify-fame-notify.wav` | 48 kHz / 24-bit / mono | 0.19 s | -3.00 | 0 | 0.8 / 5.1 | 15.4 / 24.4 | Normalised from -12.6 dBFS |
+| `fame/wishify-fame-overload.wav` | `raw/fame/wishify-fame-overload.wav` | 48 kHz / 24-bit / mono | 2.01 s | -3.00 | 0 | 1.4 / 10.1 | 20.5 / 18.7 | Normalised from -8.7 dBFS |
+| `fame/wishify-fame-sample.wav` | `raw/fame/wishify-fame-sample.wav` | 48 kHz / 24-bit / mono | 1.73 s | -3.00 | 0 | 0.9 / 6.3 | 14.5 / 27.0 | Normalised from -5.6 dBFS |
+| `fame/wishify-fame-start.wav` | `raw/fame/wishify-fame-start.wav` | 48 kHz / 24-bit / mono | 1.01 s | -3.00 | 0 | 0.3 / 6.0 | 20.2 / 18.4 | Normalised from -3.6 dBFS |
+| `game-start.wav` | `raw/game-start.ogg` | 48 kHz / 24-bit / mono | 0.88 s | -3.00 | 0 | 0.4 / 8.1 | 24.4 / 20.8 | Normalised from -3.6 dBFS |
+| `happy/wishify-happy-advert.wav` | `raw/happy/wishify-happy-advert.wav` | 48 kHz / 24-bit / mono | 0.79 s | -3.00 | 0 | 0.4 / 6.1 | 13.6 / 23.6 | Normalised from -10.6 dBFS |
+| `happy/wishify-happy-cast.wav` | `raw/happy/wishify-happy-cast.wav` | 48 kHz / 24-bit / mono | 4.26 s | -3.00 | 0 | 0.5 / 6.0 | 11.4 / 23.8 | Normalised from -9.9 dBFS |
+| `happy/wishify-happy-multiply.wav` | `raw/happy/wishify-happy-multiply.wav` | 48 kHz / 24-bit / mono | 0.37 s | -3.00 | 0 | 0.4 / 6.1 | 15.3 / 25.1 | Normalised from -7.2 dBFS |
+| `happy/wishify-happy-notify.wav` | `raw/happy/wishify-happy-notify.wav` | 48 kHz / 24-bit / mono | 0.19 s | -3.00 | 0 | 0.6 / 5.2 | 15.4 / 24.3 | Normalised from -12.6 dBFS |
+| `happy/wishify-happy-overload.wav` | `raw/happy/wishify-happy-overload.wav` | 48 kHz / 24-bit / mono | 1.98 s | -3.00 | 0 | 1.5 / 10.0 | 21.5 / 19.2 | Normalised from -7.7 dBFS |
+| `happy/wishify-happy-sample.wav` | `raw/happy/wishify-happy-sample.wav` | 48 kHz / 24-bit / mono | 1.72 s | -3.00 | 0 | 0.5 / 5.6 | 15.2 / 26.4 | Normalised from -4.8 dBFS |
+| `happy/wishify-happy-start.wav` | `raw/happy/wishify-happy-start.wav` | 48 kHz / 24-bit / mono | 1.01 s | -3.00 | 0 | 0.4 / 6.1 | 20.4 / 17.5 | Normalised from -3.4 dBFS |
+| `love/wishify-love-advert.wav` | `raw/love/wishify-love-advert.wav` | 48 kHz / 24-bit / mono | 0.79 s | -3.00 | 0 | 0.4 / 5.7 | 13.0 / 23.5 | Normalised from -11.2 dBFS |
+| `love/wishify-love-cast.wav` | `raw/love/wishify-love-cast.wav` | 48 kHz / 24-bit / mono | 4.26 s | -3.00 | 0 | 0.5 / 6.3 | 11.9 / 23.3 | Normalised from -9.4 dBFS |
+| `love/wishify-love-multiply.wav` | `raw/love/wishify-love-multiply.wav` | 48 kHz / 24-bit / mono | 0.37 s | -3.00 | 0 | 0.4 / 6.2 | 15.4 / 25.3 | Normalised from -7.1 dBFS |
+| `love/wishify-love-notify.wav` | `raw/love/wishify-love-notify.wav` | 48 kHz / 24-bit / mono | 0.19 s | -3.00 | 0 | 0.7 / 5.1 | 15.4 / 24.4 | Normalised from -12.6 dBFS |
+| `love/wishify-love-overload.wav` | `raw/love/wishify-love-overload.wav` | 48 kHz / 24-bit / mono | 2.01 s | -3.00 | 0 | 0.6 / 10.1 | 20.9 / 18.2 | Normalised from -8.4 dBFS |
+| `love/wishify-love-sample.wav` | `raw/love/wishify-love-sample.wav` | 48 kHz / 24-bit / mono | 1.73 s | -3.00 | 0 | 0.6 / 6.7 | 14.2 / 27.5 | Normalised from -5.8 dBFS |
+| `love/wishify-love-start.wav` | `raw/love/wishify-love-start.wav` | 48 kHz / 24-bit / mono | 1.01 s | -3.00 | 0 | 0.3 / 6.0 | 20.4 / 18.5 | Normalised from -3.3 dBFS |
+| `notification_end.wav` | `raw/notification_end.wav` | 48 kHz / 24-bit / mono | 1.29 s | -3.00 | 0 | 0.8 / 5.9 | 10.4 / 23.8 | Abrupt ending faded out |
+| `ok_click.wav` | `raw/ok_click.ogg` | 48 kHz / 24-bit / mono | 1.11 s | -3.00 | 0 | 0.2 / 10.2 | 23.0 / 21.6 | 408 ms of trailing silence removed. Not used in the game (kept for reference) |
+| `peace/wishify-peace-advert.wav` | `raw/peace/wishify-peace-advert.wav` | 48 kHz / 24-bit / mono | 0.79 s | -3.00 | 0 | 0.4 / 6.1 | 13.1 / 23.9 | Normalised from -11.0 dBFS |
+| `peace/wishify-peace-cast.wav` | `raw/peace/wishify-peace-cast.wav` | 48 kHz / 24-bit / mono | 4.26 s | -3.00 | 0 | 0.5 / 6.1 | 11.4 / 23.8 | Normalised from -10.0 dBFS |
+| `peace/wishify-peace-multiply.wav` | `raw/peace/wishify-peace-multiply.wav` | 48 kHz / 24-bit / mono | 0.37 s | -3.00 | 0 | 0.9 / 6.1 | 14.8 / 25.4 | Normalised from -7.6 dBFS |
+| `peace/wishify-peace-notify.wav` | `raw/peace/wishify-peace-notify.wav` | 48 kHz / 24-bit / mono | 0.19 s | -3.00 | 0 | 0.7 / 5.2 | 15.4 / 24.3 | Normalised from -12.6 dBFS |
+| `peace/wishify-peace-overload.wav` | `raw/peace/wishify-peace-overload.wav` | 48 kHz / 24-bit / mono | 1.97 s | -3.00 | 0 | 0.6 / 10.1 | 21.7 / 18.8 | Normalised from -7.5 dBFS |
+| `peace/wishify-peace-sample.wav` | `raw/peace/wishify-peace-sample.wav` | 48 kHz / 24-bit / mono | 1.72 s | -3.00 | 0 | 0.5 / 7.5 | 15.3 / 27.0 | Normalised from -4.8 dBFS |
+| `peace/wishify-peace-start.wav` | `raw/peace/wishify-peace-start.wav` | 48 kHz / 24-bit / mono | 1.01 s | -3.00 | 0 | 0.4 / 6.0 | 20.0 / 18.1 | Normalised from -3.7 dBFS |
+| `pop.wav` | `raw/pop.wav` | 48 kHz / 24-bit / mono | 0.04 s | -3.00 | 0 | 0.1 / 1.7 | 10.8 / 0.0 | Abrupt start faded in |
+| `prize.wav` | `raw/prize.wav` | 48 kHz / 24-bit / mono | 0.85 s | -3.00 | 0 | 0.9 / 4.3 | 19.0 / 10.3 | Normalised from -2.8 dBFS. Not used in the game (kept for reference) |
+| `shopkeeper-voice.wav` | `raw/shopkeeper-voice-source-serotonin-host-barking.wav (source), raw/shopkeeper-voice-pitched.wav (pitch and tempo edit)` | 48 kHz / 24-bit / mono | 11.94 s | -3.00 | 0 | 0.2 / 0.2 | 13.3 / 11.8 | Looping voice: 10 ms fade in/out around a seamless loop body |
+| `transition.wav` | `raw/transition.wav` | 48 kHz / 24-bit / mono | 1.79 s | -3.00 | 0 | 0.5 / 5.1 | 15.2 / 13.1 | Abrupt start faded in |
+| `wishify-purchase.wav` | `raw/wishify-purchase.wav` | 48 kHz / 24-bit / mono | 1.62 s | -3.00 | 0 | 0.7 / 6.0 | 15.4 / 29.0 | Normalised from -3.5 dBFS |

@@ -78,6 +78,68 @@ const wishEffects = (() => {
     glitch: ["datamosh.wav", .11],         // the system overload begins
     end: ["notification_end.wav", .19]     // the noise stops and the receipt prints
   };
+  // Every file is peak-normalised to -3 dBFS (see sounds/README.md). These
+  // trims put each one back at the level the game was mixed at.
+  const trims = {
+    "beauty/wishify-beauty-advert.wav": 0.4493,
+    "beauty/wishify-beauty-cast.wav": 0.4561,
+    "beauty/wishify-beauty-multiply.wav": 0.6699,
+    "beauty/wishify-beauty-notify.wav": 0.3271,
+    "beauty/wishify-beauty-overload.wav": 0.5052,
+    "beauty/wishify-beauty-sample.wav": 0.8863,
+    "beauty/wishify-beauty-start.wav": 1.0,
+    "belong/wishify-belong-advert.wav": 0.3824,
+    "belong/wishify-belong-cast.wav": 0.4654,
+    "belong/wishify-belong-multiply.wav": 0.6551,
+    "belong/wishify-belong-notify.wav": 0.3267,
+    "belong/wishify-belong-overload.wav": 0.5224,
+    "belong/wishify-belong-sample.wav": 0.7586,
+    "belong/wishify-belong-start.wav": 0.96,
+    "body/wishify-body-advert.wav": 0.4123,
+    "body/wishify-body-cast.wav": 0.4718,
+    "body/wishify-body-multiply.wav": 0.5708,
+    "body/wishify-body-notify.wav": 0.331,
+    "body/wishify-body-overload.wav": 0.5258,
+    "body/wishify-body-sample.wav": 0.8955,
+    "body/wishify-body-start.wav": 0.952,
+    "datamosh.wav": 0.9089,
+    "fame/wishify-fame-advert.wav": 0.4031,
+    "fame/wishify-fame-cast.wav": 0.4468,
+    "fame/wishify-fame-multiply.wav": 0.6647,
+    "fame/wishify-fame-notify.wav": 0.3317,
+    "fame/wishify-fame-overload.wav": 0.5192,
+    "fame/wishify-fame-sample.wav": 0.7444,
+    "fame/wishify-fame-start.wav": 0.9361,
+    "game-start.wav": 0.9321,
+    "happy/wishify-happy-advert.wav": 0.416,
+    "happy/wishify-happy-cast.wav": 0.4523,
+    "happy/wishify-happy-multiply.wav": 0.6156,
+    "happy/wishify-happy-notify.wav": 0.3304,
+    "happy/wishify-happy-overload.wav": 0.5809,
+    "happy/wishify-happy-sample.wav": 0.8111,
+    "happy/wishify-happy-start.wav": 0.9579,
+    "love/wishify-love-advert.wav": 0.3909,
+    "love/wishify-love-cast.wav": 0.4776,
+    "love/wishify-love-multiply.wav": 0.6241,
+    "love/wishify-love-notify.wav": 0.3329,
+    "love/wishify-love-overload.wav": 0.537,
+    "love/wishify-love-sample.wav": 0.7202,
+    "love/wishify-love-start.wav": 0.9696,
+    "notification_end.wav": 1.0,
+    "peace/wishify-peace-advert.wav": 0.3978,
+    "peace/wishify-peace-cast.wav": 0.4487,
+    "peace/wishify-peace-multiply.wav": 0.59,
+    "peace/wishify-peace-notify.wav": 0.3324,
+    "peace/wishify-peace-overload.wav": 0.5942,
+    "peace/wishify-peace-sample.wav": 0.8117,
+    "peace/wishify-peace-start.wav": 0.9223,
+    "pop.wav": 0.9996,
+    "shopkeeper-voice.wav": 1.0,
+    "transition.wav": 1.0,
+    "wishify-purchase.wav": 0.9414
+  };
+  const voiceLoop = { start: 0.01, end: 11.924625 };
+  const soundVersion = "norm-1";
   let audio, master, enabled = true;
   const cache = new Map();
   const live = new Set();
@@ -97,7 +159,7 @@ const wishEffects = (() => {
   function load(path) {
     if (!cache.has(path)) {
       const ctx = context();
-      cache.set(path, !ctx ? Promise.resolve(null) : fetch(new URL(path, soundBase))
+      cache.set(path, !ctx ? Promise.resolve(null) : fetch(new URL(path + "?v=" + soundVersion, soundBase))
         .then(response => { if (!response.ok) throw new Error(response.status); return response.arrayBuffer(); })
         // The callback form also works in older Safari.
         .then(data => new Promise((done, fail) => ctx.decodeAudioData(data, done, fail)))
@@ -118,7 +180,7 @@ const wishEffects = (() => {
       const gain = ctx.createGain();
       source.buffer = buffer;
       source.playbackRate.value = rate;
-      gain.gain.value = volume;
+      gain.gain.value = volume * (trims[path] ?? 1);
       source.connect(gain).connect(master);
       live.add(source);
       source.onended = () => live.delete(source);
@@ -155,7 +217,7 @@ const wishEffects = (() => {
 
   // The shopkeeper's voice (Serotonin's host voice, 18 semitones lower, slowed
   // to 75% and evened out, no reverb) loops only while her words are typing.
-  const voiceFile = "shopkeeper-voice.wav?v=3";
+  const voiceFile = "shopkeeper-voice.wav";
   const voiceLevel = .15;
   let voiceSource = null, voiceGain = null, voiceWanted = false;
   function voice(on) {
@@ -178,13 +240,16 @@ const wishEffects = (() => {
       const gain = ctx.createGain();
       source.buffer = buffer;
       source.loop = true;
+      // The file fades in and out; the loop runs on the seamless body between.
+      source.loopStart = voiceLoop.start;
+      source.loopEnd = voiceLoop.end;
       gain.gain.setValueAtTime(0, ctx.currentTime);
-      gain.gain.linearRampToValueAtTime(voiceLevel, ctx.currentTime + .06);
+      gain.gain.linearRampToValueAtTime(voiceLevel * (trims[voiceFile] ?? 1), ctx.currentTime + .06);
       source.connect(gain).connect(master);
       live.add(source);
       source.onended = () => live.delete(source);
       // Start somewhere new each time so short lines don't repeat one syllable.
-      source.start(0, Math.random() * buffer.duration);
+      source.start(0, voiceLoop.start + Math.random() * (voiceLoop.end - voiceLoop.start));
       voiceSource = source;
       voiceGain = gain;
     });
