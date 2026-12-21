@@ -156,9 +156,10 @@ def ui_toggle_off():
 
 
 def intro_wind():
-    """Wind for the opening clouds (0.25-3.3 s): two soft gusts, the first
-    leaning left with the west clouds, the second right with the east ones,
-    and a faint whistle as they clear."""
+    """Wind for the opening clouds (0.25-3.3 s): two soft, warm gusts, the
+    first leaning left with the west clouds, the second right with the east
+    ones, and a barely-there whistle as they clear. Kept low and rounded
+    (mostly 180-600 Hz, rolled off above 1.5 kHz) so it breathes, not hisses."""
     seconds = 3.6
     n = int(seconds * SR)
     t = np.arange(n) / SR
@@ -167,7 +168,7 @@ def intro_wind():
     def gust(center, width):
         return np.exp(-.5 * ((t - center) / width) ** 2)
 
-    swell = np.clip(t / .25, 0, 1) ** 2
+    swell = np.sin(.5 * np.pi * np.clip(t / .45, 0, 1)) ** 2
     g1, g2, g3 = gust(.95, .3), gust(1.8, .36), gust(2.6, .3)
     body = swell * (.18 + .7 * g1 + g2 + .5 * g3) * np.clip((3.6 - t) / 1.2, 0, 1)
     body = body / body.max()
@@ -177,11 +178,11 @@ def intro_wind():
         noise = rng.standard_normal(n)
         f, tt, Z = signal.stft(noise, SR, nperseg=2048, noverlap=1536)
         env = np.interp(tt, t, body)
-        centre = 260 + 700 * env                     # 260 Hz at rest, ~960 Hz in a gust
-        width = .55 + .25 * env                      # in octaves
+        centre = 180 + 400 * env                     # 180 Hz at rest, ~580 Hz in a gust
+        width = .6 + .15 * env                       # in octaves
         logf = np.log2(np.maximum(f, 20))[:, None]
         mask = np.exp(-.5 * ((logf - np.log2(centre)[None, :]) / width[None, :]) ** 2)
-        mask *= (f[:, None] > 90) * (f[:, None] < 4500)
+        mask *= (f[:, None] > 70) / (1 + (f[:, None] / 1500) ** 4)  # soft roll-off above 1.5 kHz
         _, y = signal.istft(Z * mask, SR, nperseg=2048, noverlap=1536)
         y = y[:n]
         # The first gust leans left with the west clouds, the second right.
@@ -190,13 +191,14 @@ def intro_wind():
         out.append(y)
     x = np.stack(out, axis=1)
     # A faint whistle that rises as the last clouds clear.
-    whistle_f = 640 + 360 * np.clip((t - 1.2) / 1.8, 0, 1)
+    whistle_f = 470 + 160 * np.clip((t - 1.2) / 1.8, 0, 1)
     flutter = signal.sosfilt(signal.butter(2, 18, fs=SR, output="sos"), rng.standard_normal(n))
     flutter /= np.abs(flutter).max()
     whistle = np.sin(phase_of(whistle_f * (1 + .004 * flutter))) * (1 + .5 * flutter)
-    whistle *= .04 * gust(2.1, .6) * (1 + .3 * np.sin(2 * np.pi * 5.3 * t))
+    whistle *= .01 * gust(2.1, .6) * (1 + .2 * np.sin(2 * np.pi * 4.1 * t))
     x[:, 0] += whistle * .8
     x[:, 1] += whistle
+    x = signal.sosfiltfilt(signal.butter(2, 1800, fs=SR, output="sos"), x, axis=0)
     return x / np.abs(x).max()
 
 

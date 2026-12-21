@@ -157,9 +157,9 @@ const wishEffects = (() => {
   const musicLoop = { start: 0.2, end: 45.914291666666664 };
   // Wind under the opening clouds: one gust leans left, the next right.
   const windFile = "intro-wind.wav";
-  const windLevel = .15;
+  const windLevel = .12;
   const voiceLoop = { start: 0.01, end: 11.924625 };
-  const soundVersion = "wind-1";
+  const soundVersion = "wind-2";
   let audio, master, enabled = true;
   const cache = new Map();
   const live = new Set();
