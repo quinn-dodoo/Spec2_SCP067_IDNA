@@ -687,31 +687,40 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
 }
 
 
-/* The information panel spans the centre ten columns of the street grid. */
+/* The information panel spans the centre ten columns of the street grid.
+   Colours and frame follow the IDNA club panel (The Serotonin Club's settings):
+   purple title bar, lime frame, cream body, pink close button with a gold ring. */
 #wish-info {
   --info-inset: max(20px, 2.05cqw);
+  --club-purple: #7500ff;
+  --club-lime: #aaec00;
+  --club-pink: #ff00ba;
+  --club-gold: #ffce00;
+  --club-cream: #fffbea;
+  --club-ink: #421278;
+  --club-rule: #e9bfdc;
   width: 76.875cqw;
   max-width: calc(100vw - 24px);
   max-height: min(93dvh, 53cqw);
   margin: auto;
   padding: 0;
   overflow: hidden;
-  border: max(2px, .14cqw) solid #fffdf4;
-  border-radius: max(20px, 2.15cqw);
-  color: #4300b5;
-  background: #fffdf8;
-  box-shadow: 0 0 0 .15cqw #6900ed, .5cqw .64cqw #ee00b4, 0 1.6cqw 4cqw #29008285;
+  border: max(3px, .2083cqw) solid var(--club-lime);
+  border-radius: max(15px, 1.146cqw);
+  color: var(--club-ink);
+  background: var(--club-cream);
+  box-shadow: max(6px, .4167cqw) max(6px, .4167cqw) 0 var(--club-purple);
   font-size: clamp(16px, 1.2cqw, 28px);
   line-height: 1.36;
 }
 #wish-info[open] { display: flex; flex-direction: column; animation: gate-in .23s ease-out; }
-#wish-info::backdrop { background: #26005ab3; backdrop-filter: blur(.32cqw); }
+#wish-info::backdrop { background: #18062f44; backdrop-filter: blur(.32cqw); }
 .info-canopy {
   position: relative;
   flex: none;
-  padding: max(12px, .96cqw) 0;
-  background: radial-gradient(ellipse 60% 130% at 50% 5%, #ff49cf, transparent 82%),
-              linear-gradient(#ff00bb 8%, #ea00be 48%, #7400f5);
+  padding: max(10px, .7cqw) 0;
+  background: linear-gradient(#a155ff, var(--club-purple));
+  border-bottom: max(2px, .156cqw) solid var(--club-lime);
 }
 .info-canopy h2 {
   margin: 0;
@@ -728,21 +737,20 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   background: radial-gradient(white 20%, #e5ff44 62%);
   clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
 }
-#close-info, .info-play li::before {
-  border: 0;
-  border-radius: 50%;
-  background: linear-gradient(#fffff4, #dcf884 36%, #b7e44a 75%);
-  box-shadow: .065em .08em #330076;
-  color: #5200e9;
-}
 #close-info {
   position: absolute;
   right: var(--info-inset);
   top: 50%;
   translate: 0 -50%;
-  width: clamp(34px, 2.6cqw, 62px);
+  width: clamp(30px, 1.98cqw, 52px);
   aspect-ratio: 1;
   padding: 0;
+  border: max(2px, .104cqw) solid white;
+  border-radius: 50%;
+  background: var(--club-pink);
+  color: white;
+  /* Gold ring with a thin purple gap, as on the club panel. */
+  box-shadow: 0 0 0 max(2px, .12cqw) #8a2aff, 0 0 0 max(5px, .3cqw) var(--club-gold);
 }
 #close-info::before, #close-info::after {
   content: "";
@@ -750,34 +758,33 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   left: 24%;
   top: 46%;
   width: 52%;
-  height: 8%;
+  height: 9%;
   border-radius: 8px;
   background: currentColor;
   rotate: 45deg;
 }
 #close-info::after { rotate: -45deg; }
-#close-info:hover { filter: brightness(1.1); }
-#close-info:focus-visible { outline-color: white; }
-.info-scroll { overflow: auto; overscroll-behavior: contain; scrollbar-color: #ca00a8 #ffe6f9; }
-.info-scroll:focus-visible { outline: 2px solid #6900ef; outline-offset: -3px; }
+#close-info:hover { background: var(--blue); }
+#close-info:focus-visible { outline: 2px solid white; outline-offset: max(6px, .4cqw); }
+.info-scroll { overflow: auto; overscroll-behavior: contain; scrollbar-color: var(--club-pink) #ffe6f6; }
+.info-scroll:focus-visible { outline: 2px solid var(--club-purple); outline-offset: -3px; }
 .info-columns { display: grid; grid-template-columns: 2fr 3fr; }
 .info-columns section { min-width: 0; padding: var(--info-inset); }
-.info-concept {
-  background: radial-gradient(ellipse 98% 64% at 0 100%, #ffadea, transparent 90%),
-              linear-gradient(145deg, #fffaf6, #ffe4f4 63%, #fff4fc);
-}
+.info-concept { border-right: 1px solid var(--club-rule); }
 .info-columns h3 {
   font: 1.5em/1.12 var(--display-font);
-  color: #6900ef;
+  color: var(--club-purple);
   margin: 0 0 .7em;
 }
+.info-columns strong { color: var(--club-purple); }
 .info-columns p, .info-play ol { margin: 0; }
 .info-columns p + p { margin-top: .9em; }
-.info-question { font: 1.95em/1.08 var(--display-font); text-wrap: balance; color: #6000d3; }
-.info-question em { font-style: normal; color: #d70091; }
+.info-question { font: 1.95em/1.08 var(--display-font); text-wrap: balance; color: var(--club-purple); }
+.info-question em { font-style: normal; color: var(--club-pink); }
 .info-play ol { list-style: none; padding: 0; counter-reset: wish-step; }
 .info-play li { counter-increment: wish-step; position: relative; padding-left: 2.45em; }
 .info-play li + li { margin-top: .78em; }
+/* Step numbers use the club's purple buttons with a lime rim. */
 .info-play li::before {
   content: counter(wish-step);
   position: absolute;
@@ -786,21 +793,26 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   aspect-ratio: 1;
   display: grid;
   place-items: center;
+  border: max(2px, .12cqw) solid var(--club-lime);
+  border-radius: 50%;
+  background: var(--club-purple);
+  color: white;
   font: 1.05em/1 var(--display-font);
 }
-.info-play .info-nav { margin-top: 1em; padding-top: .82em; border-top: 1px dashed #ac71ec; }
+.info-play .info-nav { margin-top: 1em; padding-top: .82em; border-top: 1px solid var(--club-rule); }
 .info-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: .55em 1.2em;
   flex-wrap: wrap;
-  padding: .94em var(--info-inset);
-  background: #5b00df;
-  color: white;
+  padding: .7em var(--info-inset);
+  background: #e6ffa1;
+  border-top: max(2px, .104cqw) solid var(--club-lime);
+  color: var(--club-purple);
   font-size: max(14px, .88em);
 }
-.info-footer span:first-child { font: 1.1em/1.2 var(--display-font); color: #dfff57; }
+.info-footer span:first-child { font: 1.1em/1.2 var(--display-font); color: var(--club-purple); }
 @container (max-width: 1100px) {
   #wish-info { width: 92.5cqw; max-height: 93dvh; }
 }
