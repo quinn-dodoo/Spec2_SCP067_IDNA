@@ -30,7 +30,7 @@
  <p id="receipt-loading" class="receipt-loading" role="status">Signal Lost…</p>
  <div id="receipt-error" hidden><p>The artwork could not load.</p><button id="receipt-error-reflect">Continue to reflection</button></div>
  <div id="signal-intro" hidden inert><div class="reflection-device"><img class="reflection-laptop" src="../../edited-media/assets/Laptop.svg" alt="Pink Serotonin laptop"><span class="signal-pill">Signal Lost</span><div class="reflection-copy"><h1 id="ending-question" tabindex="-1" aria-label="Do you really want these things, or the version of yourself they promised?"><span id="reflection-first" aria-hidden="true"></span><span id="reflection-second" aria-hidden="true"></span></h1><p id="ending-support" aria-hidden="true"></p><div id="final-actions" hidden><button id="view-receipt" class="purple-button">See receipt</button><button class="street-exit lime-button">← Back to the street</button></div></div></div></div>
- <div id="receipt-page" hidden inert><div id="receipt-stage" tabindex="-1" role="img" aria-label="Your receipt: the original tongue photo connected to products from your confirmed fictional purchases" aria-describedby="receipt-list"></div><ol id="receipt-list" class="sr-only" aria-label="Complete purchase history"></ol><div class="receipt-controls"><button id="receipt-pause" aria-pressed="false">Pause artwork</button><button id="receipt-save">Save receipt ↓</button><button id="receipt-reflect">Take a moment</button><button class="street-exit" id="receipt-exit">← Back to the street</button></div></div>
+ <div id="receipt-page" hidden inert><div id="receipt-stage" tabindex="-1" role="group" aria-label="Click an item or press Enter to dissolve it. Your receipt: the original tongue photo connected to products from your confirmed fictional purchases" aria-describedby="receipt-list"></div><ol id="receipt-list" class="sr-only" aria-label="Complete purchase history"></ol><div class="receipt-controls"><button id="receipt-pause" aria-pressed="false">Pause artwork</button><button id="receipt-save">Save receipt ↓</button><button id="receipt-reflect">Take a moment</button><button class="street-exit" id="receipt-exit">← Back to the street</button></div></div>
 </section>
 <section id="departure" hidden aria-labelledby="departure-title"><img src="assets/redesign/Logo.webp" alt="The Serotonin Club"><h1 id="departure-title" tabindex="-1">You’ve left the livestream.</h1><p>Take a moment. You don’t have to buy the feeling.</p><button id="revisit" class="lime-button">Return to Reception</button></section>
 
@@ -53,7 +53,7 @@
  <li>Choose <strong>Watch livestream</strong>. Open <strong>Shop</strong> to browse the products.</li>
  <li>Press <strong>+</strong> or <strong>Buy now</strong> to add items. Buy as many things as you want… see what happens.</li>
  <li>Open your <strong>cart</strong>, choose <strong>Checkout</strong>, then <strong>Confirm order</strong>. You can keep shopping after an order.</li>
- <li>When the stream ends, read the message and choose <strong>See receipt</strong>. Pause the artwork to look closer, or <strong>Save receipt</strong> to keep your image.</li>
+ <li>When the stream ends, read the message and choose <strong>See receipt</strong>. Click a purchased item to hear a blip and watch it dissolve. Pause the artwork to look closer, or <strong>Save receipt</strong> to keep the full receipt.</li>
  </ol><p class="info-nav">Use the <strong>menu</strong> to change sound, clear your cart or start a new session. Select the <strong>IDNA logo</strong> to return to the street.</p></section>
  </div></div><footer><span>SEROTONIN by Nguyen Hoang Quynh Anh</span><span>All purchases are fictional. No payment is needed.</span></footer>
 </dialog>
@@ -63,5 +63,5 @@
 </dialog>
 
 <!-- Load shared drawing tools before the receipt and shop controllers. -->
-<script src="vendor/p5.min.js"></script><script src="config.js?v=20261221-sample"></script><script src="catalogue.js"></script><script src="print-treatment.js"></script><script src="taste-backgrounds.js"></script><script src="ending-palette.js"></script><script src="satisfaction.js"></script><script src="receipt.js?v=20261219"></script><script src="artwork.js"></script><script src="app.js?v=20261221-sample"></script><script src="panels.js?v=20261220-ui"></script>
+<script src="vendor/p5.min.js"></script><script src="config.js?v=20261221-dissolve"></script><script src="catalogue.js"></script><script src="print-treatment.js"></script><script src="taste-backgrounds.js"></script><script src="ending-palette.js"></script><script src="satisfaction.js"></script><script src="receipt.js?v=20261221-dissolve"></script><script src="artwork.js"></script><script src="app.js?v=20261221-dissolve"></script><script src="panels.js?v=20261220-ui"></script>
 </body></html>

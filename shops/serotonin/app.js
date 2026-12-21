@@ -7,9 +7,8 @@
  let random=makeSerotoninRandom(model.seed),artwork=null,artworkPromise,ticker=null,lastTick=0,nextChat=0,nextDeal=12000,speechUntil=0,nextSpeech=0,nextMouth=0,speechStart=0,lastLine=-1,speechRandom=makeSerotoninRandom(model.seed^0x74ba91),sessionStarted=false,cart=new Map(),historyMessages=[],deals=['fish','shoes'];
  let soundEnabled=true,checkoutPhase='cart',receipt=null,addBannerTimer=null,voucher=null,cartReturnFocus=null,onReturn=null,returnPosition=null,dialogueComplete=false,receptionRun=0,toastTimer=null,typingIndex=0;
  const products=new Map(cfg.products.map(p=>[p.id,p])),getProduct=id=>products.get(id);
- const receiptArt=createSerotoninReceipt(model),satisfaction=createSerotoninSatisfaction();
+ const receiptArt=createSerotoninReceipt(model,()=>receiptBlip(2**([-3,0,2,4,5][Math.floor(Math.random()*5)]/12))),satisfaction=createSerotoninSatisfaction();
  let hostContext,hostBuffer,hostLoading,hostToken=0,hostMode=null,hostBlocked=false,dialogueTimer=null;
- let blipTimer=null;
  let receptionWalking=false,ambienceLoading,ambiencePending=false,ambienceToken=0;
  let nextScreenLag=0,lagRandom=makeSerotoninRandom(model.seed^0x43bf91),screenLagBeats=0;
  let cartPromptDismissed=false;
@@ -26,7 +25,7 @@
  function resize(){const scale=Math.min(innerWidth/1920,innerHeight/1080);$('composition').style.transform=`scale(${scale})`;positionCartPrompt();}
  function setMotion(value){model.reduced=value;if(value){clearScreenLag();if(model.view==='reception'&&document.querySelector('.scene-piece'))settleReception();}$('composition').classList.toggle('reduced-motion',value);$('motion-toggle').setAttribute('aria-pressed',String(value));$('motion-toggle').textContent=value?'Reduced motion':'Reduce motion';if(model.phase==='ending'&&model.endingStage==='receipt')receiptArt.resume();}
  // Stop active clips and cancel pending scene audio when leaving or muting.
- function stopSound(name){if(!name||name==='blip'){clearTimeout(blipTimer);blipTimer=null;}if(!name||name==='ambience'){ambienceToken++;ambiencePending=false;}if(!name||name==='host'){hostToken++;hostMode=null;}for(const a of sounds)if(!name||a._name===name)a._dispose();}
+ function stopSound(name){if(!name||name==='ambience'){ambienceToken++;ambiencePending=false;}if(!name||name==='host'){hostToken++;hostMode=null;}for(const a of sounds)if(!name||a._name===name)a._dispose();}
  function stopAudio(){stopSound();}
  function play(name,level=.5,{duration=0,rate=1,loop=false,offset=0}={}){
   if(!soundEnabled||document.hidden||!cfg.sounds[name])return;
@@ -50,25 +49,10 @@
   }
   return loop;
  }
- // Pitch the supplied blip sample in short clusters, with longer rests between them.
+ // Each receipt item click plays the supplied blip at a slightly different pitch.
  function blipsAllowed(){return soundEnabled&&!document.hidden&&model.view==='ending'&&['transition','receipt'].includes(model.endingStage);}
  function receiptBlip(rate){
   if(blipsAllowed())play('blip',.35,{rate});
- }
- function startReceiptBlips(){
-  if(blipTimer!==null||!blipsAllowed())return;
-  const later=(fn,ms)=>{blipTimer=setTimeout(()=>{blipTimer=null;if(blipsAllowed())fn();},ms);};
-  const phrase=()=>{
-   const chance=Math.random(),count=chance<.1?3:chance<.35?2:1;
-   const notes=[-3,0,2,4,5],pitch=()=>2**(notes[Math.floor(Math.random()*notes.length)]/12),base=pitch();
-   let index=0;
-   const note=()=>{
-    receiptBlip(index===2?base*2**(3/12):index===1&&Math.random()<.25?pitch():base);
-    if(++index<count)later(note,180+Math.random()*140);
-    else later(phrase,count>1?3000+Math.random()*3000:1000+Math.random()*5000);
-   };note();
-  };
-  later(phrase,1000+Math.random()*5000);
  }
  // Receipt ambience continues while the artwork is paused, until the scene is left.
  async function receiptAmbience(){
@@ -91,7 +75,7 @@
  }
  function syncSceneAudio(){
   if(model.view==='reception'&&receptionWalking)play('walking',.7,{loop:true});else stopSound('walking');
-  if(model.view==='ending'&&['transition','receipt'].includes(model.endingStage)){receiptAmbience();startReceiptBlips();}else{stopSound('ambience');stopSound('blip');}
+  if(model.view==='ending'&&['transition','receipt'].includes(model.endingStage)){receiptAmbience();}else{stopSound('ambience');stopSound('blip');}
  }
  // Decode once and blend the loop boundary so the livestream has no restart gap.
  async function hostAudio(mode){
