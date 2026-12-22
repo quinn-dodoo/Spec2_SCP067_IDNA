@@ -1,7 +1,8 @@
+// WISHIFY by Tran Thanh Tam. Written with AI assistance (Claude) for code, mathematics and physics;
+// all AI output was reviewed and edited by Tran Thanh Tam.
 "use strict";
 
-// Each row of the SVG holds four hand-drawn motifs for one wish. The first two
-// objects preview the wish. The rest unfold around it as the player holds.
+// Each SVG row holds four motifs per wish: two preview it, the rest unfold while holding.
 const wishEffects = (() => {
   const themes = {
     beauty: { behavior: "orbit", pieces: [0, 1, 2, 3, 0, 2, 1, 3], colors: ["#ff78ce", "#b5f2ff", "#c10088"], note: 349.23 },
@@ -66,8 +67,7 @@ const wishEffects = (() => {
     return layer;
   }
 
-  // Every sound is a WAV in sounds/. Per-wish files were rendered from the
-  // original synth, so they play at 0.2 to keep the shop's original level.
+  // Per-wish WAVs were rendered from the original synth and play at 0.2.
   const soundBase = new URL("sounds/", document.currentScript?.src || location.href);
   const wishEvents = new Set(["sample", "start", "multiply", "notify", "advert", "overload", "cast"]);
   const wishLevel = .2;
@@ -78,8 +78,7 @@ const wishEffects = (() => {
     glitch: ["datamosh.wav", .11],         // the system overload begins
     end: ["notification_end.wav", .19]     // the noise stops and the receipt prints
   };
-  // Every file is peak-normalised to -3 dBFS (see sounds/README.md). These
-  // trims put each one back at the level the game was mixed at.
+  // Files are peak-normalised to -3 dBFS; these trims restore the original mix levels.
   const trims = {
     "beauty/wishify-beauty-advert.wav": 0.4493,
     "beauty/wishify-beauty-cast.wav": 0.4561,
@@ -138,8 +137,7 @@ const wishEffects = (() => {
     "transition.wav": 1.0,
     "wishify-purchase.wav": 0.9414
   };
-  // Interface sounds and music were made for the game (sounds/source/), so
-  // their levels are set here directly, about 2-4 LU under the wish sounds.
+  // Interface sounds and music were made for the game, so their levels are set directly.
   const uiSounds = {
     hover: ["ui-hover.wav", .065],          // a glass tink when the pointer finds a button
     click: ["ui-click.wav", .155],          // a bubble for an ordinary press
@@ -149,9 +147,7 @@ const wishEffects = (() => {
     on: ["ui-toggle-on.wav", .122],         // sound on
     off: ["ui-toggle-off.wav", .119]        // sound off
   };
-  // "Boutique Daydream": a 16-bar loop at 84 BPM in A major. The game streams
-  // the light MP3 copy of wishify-music.wav (1 MB instead of 13 MB). The file
-  // fades in and out; the loop runs on the seamless body between.
+  // "Boutique Daydream": 16 bars, 84 BPM, A major. Streamed as MP3; loops between its fades.
   const musicFile = "wishify-music.mp3";
   const musicLevel = .058;
   const musicLoop = { start: 0.2, end: 45.914291666666664 };
@@ -250,9 +246,7 @@ const wishEffects = (() => {
     play(sound[0], sound[1], 1, always);
   }
 
-  // Background music plays in the shop, steps aside in the temple, dips while
-  // the shopkeeper talks, and pauses when the tab is hidden. It picks up
-  // where it stopped.
+  // Music plays in the shop, fades out in the temple, dips under the voice and pauses when hidden.
   let musicSource = null, musicGain = null, musicWanted = true, musicDuck = 1;
   let musicStarted = 0, musicOffset = 0;
   function musicTarget() {
@@ -301,8 +295,7 @@ const wishEffects = (() => {
   }
   document.addEventListener("visibilitychange", () => syncMusic(.4));
 
-  // The opening wind plays only where the browser already allows sound (for
-  // example after a click on the landing page). It never starts late.
+  // The wind plays only when sound is already allowed, and never late.
   function intro() {
     const ctx = context();
     if (!ctx || !enabled) return;
@@ -323,15 +316,13 @@ const wishEffects = (() => {
     });
   }
 
-  // Fetch the music and the wind as the page opens. The music is queued
-  // straight away, so it starts the moment the browser lets sound play.
+  // Fetch music and wind on load; the music starts as soon as sound is allowed.
   if (context()) {
     load(windFile);
     syncMusic();
   }
 
-  // The shopkeeper's voice (Serotonin's host voice, 18 semitones lower, slowed
-  // to 75% and evened out, no reverb) loops only while her words are typing.
+  // The shopkeeper's voice (Serotonin's host voice, pitched down and slowed) loops while she types.
   const voiceFile = "shopkeeper-voice.wav";
   const voiceLevel = .15;
   let voiceSource = null, voiceGain = null, voiceWanted = false;

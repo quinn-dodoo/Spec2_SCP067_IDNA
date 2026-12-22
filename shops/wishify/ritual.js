@@ -1,3 +1,5 @@
+// WISHIFY by Tran Thanh Tam. Written with AI assistance (Claude) for code, mathematics and physics;
+// all AI output was reviewed and edited by Tran Thanh Tam.
 "use strict";
 
 // All positions use the 1204 × 676 reference. Every artwork layer scales uniformly.
@@ -25,8 +27,7 @@ const ritual = (() => {
   const pen = rain.getContext("2d");
   pen.scale(rain.width / W, rain.height / H);
 
-  // The bottom row lands first. When the last gap closes we swap the scenes
-  // underneath, then drop the floor out from under the pile.
+  // The bottom row lands first; when the last gap closes, swap scenes and drop the floor.
   async function transition(reveal, arrived) {
     await ready;
     const coins = [];
@@ -82,8 +83,7 @@ const ritual = (() => {
     ctx.quadraticCurveTo(x,y,x-r*.75,y);ctx.quadraticCurveTo(x,y,x,y-r);ctx.fill();
   }
 
-  // Connected regions of motion drive soft fields behind the pavilion.
-  // Only this tiny luminance history is needed, never a stored camera frame.
+  // Motion regions drive soft fields; only a tiny luminance history is kept, never a frame.
   const mask=document.createElement("canvas");
   mask.width=80;mask.height=45;
   const m=mask.getContext("2d",{willReadFrequently:true});
@@ -264,8 +264,7 @@ const ritual = (() => {
     }
   }
 
-  // Canvas version of the SPEC1_A1 melt: permuted colour blocks, history
-  // feedback and sheared ribbons, sampled from this visitor’s own ritual.
+  // Canvas version of the SPEC1_A1 melt, sampled from this visitor's ritual.
   function beginMelt() {
     const surface=()=>{
       const c=document.createElement("canvas");c.width=960;c.height=540;return c.getContext("2d");
@@ -323,8 +322,7 @@ const ritual = (() => {
           field.fillStyle=s.shear>0?"#00edff94":"#ff009e94";field.fillRect(0,0,1,h);field.restore();
         }
       }
-      // Freeze fragments of the last clean image and jerk the scanlines
-      // sideways on each impact. Keep brightness steady across the whole frame.
+      // Freeze fragments and jerk the scanlines on each impact, keeping brightness steady.
       const step=Math.floor(seconds*24);
       const force=Math.min(2,target.force*(.88+Math.min(1,target.count/18)*.84));
       const cx=target.x*960/W,cy=target.y*540/H;
@@ -344,8 +342,7 @@ const ritual = (() => {
           tear.fillStyle=i%8===0?"#00eeff70":"#ff097c80";tear.fillRect(0,y,960,2);
         }
       }
-      // A close button tears concentric displaced pieces out of the last
-      // frame. Repeated gestures leave bands of the previous image in it.
+      // A close button tears displaced rings out of the last frame.
       if(target.shock>0) {
         const radius=41+(1-target.shock)*570;
         tear.save();
@@ -385,8 +382,7 @@ const ritual = (() => {
     };
   }
 
-  // Break the live collage into displaced strips under each palm. The
-  // small scratch surface avoids a second full-resolution image readback.
+  // Break the collage into strips under each palm, using a small scratch surface.
   const patch=document.createElement("canvas");
   patch.width=192;patch.height=144;
   const brush=patch.getContext("2d");
@@ -408,8 +404,7 @@ const ritual = (() => {
     }
     ctx.restore();
   }
-  // Refract the live picture at the click, then let pieces of the current
-  // wish fly out of it. At most four short-lived crops exist at a time.
+  // Refract the picture at the click; at most four crops fly out at a time.
   const impacts=[];
   function impact(nx,ny) {
     if(!["idle","factory","melt"].includes(phase))return;

@@ -1,7 +1,8 @@
+// WISHIFY by Tran Thanh Tam. Written with AI assistance (Claude) for code, mathematics and physics;
+// all AI output was reviewed and edited by Tran Thanh Tam.
 "use strict";
 
-// The artwork occupies a different part of each 1080px export. Keep the
-// originals intact and position the same 132 × 184 window around each vial.
+// Each vial sits in a different spot of its 1080px export; frame it with the same 132 × 184 window.
 const wishes = [
   { id: "beauty", name: "Beauty", art: "POTION1.png", center: 540, top: 430,
     pitch: "That rare photo you like on the very first take.",
@@ -80,8 +81,7 @@ const scene = $(".boutique");
 const speech = $("#speech-text");
 const purchase = $("#purchase");
 const experience = $("#experience");
-// Only the street coordinates travel back. The destination always belongs
-// to this IDNA deployment, including on project-scoped GitHub Pages.
+// Only street coordinates travel back; the link always stays on this IDNA site.
 const street = new URL("../../landing/index.html", document.baseURI);
 const params = new URLSearchParams(location.search);
 const streetX = Number(params.get("streetX"));
@@ -119,8 +119,7 @@ function print(text, tag = "strong", style = "") {
   return el;
 }
 
-// Each message owns its text nodes and cursor. A bottle preview can interrupt
-// a question without losing its place or starting a second typing loop.
+// Each message keeps its own text and cursor, so a preview can interrupt a question safely.
 let activeMessage;
 let typingFrame;
 
@@ -178,8 +177,7 @@ function typeNext(now, instant = false) {
   }
 }
 
-// A separate button covers the bubble only during typing. Its click never
-// doubles as a reply, even if a choice appears right under the pointer.
+// Covers the bubble only while typing, so this click never counts as a reply.
 function finishTyping() {
   if (!typingFrame) return;
   cancelAnimationFrame(typingFrame);
@@ -228,7 +226,7 @@ function ask(lines, options, recommendation = null) {
     answer.addEventListener("click", event => {
       if (replies.hidden || pressed || locked || scene.inert) return;
       respond();
-      // When the old reply vanishes, keep keyboard users in the exchange.
+      // Keep keyboard focus in the conversation.
       if (event.detail === 0 && !answer.isConnected) {
         if (replies.hidden) showFullText.focus({ preventScroll: true });
         else replies.firstElementChild?.focus({ preventScroll: true });
@@ -720,8 +718,7 @@ function renderGaze() {
     mascot.style.setProperty(`--${part}-y`, `${gazeY * travelY * scale}px`);
     mascot.style.setProperty(`--${part}-turn`, `${gazeX * turn}deg`);
   }
-  // Limit diagonal travel as well as axial travel. The gradient and its
-  // white rim move together inside the pink lower lid, in SVG units.
+  // Clamp diagonal as well as straight movement (SVG units).
   const reach = Math.max(1, Math.hypot(gazeX, gazeY));
   mascot.style.setProperty("--iris-x", (5.8 * gazeX / reach) + "px");
   mascot.style.setProperty("--iris-y", (2.35 * gazeY / reach) + "px");

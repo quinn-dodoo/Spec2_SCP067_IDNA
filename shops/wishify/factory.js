@@ -1,3 +1,5 @@
+// WISHIFY by Tran Thanh Tam. Written with AI assistance (Claude) for code, mathematics and physics;
+// all AI output was reviewed and edited by Tran Thanh Tam.
 "use strict";
 
 // The factory and the printed portrait use the same stamp plates.
@@ -19,8 +21,7 @@ function blessingStamp(label,i) {
   return c;
 }
 
-// All cuts use the artist's seated character, drawn in a 650-unit square.
-// Cache the four alpha masks once per visit, including the original cuffs.
+// Cache the four 650-unit alpha masks of the seated character once per visit.
 function createFactory(ctx, image, wish, reduced) {
   const tau=Math.PI*2;
   const clamp=x=>Math.max(0,Math.min(1,x));

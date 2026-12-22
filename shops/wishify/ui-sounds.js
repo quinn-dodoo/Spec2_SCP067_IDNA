@@ -1,10 +1,8 @@
+// WISHIFY by Tran Thanh Tam. Written with AI assistance (Claude) for code, mathematics and physics;
+// all AI output was reviewed and edited by Tran Thanh Tam.
 "use strict";
 
-// Interface sounds for every button in the shop, temple and receipt.
-// A glass tink on hover (mouse only), a bubble on an ordinary press, two bells
-// for a choice that moves you on, and a sparkle that rises when a panel opens
-// and falls when it closes. Bottles, Purchase, the orb and the sound switch
-// keep their own sounds (effects.js).
+// Interface sounds: a hover tink, a press bubble, confirm bells and open/close sparkles.
 (() => {
   const fx = wishEffects;
   const pressable = "button, a.pill, a.street-link";
@@ -25,8 +23,7 @@
     fx.ui("hover");
   });
 
-  // This runs after each button's own handler, so panels have already
-  // opened or closed when the sound is chosen.
+  // Runs after each button's own handler, so panel state is already updated.
   document.addEventListener("click", event => {
     const el = event.target.closest?.(pressable);
     if (!el || el.matches(ownSound)) return;

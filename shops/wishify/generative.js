@@ -1,7 +1,8 @@
+// WISHIFY by Tran Thanh Tam. Written with AI assistance (Claude) for code, mathematics and physics;
+// all AI output was reviewed and edited by Tran Thanh Tam.
 "use strict";
 
-// A fresh set of paths, image samples and connections per visit. The seven
-// shapes share one coordinate system and the original WISHIFY collage atlas.
+// New paths, samples and links each visit; all seven shapes share one coordinate system and atlas.
 function createRitualArt(ctx, id, art, reduced) {
   const tau = Math.PI * 2;
   const rand = (a,b) => a + Math.random() * (b-a);
@@ -53,8 +54,7 @@ function createRitualArt(ctx, id, art, reduced) {
     hasFeed=true;
   }
 
-  // LOVE traces a heart, BODY winds two strands, BELONG makes linked groups.
-  // The same parametric paths also carry the photographic fragments.
+  // Parametric paths per wish (heart, strands, groups) also carry the photo fragments.
   function path(a, time, layer) {
     const k=layer%2 ? -1 : 1;
     const b=a+time*.17*k+phase, s=Math.sin(a), c=Math.cos(a);
@@ -205,8 +205,7 @@ function createRitualArt(ctx, id, art, reduced) {
 }
 
 
-// New offers are a consequence of movement and attempts to close old ones.
-// Clock time alone only produces the opening burst. The rest waits for input.
+// New offers come from movement and closing old ones; time alone only makes the opening burst.
 function notificationRush(wish, reduced) {
   const wall=document.querySelector(".notification-rush");
   const name=wish.toUpperCase();
@@ -223,8 +222,7 @@ function notificationRush(wish, reduced) {
   const target={x:598,y:324,force:0,burst:0,count:0,shock:0,dx:0,dy:0};
   const limit=(value,lo,hi)=>Math.min(hi,Math.max(lo,value));
   wall.hidden=false;
-  // Sample the travelled path, not the frame rate. A quick sweep leaves a
-  // cascade in its wake, even when the camera delivered only two positions.
+  // Sample the travelled path, not the frame rate, so fast sweeps still leave a trail.
   function move(x,y,hit=false) {
     const dx=x-(lastX??x),dy=y-(lastY??y),distance=Math.hypot(dx,dy);
     if(!hit && distance<8 && lastX!==undefined)return;
@@ -326,8 +324,7 @@ function notificationRush(wish, reduced) {
           spotlight?.classList.add("spotlight");
         }
       }
-      // Keep the artwork visible between bursts. Stamps and the figure
-      // continue running, but old windows can leave the stage.
+      // Keep the artwork visible between bursts; old windows may leave the stage.
       for(const offer of Array.from(wall.children)){
         if(offer.matches(":focus-visible, :hover")){offer.dataset.born=seconds;offer.classList.remove("spent");continue;}
         const age=seconds-Number(offer.dataset.born);

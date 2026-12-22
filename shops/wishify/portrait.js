@@ -1,7 +1,8 @@
+// WISHIFY by Tran Thanh Tam. Written with AI assistance (Claude) for code, mathematics and physics;
+// all AI output was reviewed and edited by Tran Thanh Tam.
 "use strict";
 
-// A print of the player's route. The artwork is drawn once from local assets,
-// never from the live temple canvas (which can include camera textures).
+// A print of the player's route, drawn from local assets, never from the live camera canvas.
 const wishPrint=(()=>{
   const lotus=new Image();
   lotus.src="assets/ritual/lotus.svg";
@@ -76,8 +77,7 @@ const wishPrint=(()=>{
     if(logo.naturalWidth)c.drawImage(logo,248,48,584,584*68/409);
     else label("WISHIFY",540,96,100,cream);
     label("Y O U R   D E S I R E   P O R T R A I T",540,186,34,cream,923);
-    // The distance and angle travelled become the contours of a folded,
-    // mirrored rosette. Each palm gets its own set of alternating petals.
+    // Distance and angle travelled shape a mirrored rosette, with petals for each palm.
     const gestures=tracks.filter(path=>path.length>=2);
     if(!gestures.length)gestures.push(Array.from({length:14},()=>[random()*100,random()*100]));
     const lobes=5+Math.min(4,samples.length)+Math.floor(random()*3);

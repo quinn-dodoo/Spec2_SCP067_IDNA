@@ -1,7 +1,8 @@
+// WISHIFY by Tran Thanh Tam. Written with AI assistance (Claude) for code, mathematics and physics;
+// all AI output was reviewed and edited by Tran Thanh Tam.
 "use strict";
 
-// A single, transparent 1404 × 790 layer follows the reception's aspect ratio.
-// All coordinates below are in artwork units, independent of display scale.
+// One transparent 1404 × 790 layer; coordinates are in artwork units.
 const wishSpray = (() => {
   const W = 1404, H = 790, capacity = 180;
   const palette = ["#ff00c3", "#5700ff", "#b7e44a", "#ffce00", "#002bff", "#fff"];
@@ -23,8 +24,7 @@ const wishSpray = (() => {
   let last = 0, frame = 0;
   let trailsAt = 0;
 
-  // Vector masks traced on a 270 × 380 view of the user's own full-size PNGs.
-  // Keep the original photographic collage, including its tint and grain.
+  // Vector masks traced from the artist's PNGs (270 × 380 view), keeping their tint and grain.
   const fragments = {
     beauty: [
       [83, 237, 142, 90, "M85 289Q103 256 127 246Q138 240 151 249Q163 233 179 244Q198 259 222 268Q227 277 210 279Q202 309 161 320Q118 328 85 289Z"],
@@ -249,8 +249,7 @@ const wishSpray = (() => {
     ctx.restore();
   }
 
-  // Desire follows you. Keep one piece per discovery, in discovery order.
-  // These use the same photograph masks, motif sheet and clock as the spray.
+  // Desire follows you: one piece per discovery, using the spray's masks and clock.
   const keepsakes = {
     beauty: { tile: 0, size: 52 },
     love:   { tile: 1, size: 51 },
@@ -262,8 +261,7 @@ const wishSpray = (() => {
   };
   const collected = new Map();
   const sampled = new Set();
-  // Use the very same clipped cutout (including the lips for LOVE) after
-  // leaving the counter. Hover discoveries and actual samples stay distinct.
+  // Reuse the same cutouts after leaving the counter; hovers and samples stay distinct.
   function emblem(pen, name, size) {
     const {tile,photo}=keepsakes[name];
     const cut=bank.get(name)?.[photo];
@@ -331,8 +329,7 @@ const wishSpray = (() => {
     const centerY = Math.max(inset, Math.min(H - inset, pointer.y));
     let i = 0;
     for (const item of collected.values()) {
-      // Later pieces lag farther behind when moving and settle into a loose
-      // ring when the pointer stops, leaving its centre open for picking.
+      // Later pieces lag further behind and ring loosely around a resting pointer.
       const ease = still ? 1 : 1 - (.75 + i * .024) ** dt;
       item.cx += (centerX - item.cx) * ease;
       item.cy += (centerY - item.cy) * ease;

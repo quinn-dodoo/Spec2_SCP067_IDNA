@@ -1,3 +1,5 @@
+/* WISHIFY by Tran Thanh Tam. Written with AI assistance (Claude) for code, mathematics and physics;
+   all AI output was reviewed and edited by Tran Thanh Tam. */
 /* The whole ritual uses the shop’s original 1404 × 790 stage. */
 #claim-rain, .experience, #temple {
   position: absolute;
@@ -121,9 +123,7 @@
   text-shadow:0 .08cqw .25cqw #3a0091;
 }
 .prayer-controls button { font-size:1.2cqw; padding:.5em 1.25em; min-height:2.5cqw; }
-/* The camera gate uses the same IDNA club panel as the ⓘ guide: purple title bar,
-   lime frame, cream body, lime footer, pink close button with a gold ring.
-   It is six columns wide (876px at 1920) with gutter insets. */
+/* Claim panel in the same club style as the ⓘ guide, six columns wide. */
 #entry {
   --club-purple:#7500ff; --club-lime:#aaec00; --club-pink:#ff00ba; --club-gold:#ffce00;
   --club-cream:#fffbea; --club-ink:#421278;
@@ -197,8 +197,7 @@
   animation:offer-burst .34s cubic-bezier(.18,.77,.19,1) backwards;
   overflow:hidden;
 }
-/* Only the newest wave carries long stacked shadows. Older windows leave
-   room for the words, and the reading controls are outside the moving layer. */
+/* Only the newest wave has long shadows; reading controls sit outside the moving layer. */
 .shop-alert.dominant {
   min-width:26cqw; max-width:39cqw;
   box-shadow:.34cqw .4cqw #3900ae,

@@ -1,7 +1,8 @@
+// WISHIFY by Tran Thanh Tam. Written with AI assistance (Claude) for code, mathematics and physics;
+// all AI output was reviewed and edited by Tran Thanh Tam.
 "use strict";
 
-// The warning arrives after 12 seconds. Only quiet time counts down,
-// so a wave, drag or click keeps the interactive scene alive.
+// The warning comes after 12 quiet seconds; any wave, drag or click resets it.
 function createOverload(room,finish) {
   const ticket=room.querySelector(".reflection-timer");
   const label=ticket.querySelector(".next-label");
@@ -48,8 +49,7 @@ function createOverload(room,finish) {
   });
   function track(hands,time){
     if(!active||!camera)return;
-    // Compare against nearby palms instead of MediaPipe's array order.
-    // Copy coordinates, since a tracker can reuse landmark objects in place.
+    // Match nearby palms and copy coordinates, since trackers reuse landmark objects.
     const palms=hands.map(h=>({
       x:h[9].x,y:h[9].y,
       // A wrist can stay put while the fingers wave.
@@ -63,8 +63,7 @@ function createOverload(room,finish) {
     if(motion>.032||palms.length!==previous.length){
       touch();
     }
-    // A single low hand or a sideways loss cannot count as lowering both.
-    // Two low palms must settle, or depart together via the bottom edge.
+    // Both palms must settle low or leave through the bottom edge together.
     const both=palms.length===2;
     const y=both?Math.min(...palms.map(p=>p.y)):0;
     if(both&&y<.66)raised=true;

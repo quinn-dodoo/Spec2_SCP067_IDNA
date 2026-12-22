@@ -1,3 +1,5 @@
+/* WISHIFY by Tran Thanh Tam. Written with AI assistance (Claude) for code, mathematics and physics;
+   all AI output was reviewed and edited by Tran Thanh Tam. */
 :root {
   --lime: #b7e44a;
   --violet: #6912f5;
@@ -142,16 +144,13 @@ body {
 }
 
 .boutique {
-  /* IDNA at 1920 × 1080: 72px margins, twelve 126px columns, 24px gutters.
-     The two outer tracks include their adjacent gap. Unassigned art stays full bleed. */
+  /* IDNA grid at 1920 × 1080: 72px margins, twelve 126px columns, 24px gutters. */
   --grid-margin: 3.75%;
   --grid-gutter: 1.25%;
   --grid-edge: calc(var(--grid-margin) - var(--grid-gutter));
   --grid-columns: repeat(12, [col] minmax(0, 1fr));
   --grid-space: 1.25cqw; /* Same gutter inside nested panels. */
-  /* Where the desk top ends and its front begins: the PNG's top is 89/355 of its
-     height, the PNG is drawn 112% as tall as the desk area, and it is lifted by its
-     slanted transparent top edge (13/355 rows) so no gap shows. */
+  /* Top of the desk front: row 89 of 355 in the PNG, drawn 112% tall and lifted 13 rows. */
   --desk-front-top: calc(var(--counter-top) + (100% - var(--counter-top)) * .2398);
   --top-bar-height: 3.75cqw;
   display: grid;
@@ -569,14 +568,11 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   pointer-events: none;
 }
 
-/* Show the desk artwork with its own vertical gradient, stretched so the desk
-   front (6%–94% of the PNG) fills the stage edge to edge. The rounded ends of the
-   top and the bottom corners run off-stage. */
+/* The desk art is stretched so its front fills the stage; its rounded ends run off-stage. */
 .reception-desk { clip-path: inset(-10% 0 0 0); }
 .reception-desk img {
   position: absolute;
-  /* The PNG's top edge tilts from row 3 to row 13, so lift it until the opaque
-     edge covers the line where the shop above ends. */
+  /* Lift the tilted transparent top edge so no gap shows. */
   top: -4.1%;
   left: 50%;
   width: 116%;
@@ -617,8 +613,7 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   bottom: var(--grid-space);
   display: flex;
   align-items: center;
-  /* Text and replies start on column 4 (one column + gutter in) and stop a grid
-     margin before the rounded right end. */
+  /* Text starts on column 4 and stops a grid margin before the right edge. */
   padding: 1.5cqw 3.75cqw 1.5cqw 7.8125cqw;
   color: var(--lime-ink);
   /* Rounded lime panel, near white at the top and bottom edges (sampled from the design). */
@@ -715,12 +710,7 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
 }
 
 
-/* The information panel sits on the IDNA grid (1920 x 1080: 72px margins,
-   twelve 126px columns, 24px gutters). Its frame stands in the gutters outside
-   columns 2-11, so every line of content starts and ends on a column edge:
-   THE CONCEPT spans columns 2-5, HOW TO PLAY columns 6-11.
-   Colours and frame follow the IDNA club panel (The Serotonin Club's settings):
-   purple title bar, lime frame, cream body, pink close button with a gold ring. */
+/* Info panel on the IDNA grid, in The Serotonin Club's panel colours. */
 #wish-info {
   --frame: max(2px, .2083cqw);                 /* 4px at 1920 */
   --gutter: 1.25cqw;                           /* 24px */

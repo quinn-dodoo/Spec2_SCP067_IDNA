@@ -1,7 +1,8 @@
+// WISHIFY by Tran Thanh Tam. Written with AI assistance (Claude) for code, mathematics and physics;
+// all AI output was reviewed and edited by Tran Thanh Tam.
 "use strict";
 
-// The disc on the counter, its orbit at the shrine and the print share one
-// identity. Keep only coarse positions in memory, never a camera image.
+// One identity for the counter disc, the shrine orbit and the print; only coarse positions are kept, never camera images.
 const desire=(()=>{
   const tau=Math.PI*2, W=1204,H=676;
   const clamp=x=>Math.max(0,Math.min(1,x));
@@ -44,8 +45,7 @@ const desire=(()=>{
     else wishSpray.fragment(c,name,i,r);
     c.restore();
   }
-  // Small, damped movements keep the original charms legible even while
-  // the much faster factory duplicates them in the wake of each palm.
+  // Small, damped moves keep the charms legible while the factory copies them.
   function orbit(c,t,hands,cursor,order,quiet,attract=0){
     const anchors=hands.length?palms(hands):[cursor];
     const copies=quiet?0:Math.min(7,Math.max(0,order-1));
@@ -71,8 +71,7 @@ const desire=(()=>{
       c.restore();
     }
   }
-  // A short, full-colour bloom around the granted wish. The same pieces
-  // lose their colour and fall away as the host offers a refill.
+  // A short colour bloom around the granted wish that fades when the refill is offered.
   function bloom(c,seconds,hands,cursor,quiet){
     const release=quiet?1:ease((seconds-1.14)/2.05);
     const open=quiet?1:ease(seconds/.72);

@@ -1,7 +1,8 @@
+// WISHIFY by Tran Thanh Tam. Written with AI assistance (Claude) for code, mathematics and physics;
+// all AI output was reviewed and edited by Tran Thanh Tam.
 "use strict";
 
-// The paper stays on the table. Its front records what actually happened,
-// its reverse explains the supply chain, and the last tear-off is a promise.
+// The receipt: the front shows what happened, the back the supply chain, the tear-off a promise.
 function createReflection(room) {
   const page=room.querySelector(".bill-stage");
   const paper=page.querySelector(".paper-content");
@@ -20,8 +21,7 @@ function createReflection(room) {
     fame:["someone to listen","Share an idea in person","Call a good listener",20],
     peace:["a moment of quiet","Mute notifications","Take a quiet walk",24]
   };
-  // This is an example physical bottle, not an estimate of the footprint
-  // of this visitor's simulated purchases.
+  // An example physical bottle, not an estimate for this visitor.
   const costs=[
     ["Making it","Materials + energy","A glass furnace reaches 1,300–1,600°C to melt ingredients such as sand and recycled glass. A “free” bottle still takes energy.","Glass Alliance Europe","https://glassallianceeurope.eu/the-world-of-glass/"],
     ["Sending it","Packaging + fuel","An oversized box takes up space on a truck. Smaller packs can fit more bottles per trip and reduce the number of journeys.","US EPA · Shipping","https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100X04U.TXT"],

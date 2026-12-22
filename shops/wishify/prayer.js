@@ -1,7 +1,8 @@
+// WISHIFY by Tran Thanh Tam. Written with AI assistance (Claude) for code, mathematics and physics;
+// all AI output was reviewed and edited by Tran Thanh Tam.
 "use strict";
 
-// Only completed rituals count. Browsing, resetting a sample or leaving the
-// temple early never spends a wish. New player clears the shared kiosk session.
+// Only completed rituals spend a wish; New player clears the shared kiosk session.
 const prayer = (() => {
   const room = document.querySelector("#experience");
   const stage = room.querySelector(".dream-stage");
@@ -132,8 +133,7 @@ const prayer = (() => {
     return Math.hypot((a.x - b.x) * (video.videoWidth / video.videoHeight || 1.33), a.y - b.y);
   }
   function joined(a, b) {
-    // Compare wrist and fingertip separation to the person's hand size.
-    // Both sets of fingertips must be upright, not just crossing in frame.
+    // Compare hand separation to hand size; fingertips must point up.
     const scale = (distance(a[0], a[12]) + distance(b[0], b[12])) / 2;
     const upright = hand => hand[0].y - hand[12].y > scale * .48 && hand[8].y < hand[5].y && hand[16].y < hand[13].y;
     return scale > .075 && upright(a) && upright(b)
@@ -147,8 +147,7 @@ const prayer = (() => {
     const points = hands.map(hand => ({x:(1-hand[9].x)*1404, y:hand[9].y*790}));
     ritual.hands(points);
     if(state==="granted"){
-      // A held first prayer cannot accept a refill. Rearm only after the
-      // player has separated their hands and deliberately joins them again.
+      // Rearm only after the hands part and join again.
       if(hands.length!==2||!joined(hands[0],hands[1])){
         if(!separated)separated=time;
         if(time-separated>320)refillReady=true;
@@ -269,8 +268,7 @@ const prayer = (() => {
     room.dataset.phase = state;
     cancelPress();
     stopCues();
-    // Keep an explicitly enabled stream for the moving offers. Stop it on
-    // pause, exit or reflection, and keep its stop control within reach.
+    // Keep the camera only while needed; stop it on pause, exit or reflection.
     if (!handModel) stopCamera();
     tell("");
     stage.disabled = true;
@@ -316,8 +314,7 @@ const prayer = (() => {
     else directions.textContent="Drag to distort. Click to burst. Pause to see your receipt.";
   }
 
-  // One refill starts the whole run. Later copies belong to the factory.
-  // Only an explicit exit can present a receipt, regardless of the count.
+  // One refill starts the run; only an explicit exit shows the receipt.
   function produce() {
     if(state!=="production")return;
     if(!document.hidden) {
