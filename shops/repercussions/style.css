@@ -773,7 +773,7 @@ canvas {
   border-radius: max(15px, 1.146vw);
   overflow: hidden;
   background: #fffbea;
-  box-shadow: max(6px, 0.4167vw) max(6px, 0.4167vw) 0 #7500ff;
+  box-shadow: none;
   color: #421278;
   font-family: 'Britti Sans Trial', 'Britti Sans', sans-serif;
   font-size: clamp(16px, 1.2vw, 23px);
@@ -831,7 +831,9 @@ canvas {
   border: 0;
   border-radius: 0;
   background: transparent;
-  box-shadow: none;
+  box-shadow: none !important;
+  outline: 0;
+  filter: none;
   cursor: pointer;
   transform: translateY(-50%);
 }
