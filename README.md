@@ -21,7 +21,6 @@ shops/
   repercussions/           Repercussions
 shared/                    shared fonts.css and fonts/
 edited-media/assets/       original SVG exports used by the street and Serotonin
-designed-sounds/           existing Serotonin audio and provenance
 .nojekyll                  static GitHub Pages support
 ```
 

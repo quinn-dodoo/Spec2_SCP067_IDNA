@@ -7,7 +7,7 @@ window.SEROTONIN_CONFIG = {
   // Shared IDNA landing page; return coordinates are restored below.
   streetUrl:'../../landing/index.html',
   receptionLine:'We’re closing the shop for our Mega Live Sale! We’ve got loads of deals on our livestream. Want to check it out?',
-  sounds:{blip:'../../designed-sounds/serotonin/receipt-blip.wav',host:'../../designed-sounds/serotonin/host-barking.wav',typing:'../../designed-sounds/serotonin/words-typing.wav',add:'../../designed-sounds/serotonin/add-to-cart.wav',confirm:'../../designed-sounds/serotonin/chot-don.wav',walking:'../../designed-sounds/serotonin/walking.wav',ambience:'../../designed-sounds/serotonin/receipt-ambience.wav'},
+  sounds:{blip:'sounds/receipt-blip.wav',host:'sounds/host-barking.wav',typing:'sounds/words-typing.wav',add:'sounds/add-to-cart.wav',confirm:'sounds/chot-don.wav',walking:'sounds/walking.wav',ambience:'sounds/receipt-ambience.wav'},
   // Prices are fictional VND values based on the Illustrator layouts. A product has one price across both views.
   products:[
     {id:'shoes',name:'Boo Shoes',tagline:'Boo Shoes on sale!',price:400000,oldPrice:500000,sale:20,image:'IMG_0477',soldOut:false},
