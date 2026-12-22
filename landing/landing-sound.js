@@ -4,7 +4,7 @@
 "use strict";
 window.IDNASound = (() => {
   const base = new URL("sounds/", document.currentScript?.src || location.href);
-  const version = "street-1";
+  const version = "street-2";
   // Gains match WISHIFY, so moving between the street and a shop keeps the same level.
   const ui = {
     hover: ["ui/ui-hover.wav", .065],
@@ -19,13 +19,15 @@ window.IDNASound = (() => {
   const music = { file: "music/idna-street-loop.mp3", level: .1, start: 0, end: 27.151375 };
   const cache = new Map();
   let audio = null, master = null, musicGain = null, musicSource = null;
-  let enabled = readSetting(), started = false, lastHover = 0, quietClose = 0;
+  // Music and sound effects switch separately; the browser remembers both.
+  let musicOn = readSetting("idna-music"), effectsOn = readSetting("idna-effects");
+  let started = false, lastHover = 0, quietClose = 0;
 
-  function readSetting() {
-    try { return localStorage.getItem("idna-sound") !== "off"; } catch { return true; }
+  function readSetting(key) {
+    try { return localStorage.getItem(key) !== "off"; } catch { return true; }
   }
-  function saveSetting() {
-    try { localStorage.setItem("idna-sound", enabled ? "on" : "off"); } catch { /* storage may be blocked */ }
+  function saveSetting(key, on) {
+    try { localStorage.setItem(key, on ? "on" : "off"); } catch { /* storage may be blocked */ }
   }
   function context() {
     const Context = window.AudioContext || window.webkitAudioContext;
@@ -52,7 +54,7 @@ window.IDNASound = (() => {
 
   function play(name) {
     const [file, gain] = ui[name] || [];
-    if (!file || (!enabled && name !== "off")) return;
+    if (!file || (!effectsOn && name !== "off")) return;
     load(file).then(buffer => {
       if (!buffer) return;
       const source = audio.createBufferSource(), level = audio.createGain();
@@ -64,9 +66,9 @@ window.IDNASound = (() => {
   }
 
   function startMusic() {
-    if (!enabled || musicSource) return;
+    if (!musicOn || musicSource) return;
     load(music.file).then(buffer => {
-      if (!buffer || !enabled || musicSource) return;
+      if (!buffer || !musicOn || musicSource) return;
       const source = audio.createBufferSource(), gain = audio.createGain();
       source.buffer = buffer;
       source.loop = true;
@@ -95,12 +97,16 @@ window.IDNASound = (() => {
     Object.values(ui).forEach(([file]) => load(file));
     startMusic();
   }
-  function setEnabled(value) {
-    if (value === enabled) return;
-    enabled = value;
-    saveSetting();
-    play(value ? "on" : "off");
-    if (value) startMusic(); else stopMusic();
+  function setMusic(on) {
+    musicOn = on;
+    saveSetting("idna-music", on);
+    play("click");
+    if (on) startMusic(); else stopMusic();
+  }
+  function setEffects(on) {
+    effectsOn = on;
+    saveSetting("idna-effects", on);
+    play(on ? "on" : "off");
   }
 
   function hover(e) {
@@ -117,6 +123,25 @@ window.IDNASound = (() => {
     if (!target || target.disabled) return;
     if (target.matches(".panel-done")) { quietClose = performance.now(); play("confirm"); }
     else if (target.matches("#less-motion")) play("click");
+    else if (target.matches("#music-setting")) setMusic(!musicOn);
+    else if (target.matches("#effects-setting")) setEffects(!effectsOn);
+    else return;
+    showSettings();
+  }
+  // The settings menu sounds like a panel: a sparkle up when it opens, down when it closes.
+  function watchMenu() {
+    const menu = document.getElementById("settings-menu");
+    if (!menu) return;
+    new MutationObserver(() => play(menu.hidden ? "close" : "open"))
+      .observe(menu, { attributes: true, attributeFilter: ["hidden"] });
+  }
+  function showSettings() {
+    for (const [id, on] of [["music-setting", musicOn], ["effects-setting", effectsOn]]) {
+      const button = document.getElementById(id);
+      if (!button) continue;
+      button.setAttribute("aria-pressed", String(on));
+      button.querySelector(".setting-state").textContent = on ? "On" : "Off";
+    }
   }
   function watchDialogs() {
     for (const dialog of document.querySelectorAll("dialog")) {
@@ -134,12 +159,6 @@ window.IDNASound = (() => {
       });
     }
   }
-  function watchSetting() {
-    const box = document.getElementById("sound-setting");
-    if (!box) return;
-    box.checked = enabled;
-    box.addEventListener("change", () => setEnabled(box.checked));
-  }
   function watchVisibility() {
     document.addEventListener("visibilitychange", () => {
       if (!audio) return;
@@ -150,7 +169,7 @@ window.IDNASound = (() => {
 
   // Called by the street before it opens a shop: a confirm chime, then the music fades.
   function leave(go) {
-    if (!enabled || !audio) return go();
+    if (!audio) return go();
     play("confirm");
     stopMusic(.2);
     setTimeout(go, 220);
@@ -161,7 +180,7 @@ window.IDNASound = (() => {
   document.addEventListener("pointerover", hover);
   document.addEventListener("click", press);
   document.addEventListener("DOMContentLoaded", () => {
-    watchDialogs(); watchMovement(); watchSetting(); watchVisibility();
+    watchDialogs(); watchMenu(); watchMovement(); watchVisibility(); showSettings();
   });
-  return { play, leave, setEnabled, get enabled() { return enabled; } };
+  return { play, leave, setMusic, setEffects, get music() { return musicOn; }, get effects() { return effectsOn; } };
 })();

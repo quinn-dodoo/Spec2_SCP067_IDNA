@@ -14,13 +14,13 @@ Sounds for the shared street in `landing/`. The edited files are what the page l
 | --- | --- |
 | `music/idna-street-loop.mp3` | Loops on the street from the first click or key press; fades out as you enter a shop |
 | `ui/ui-hover.wav` | The pointer moves onto a button (mouse only, at most every 70 ms) |
-| `ui/ui-click.wav` | Pressing a movement arrow, or the Reduce decorative motion box |
+| `ui/ui-click.wav` | Pressing a movement arrow, or the **Music** or **Reduce motion** setting |
 | `ui/ui-confirm.wav` | Entering a shop, or Let’s explore |
-| `ui/ui-panel-open.wav` | A panel opens: information, instructions, a Coming soon shop |
-| `ui/ui-panel-close.wav` | A panel closes: its × button, Esc, or a click outside it |
-| `ui/ui-sound-on.wav` / `ui/ui-sound-off.wav` | **Play music and sounds** is switched on or off in the instructions panel |
+| `ui/ui-panel-open.wav` | A panel opens: the welcome guide, project information, the ☰ settings menu, a Coming soon shop |
+| `ui/ui-panel-close.wav` | A panel or the settings menu closes: its × button, Esc, or a click outside it |
+| `ui/ui-sound-on.wav` / `ui/ui-sound-off.wav` | **Sound effects** is switched on or off in the ☰ settings menu |
 
-`landing-sound.js` plays every file through Web Audio and remembers the sound setting in the browser.
+`landing-sound.js` plays every file through Web Audio. Music and sound effects switch separately in the ☰ settings menu, and the browser remembers both.
 
 ## The music
 

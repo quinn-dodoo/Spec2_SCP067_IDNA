@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IDNA — Explore the street</title><meta name="description" content="Explore five fictional shops in IDNA, an interactive shopping universe about identity and consumption."><link rel="icon" href="data:,"><link rel="stylesheet" href="../shared/fonts.css"><link rel="stylesheet" href="landing.css?v=20261222-guide"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IDNA — Explore the street</title><meta name="description" content="Explore five fictional shops in IDNA, an interactive shopping universe about identity and consumption."><link rel="icon" href="data:,"><link rel="stylesheet" href="../shared/fonts.css"><link rel="stylesheet" href="landing.css?v=20261222-menu"></head>
 <body>
 <div id="street-viewport"><main id="street-frame" aria-label="IDNA interactive shopping street" tabindex="-1">
  <div id="street-world">
@@ -8,7 +8,13 @@
   <img class="road" src="../edited-media/assets/Street.svg" alt="" draggable="false">
   <div id="girl" aria-label="Your character"><img src="../edited-media/assets/Girl.svg" alt="Girl on a skateboard" draggable="false"></div>
  </div>
- <header class="street-header" inert><img class="group-logo" src="../edited-media/assets/Logo%20group.svg?v=20261219" alt="IDNA"><div class="street-tools"><button class="asset-button" data-dialog="information" aria-label="Project information" aria-haspopup="dialog"><img src="../edited-media/assets/Info.svg?v=20261222-i" alt=""></button><button class="asset-button" data-dialog="instructions" aria-label="How to play" aria-haspopup="dialog"><img src="../edited-media/assets/Setting.svg?v=20261219" alt=""></button></div></header>
+ <header class="street-header" inert><img class="group-logo" src="../edited-media/assets/Logo%20group.svg?v=20261219" alt="IDNA"><div class="street-tools"><button class="asset-button" data-dialog="information" aria-label="Project information" aria-haspopup="dialog"><img src="../edited-media/assets/Info.svg?v=20261222-i" alt=""></button><button class="asset-button" id="settings-toggle" aria-label="Settings" aria-controls="settings-menu" aria-expanded="false"><img src="../edited-media/assets/Setting.svg?v=20261219" alt=""></button></div></header>
+ <section id="settings-menu" class="settings-menu" aria-label="Settings" hidden>
+  <h2>Settings</h2>
+  <button class="setting-toggle" id="music-setting" aria-pressed="true"><span>Music</span><span class="setting-state">On</span></button>
+  <button class="setting-toggle" id="effects-setting" aria-pressed="true"><span>Sound effects</span><span class="setting-state">On</span></button>
+  <button class="setting-toggle" id="less-motion" aria-pressed="false"><span>Reduce motion</span><span class="setting-state">Off</span></button>
+ </section>
  <div id="street-loading" aria-label="Loading IDNA">
   <img class="loading-logo" src="../edited-media/assets/Logo%20group.svg?v=20261219" alt="IDNA">
   <div id="loading-progress" role="progressbar" aria-label="Loading the street" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="loading-fill"></span></div>
@@ -25,9 +31,7 @@
  <header class="panel-titlebar" tabindex="0" aria-label="Move instructions window. Drag or use arrow keys."><h1 id="instructions-title">Welcome to IDNA</h1><button class="panel-close" aria-label="Close instructions">×</button></header>
  <div class="panel-content"><h2>A little shopping. A different perspective.</h2><p>Explore the street and step into each shop. Every door opens a different experience of identity, desire and consumption.</p>
   <ol class="play-steps"><li><span class="key-pair"><kbd>←</kbd><kbd>→</kbd></span><div><strong>Hold an arrow key to move.</strong><p>Release it to coast a little, then slow to a stop. You can also hold the arrow buttons on screen.</p></div></li><li><span class="glow-symbol">✦</span><div><strong>Look for a glowing shop.</strong><p>A storefront lights up when you skate past it.</p></div></li><li><kbd>SPACE</kbd><div><strong>Press Space to step inside.</strong><p>Or click the shop name at the bottom. Go into each shop and experience it in your own way.</p></div></li></ol>
-  <p class="return-hint">Use the group logo or “Back to the street” inside Serotonin to return to where you left off.</p>
-  <label class="motion-setting"><input id="sound-setting" type="checkbox" checked> Play music and sounds</label>
-  <label class="motion-setting"><input id="less-motion" type="checkbox"> Reduce decorative motion</label>
+  <p class="return-hint">Use the group logo or “Back to the street” inside Serotonin to return to where you left off. The ☰ menu turns the music, sound effects and decorative motion on or off.</p>
   <button class="lime-button panel-done">Let’s explore →</button>
  </div><footer>IDNA · Five shops. Five perspectives.</footer>
 </dialog>
@@ -41,5 +45,5 @@
  </div><footer>IDNA · COMM2754 · 26t3</footer>
 </dialog>
 <dialog id="shop-preview" class="street-panel compact-panel" aria-labelledby="preview-title"><header class="panel-titlebar"><h1 id="preview-title">Shop</h1><button class="panel-close" aria-label="Close shop preview">×</button></header><div class="panel-content"><p class="coming-soon">Coming soon</p><p id="preview-member"></p><p>This shop’s experience is still being prepared. Keep exploring the street — another door is waiting.</p><button class="lime-button panel-done">Back to the street</button></div></dialog>
-<script src="landing-config.js"></script><script src="landing-sound.js?v=street-1"></script><script src="landing.js?v=20261222-sound"></script>
+<script src="landing-config.js"></script><script src="landing-sound.js?v=street-2"></script><script src="landing.js?v=20261222-menu"></script>
 </body></html>

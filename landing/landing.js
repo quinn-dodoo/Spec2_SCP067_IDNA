@@ -10,7 +10,8 @@
  function resize(){frame.style.transform=`scale(${Math.min(innerWidth/1920,innerHeight/1080)})`;dialogs.filter(d=>d.open).forEach(d=>{const r=d.getBoundingClientRect();place(d,r.left,r.top);});}
  function clearInput(){keys.clear();heldPointers.clear();v=0;}
  function paused(){return dialogs.some(d=>d.open)||document.hidden;}
- function motion(value){reduced=value;document.body.classList.toggle('reduced-motion',value);$('less-motion').checked=value;}
+ function motion(value){reduced=value;document.body.classList.toggle('reduced-motion',value);setToggle($('less-motion'),value);}
+ function setToggle(button,on){button.setAttribute('aria-pressed',String(on));button.querySelector('.setting-state').textContent=on?'On':'Off';}
  for(const shop of cfg.shops){const el=document.createElement('div');el.className='storefront';el.id='shop-'+shop.id;el.style.left=shop.x+'px';el.style.width=shop.width+'px';el.style.height=shop.height+'px';const img=new Image();img.src='../edited-media/assets/'+encodeURIComponent(shop.asset);img.alt=shop.name+' — '+shop.member;img.draggable=false;el.append(img);$('storefronts').append(el);shop.element=el;}
  function updateShop(){
   const next=intro?null:cfg.shops.find(s=>x>=s.x+60&&x<=s.x+s.width-60)||null;
@@ -65,7 +66,7 @@
  });
  document.addEventListener('keyup',e=>keys.delete(e.key));
  for(const [id,dir] of [['move-left',-1],['move-right',1]]){const button=$(id);button.addEventListener('pointerdown',e=>{if(e.button!==0||intro||!ready||paused())return;e.preventDefault();frame.focus({preventScroll:true});button.setPointerCapture(e.pointerId);heldPointers.set(e.pointerId,dir);});const stop=e=>heldPointers.delete(e.pointerId);['pointerup','pointercancel','lostpointercapture'].forEach(t=>button.addEventListener(t,stop));}
- $('enter-shop').onclick=enter;$('less-motion').onchange=e=>motion(e.target.checked);media.addEventListener('change',e=>motion(e.matches));
+ $('enter-shop').onclick=enter;$('less-motion').onclick=()=>motion(!reduced);media.addEventListener('change',e=>motion(e.matches));
  window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{clearInput();previous=performance.now();});window.addEventListener('resize',resize);window.addEventListener('pageshow',()=>{navigating=false;clearInput();});
  motion(reduced);resize();draw();requestAnimationFrame(tick);
  // Progress reflects decoded scene/UI artwork and fonts, not a simulated timer.
@@ -79,7 +80,15 @@
   loading.classList.add('is-complete');await delay(reduced?0:450);
   loading.hidden=true;document.querySelector('.street-header').inert=false;document.querySelector('.street-hud').hidden=false;
   if(reduced&&!returning){x=cfg.startX;intro=false;}
-  ready=true;previous=performance.now();draw();updateShop();
+  ready=true;previous=performance.now();draw();welcome();updateShop();
  }).catch(()=>{loading.classList.add('has-error');$('loading-status').textContent='The street could not load. Please refresh to try again.';});
+ // The ☰ button opens a small settings menu; a click outside or Esc closes it.
+ const menu=$('settings-menu'),menuButton=$('settings-toggle');
+ function showMenu(open){menu.hidden=!open;menuButton.setAttribute('aria-expanded',String(open));if(open)menu.querySelector('button').focus({preventScroll:true});}
+ menuButton.onclick=()=>showMenu(menu.hidden);
+ document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!e.target.closest('#settings-menu,#settings-toggle'))showMenu(false);});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){showMenu(false);menuButton.focus({preventScroll:true});}});
+ // First arrival this session: the welcome guide opens once the street has loaded (not when coming back from a shop).
+ function welcome(){let seen=true;try{seen=sessionStorage.getItem('idna-welcome')==='seen';sessionStorage.setItem('idna-welcome','seen');}catch{seen=false;}if(!returning&&!seen)openDialog('instructions');}
  window.IDNALanding={getState:()=>({ready,intro,x,velocity:v,camera,facing,activeShop:active?.id||null,paused:paused(),reduced,worldWidth:cfg.width,shops:cfg.shops.map(s=>({id:s.id,x:s.x,width:s.width,connected:!!s.url}))})};
 })();
