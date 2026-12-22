@@ -11,10 +11,12 @@ body {
   --display: Commonsans, Britti, Arial, sans-serif;
   --body: Britti, Arial, sans-serif;
   --desk: clamp(96px, 20dvh, 16vw);
-  --bar: clamp(54px, 4.9vw, 10dvh);
+  /* WISHIFY measures the header against a centred 16:9 stage. */
+  --grid-unit: min(1vw, calc(16vh / 9));
+  --bar: calc(3.75 * var(--grid-unit));
   --room: calc(100dvh - var(--desk) - var(--bar));
-  --margin: 3.75vw;
-  --disc: min(10vw, calc(.7 * var(--bar)));
+  --margin: calc(3.75 * var(--grid-unit));
+  --disc: calc(2.7083 * var(--grid-unit));
   font-family: var(--body);
 }
 #reception {
@@ -41,26 +43,36 @@ body {
 }
 .toolbar {
   background: var(--violet);
+  width: calc(100 * var(--grid-unit));
+  margin-inline: auto;
   height: var(--bar);
   position: fixed;
   inset: 0 0 auto;
   z-index: 4;
   display: flex;
   align-items: center;
-  gap: min(2vw, calc(.27 * var(--disc)));
+  gap: calc(1.25 * var(--grid-unit));
   padding: 0 var(--margin);
+}
+/* Extend the colour across the wider shop without stretching the header grid. */
+.toolbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  background: inherit;
+  pointer-events: none;
 }
 /* Separate the blue TV picture from the equally bright violet toolbar. */
 body[data-scene="artwork"] .toolbar { box-shadow: 0 2px 0 var(--lime); }
 .sign, .toolbar .to-reception { display: inline-flex; align-items: center; }
-.sign { height: 85%; margin-right: auto; }
-.sign img { display: block; height: 100%; width: auto; }
-.sign:hover { scale: 1.035; }
+.sign { width: calc(5 * var(--grid-unit)); margin-right: auto; }
+.sign img { display: block; width: 100%; }
 .toolbar .to-reception {
   color: var(--violet);
   background: var(--lime);
   padding: .43em .92em;
-  font: 400 clamp(16px, 1.5vw, 26px)/1.15 var(--display);
+  font: 400 min(26px, calc(1.42 * var(--grid-unit)))/1.15 var(--display);
   border-radius: 3em;
   gap: .35em;
 }
@@ -71,18 +83,24 @@ body[data-scene="reception"] .to-reception,
 body:not([data-scene="reception"]) :is(.watch, #replay) { display: none; }
 #product-status { margin-block: 0 .52em; text-align: center; font-size: .93em; }
 @media (max-width: 540px) {
-  .toolbar { padding: 0 2.25vw; gap: 1.3vw; }
-  .sign { height: min(75%,10vw); }
-  .toolbar .to-reception { font-size: clamp(13px, 3.65vw, 16px); padding: .55em .64em; }
   .toolbar .to-reception svg { display: none; }
 }
 .tool { position: relative; width: var(--disc); aspect-ratio: 1; border-radius: 50%; flex-shrink: 0; }
-.toolbar .tool { background: linear-gradient(white, var(--lime) 71%); }
 .tool img { display: block; width: 100%; }
+.toolbar :is(.sign, .tool, .to-reception) { position: relative; }
+@media (pointer: coarse) {
+  /* Enlarge the tap area without scaling the shared artwork. */
+  .toolbar :is(.sign, .tool, .to-reception)::after {
+    content: "";
+    position: absolute;
+    inset: 0 calc(-.6 * var(--grid-unit)) auto;
+    height: max(36px, 100%);
+  }
+}
 .tool:hover { transform: translateY(-2px); }
 .tray {
   position: fixed;
-  inset: calc(var(--bar) + 7px) 3vw auto auto;
+  inset: calc(var(--bar) + 7px) calc(50vw - 46.25 * var(--grid-unit)) auto auto;
   margin: 0;
   width: min(21rem, 92vw);
   max-height: 72dvh;
@@ -275,7 +293,7 @@ body:not([data-scene="reception"]) :is(.watch, #replay) { display: none; }
   #reception #replies button { padding: .55em .85em; min-height: 34px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  body { --desk: max(80px,22dvh); --bar: max(40px,10dvh); }
+  body { --desk: max(80px,22dvh); }
   .dialogue { font-size: max(13px,3.8dvh); gap: 1%; }
   #replies { font-size: max(11px,.78em); gap: .25em; }
   #reception #replies button { padding: .58em .7em; }

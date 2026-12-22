@@ -41,6 +41,41 @@
 
   const info = document.querySelector('.toolbar-info');
 
+  // Keep the link usable on direct visits, new tabs and modified clicks.
+  // Only the coordinates come from the query. The destination is always IDNA.
+  const logo = document.querySelector('.sign');
+  const street = new URL(logo.href);
+  const params = new URLSearchParams(location.search);
+  const x = Number(params.get('streetX'));
+  const camera = Number(params.get('streetCamera'));
+  if (params.get('streetX')?.trim() && Number.isFinite(x)) {
+    street.hash = new URLSearchParams({
+      x: clamp(x, 65, 5986),
+      camera: Number.isFinite(camera) ? clamp(camera, 0, 4131) : 0
+    });
+    logo.href = street.href;
+  }
+
+  function isStreet(url) {
+    if (!url) return false;
+    const page = new URL(url);
+    return page.origin === street.origin &&
+      (page.pathname === street.pathname || page.pathname === new URL('.', street).pathname);
+  }
+
+  logo.addEventListener('click', event => {
+    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    // The TV adds its own history entry. Go straight to the original street
+    // so the browser can resume the live scene, including the camera and settings.
+    const steps = history.state?.artwork ? 2 : 1;
+    const nav = window.navigation;
+    const previous = nav?.currentEntry
+      ? nav.entries()[nav.currentEntry.index - steps]?.url
+      : document.referrer;
+    if (!isStreet(previous) || history.length <= steps) return;
+    event.preventDefault();
+    history.go(-steps);
+  });
 
   function dismissTrays() {
     for (const tray of document.querySelectorAll('.tray:popover-open')) tray.hidePopover();

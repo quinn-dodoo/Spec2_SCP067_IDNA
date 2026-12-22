@@ -5,7 +5,7 @@ Version 2.0 · 22 December 2026 · COMM2754 Assignment 2, Week 8
 
 ## Run the shop
 
-Extract the whole ZIP. Start a static web server **inside the code folder**. For example, with Python 3 installed, run `python -m http.server 8000 --bind 127.0.0.1` there and open [the shop](http://127.0.0.1:8000/index.html) in current Chrome or Edge. No build step, plug-in, API key or internet connection is required. The included JPEG catalogue also supports direct opening of index.html.
+Start a static web server at the repository root so the shop can load the shared IDNA controls. With Python 3 installed, run `python -m http.server 8000 --bind 127.0.0.1` and open [the street](http://127.0.0.1:8000/landing/index.html) or [Rainbow Electronics](http://127.0.0.1:8000/shops/rainbow-electronics/index.html). No build step is required.
 
 Use a 1920 × 1080 display, 100% zoom and F11 for the intended presentation. The p5 canvas fits the viewport and targets 30 fps. Fast sequences of purchases may run slower on some systems. With reduced motion enabled, the counter skips the entrance and displays dialogue immediately.
 
@@ -14,7 +14,7 @@ Use a 1920 × 1080 display, 100% zoom and F11 for the intended presentation. The
 1. Select a reply or the TV. Click a line to complete it. The first click, tap or keypress unlocks browser audio.
 2. Move the pointer, drag or use the arrow keys. Press, tap or hold Space to bend the index finger.
 3. Wait for the number on the cart. Select the cart to accept an offer. Watch the fingertip, then the hand and arm.
-4. Select Reception or press Escape. Re-enter to see the same purchases. Select the IDNA mark to start over in this standalone edition.
+4. Select Reception or press Escape. Re-enter to see the same purchases. Select the IDNA mark from either scene to return to the street. Opening the logo in a new tab uses the position passed in by the street.
 5. Open Info for the concept and controls. The menu toggles sound, replays the dialogue and accepts local product images. Images stay on the device.
 
 ## Files and documentation
