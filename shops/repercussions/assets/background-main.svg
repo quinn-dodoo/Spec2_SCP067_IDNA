@@ -1,0 +1,21 @@
+<svg width="1922" height="1083" viewBox="0 0 1922 1083" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="1918" height="1080" fill="white"/>
+<rect opacity="0.09" y="7" width="101" height="1073" fill="#6000FF"/>
+<rect opacity="0.09" x="405" y="7" width="101" height="1073" fill="#6000FF"/>
+<rect opacity="0.09" x="809" y="7" width="101" height="1073" fill="#6000FF"/>
+<rect opacity="0.09" x="1214" y="7" width="101" height="1073" fill="#6000FF"/>
+<rect opacity="0.09" x="1618" y="7" width="102" height="1073" fill="#6000FF"/>
+<rect opacity="0.09" x="202" y="7" width="101" height="1073" fill="#6000FF"/>
+<rect opacity="0.09" x="607" y="7" width="101" height="1073" fill="#6000FF"/>
+<rect opacity="0.09" x="1011" y="7" width="102" height="1073" fill="#6000FF"/>
+<rect opacity="0.09" x="1416" y="7" width="101" height="1073" fill="#6000FF"/>
+<rect opacity="0.09" x="1821" y="7" width="101" height="1073" fill="#6000FF"/>
+<rect opacity="0.55" x="1" width="1918" height="1083" fill="url(#paint0_linear_83_1391)"/>
+<defs>
+<linearGradient id="paint0_linear_83_1391" x1="960" y1="-443.581" x2="960" y2="1518.55" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6000FF"/>
+<stop offset="0.5" stop-color="white"/>
+<stop offset="1" stop-color="#6000FF"/>
+</linearGradient>
+</defs>
+</svg>

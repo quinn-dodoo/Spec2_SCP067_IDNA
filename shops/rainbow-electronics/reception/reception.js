@@ -5,7 +5,22 @@
   const tv = document.getElementById('television');
   const signal = installSignal(tv, reducedMotion);
   const infoPanel = document.getElementById('project-info');
-  const syncReception = startPortrait(signal, infoPanel);
+  let frame;
+
+  function tuneIn(time) {
+    signal(time);
+    frame = requestAnimationFrame(tuneIn);
+  }
+
+  // Keep the TV quiet behind the info panel or while the artwork is running.
+  function syncReception() {
+    cancelAnimationFrame(frame);
+    if (document.hidden || infoPanel.open || document.body.dataset.scene !== 'reception') return;
+    if (!reducedMotion.matches) frame = requestAnimationFrame(tuneIn);
+  }
+  reducedMotion.addEventListener('change', syncReception);
+  document.addEventListener('visibilitychange', syncReception);
+  syncReception();
 
   // The toolbar only makes an entrance on the first visit.
   const finishArrival = () => document.body.classList.remove('arriving', 'returning');
@@ -20,25 +35,12 @@
     document.body.classList.toggle('returning', returning);
   }
 
+  followShopVisitor();
   arrive(false);
   const welcomeBack = shopDialogue(tv, reducedMotion);
 
-  const logo = document.querySelector('.sign');
-  const exit = document.querySelector('.exit');
   const info = document.querySelector('.toolbar-info');
 
-  // IDNA sends the player's street and camera positions when entering a shop.
-  const params = new URLSearchParams(location.search);
-  const street = new URL(logo.href);
-  const x = Number(params.get('streetX'));
-  const camera = Number(params.get('streetCamera'));
-  if (params.has('streetX') && Number.isFinite(x)) {
-    street.hash = new URLSearchParams({
-      x: clamp(x, 65, 5986),
-      camera: clamp(Number.isFinite(camera) ? camera : 0, 0, 4131)
-    }).toString();
-  }
-  logo.href = street.href;
 
   function dismissTrays() {
     for (const tray of document.querySelectorAll('.tray:popover-open')) tray.hidePopover();
@@ -49,7 +51,6 @@
     const trayOpen = document.querySelector('.tray:popover-open');
     lobby.inert = scene !== 'reception';
     stage.inert = scene !== 'artwork' || infoPanel.open || !!trayOpen;
-    exit.setAttribute('aria-label', scene === 'reception' ? 'Back to the street' : 'Back to reception');
     stage.dispatchEvent(new Event('scenechange'));
     syncReception();
   }
@@ -75,23 +76,8 @@
     syncControls();
   });
 
-  // A small contact sheet mirrors the current arm. Replaced slots reuse their thumbnails.
-  const sheet = document.getElementById('contact-sheet');
-  const total = document.getElementById('item-count');
-  const note = document.getElementById('purchase-note');
-  const thumbnails = new Map();
-  stage.addEventListener('attachment', ({ detail: { slot, product } }) => {
-    const tile = thumbnails.get(slot) || document.createElement('canvas');
-    tile.width = tile.height = 115;
-    tile.setAttribute('aria-label', product.name);
-    const { width, height } = product.image;
-    const side = Math.min(width, height);
-    tile.getContext('2d').drawImage(product.image, (width-side)/2, (height-side)/2, side, side, 0, 0, 115, 115);
-    thumbnails.set(slot, tile);
-    sheet.prepend(tile);
-    total.textContent = thumbnails.size;
-    note.textContent = thumbnails.size + (thumbnails.size === 1 ? ' fragment on the arm.' : ' fragments on the arm.');
-  });
+  let fragments = 0;
+  stage.addEventListener('attachment', ({ detail }) => { fragments = detail.count; });
 
   for (const button of document.querySelectorAll('.watch')) {
     button.addEventListener('click', () => {
@@ -112,7 +98,7 @@
     zoom = [];
     if (scene === 'reception') {
       arrive(true);
-      welcomeBack(thumbnails.size);
+      welcomeBack(fragments);
     }
     const target = scene === 'artwork' ? stage : tv;
     if (!infoPanel.open && !document.querySelector('.tray:popover-open')) target.focus({ preventScroll: true });
@@ -172,13 +158,59 @@
   document.querySelectorAll('.to-reception').forEach(button => {
     button.addEventListener('click', backToReception);
   });
-  exit.addEventListener('click', () => {
-    if (document.body.dataset.scene === 'reception') logo.click();
-    else backToReception();
-  });
   window.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || event.repeat || event.defaultPrevented) return;
     if (infoPanel.open || document.querySelector('.tray:popover-open')) return;
     if (document.body.dataset.scene !== 'reception') backToReception();
   });
+
+  // Use the tilted face's coordinate system, independently of the blinking lids.
+  function followShopVisitor() {
+    const gaze = document.getElementById('gaze');
+    const shopkeeper = document.getElementById('receptionist');
+    let target;
+    let pending;
+
+    function look() {
+      pending = 0;
+      if (!target || document.body.dataset.scene !== 'reception') return;
+      const point = target.matrixTransform(gaze.getScreenCTM().inverse());
+      const dx = point.x - 375;
+      const dy = point.y - 262;
+      // Both eyes aim together. Ease towards centre when the pointer is nearby.
+      const distance = Math.hypot(dx, dy, 86);
+      gaze.style.setProperty('--look-x', (15 * dx / distance).toFixed(2) + 'px');
+      gaze.style.setProperty('--look-y', (-3 + 8 * dy / distance).toFixed(2) + 'px');
+    }
+
+    function refresh() {
+      if (target && !pending) pending = requestAnimationFrame(look);
+    }
+
+    function reset() {
+      target = null;
+      gaze.style.removeProperty('--look-x');
+      gaze.style.removeProperty('--look-y');
+    }
+
+    function aim(event) {
+      if (document.body.dataset.scene !== 'reception') return;
+      target = new DOMPoint(event.clientX, event.clientY);
+      refresh();
+    }
+
+    window.addEventListener('pointermove', aim);
+    window.addEventListener('pointerdown', aim);
+    window.addEventListener('resize', refresh);
+    shopkeeper.addEventListener('animationend', refresh);
+    document.documentElement.addEventListener('pointerleave', reset);
+    window.addEventListener('blur', reset);
+    window.addEventListener('pointercancel', reset);
+    window.addEventListener('pointerup', event => {
+      if (event.pointerType === 'touch') reset();
+    });
+    stage.addEventListener('scenechange', () => {
+      if (document.body.dataset.scene !== 'reception') reset();
+    });
+  }
 })();

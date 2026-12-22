@@ -5,12 +5,12 @@
 function shopDialogue(tv, motion) {
   const lines = {
     welcome: [
-      'Welcome to Rainbow Electronics. Just looking? So are we.',
-      ['Who’s “we”?', 'eyes'], ['What’s on TV?', 'show']
+      'Welcome to Rainbow Electronics. Just looking? So is the TV.',
+      ['It can see me?', 'signal'], ['What’s on TV?', 'show']
     ],
-    eyes: [
-      'These eyes? My last customers. Every one of them was “just looking.”',
-      ['What did they see?', 'show']
+    signal: [
+      'It knows what you want before you do. Shall we put that to the test?',
+      ['What’s on?', 'show']
     ],
     show: [
       '“Rainbow Electronics.” A shopping show starring your hand.',
@@ -34,18 +34,17 @@ function shopDialogue(tv, motion) {
   spoken.append(visible, rest);
   let timer;
 
-  const whiskers = document.getElementById('whiskers');
+  const smile = document.getElementById('smile');
 
-  // Movement follows the dialogue clock. Changes to the eye collage never drive it.
+  // Open the smile on syllables and let it rest at punctuation.
   function pronounce(progress) {
     const beat = (1 - Math.cos(progress * Math.PI / 4)) / 2;
-    whiskers.style.transform = progress
-      ? `translateY(${-1.55 * beat}%) scale(${1 + beat * .055}, ${1 - beat * .095})`
-      : '';
+    smile.style.transform = progress ? 'scaleY(' + (.48 + beat * .63) + ')' : '';
   }
 
   function completeLine() {
     cancelAnimationFrame(timer);
+    shopSound.setSpeaking(false);
     visible.data = transcript.textContent;
     rest.textContent = '';
     spoken.classList.remove('writing');
@@ -55,6 +54,7 @@ function shopDialogue(tv, motion) {
   // The hidden tail reserves the line's width, keeping the reply buttons still.
   function typeLine(text, delay) {
     cancelAnimationFrame(timer);
+    shopSound.setSpeaking(false);
     transcript.textContent = text;
     visible.data = '';
     rest.textContent = text;
@@ -64,10 +64,12 @@ function shopDialogue(tv, motion) {
     let n = 0;
     function reveal(time) {
       if (motion.matches || document.hidden) return completeLine();
+      const first = n === 0;
       while (n < text.length && time >= next) {
         next += /[.?!]/.test(text[n++]) ? 160 : 28;
       }
       if (n === text.length) return completeLine();
+      if (first && n > 0) shopSound.setSpeaking(true);
       visible.data = text.slice(0, n);
       rest.textContent = text.slice(n);
       pronounce(/[.?!,]/.test(text[n - 1]) ? 0 : n);

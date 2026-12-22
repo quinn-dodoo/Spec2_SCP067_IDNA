@@ -230,14 +230,12 @@ const productImages = (() => {
         const across = Math.max(shadeAt(Math.max(0, x - 3), y, shadow), shadeAt(Math.min(rect.width - 1, x + 3), y, shadow));
         const along = Math.max(shadeAt(x, Math.max(0, y - 3), shadow), shadeAt(x, Math.min(rect.height - 1, y + 3), shadow));
         const fold = Math.max(0, shadow - Math.min(across, along));
-        const grain = ((Math.imul(offset + 1, 0x45d9f3b) >>> 15) & 255) / 255 - 0.5;
-        const dot = (x + 2 * y) % 5 === 0 ? 0.11 * (1 - Math.abs(contrast - 0.5) * 2) : 0;
-        const exposure = unit(0.07 + contrast ** 0.84 * 0.88 - fold * 0.57 + grain * 0.067 - dot);
+        const exposure = unit(0.07 + contrast ** 0.84 * 0.88 - fold * 0.57);
         const target = (y * rect.width + x) * 4;
-        const shade = 6 + 247 * exposure;
-        pixels.data[target] = shade;
-        pixels.data[target + 1] = shade;
-        pixels.data[target + 2] = shade;
+        // Tint the finished scan from cobalt (#002bff) to white after measuring folds.
+        pixels.data[target] = 255 * exposure;
+        pixels.data[target + 1] = 43 + 212 * exposure;
+        pixels.data[target + 2] = 255;
         pixels.data[target + 3] = opacity;
       }
     }

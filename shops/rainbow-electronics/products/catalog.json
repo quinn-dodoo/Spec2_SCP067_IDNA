@@ -10,22 +10,5 @@
     "shoe2.jpg",
     "shoe3.jpg"
   ],
-  "samples": [
-    "samples/Backpack.png",
-    "samples/Boot.png",
-    "samples/Camera.png",
-    "samples/Denim jacket.png",
-    "samples/Dress.png",
-    "samples/Handbag.png",
-    "samples/Headphones.png",
-    "samples/Hoodie.png",
-    "samples/Jeans.png",
-    "samples/Perfume bottle.png",
-    "samples/Phone.png",
-    "samples/Sneaker.png",
-    "samples/Sunglasses.png",
-    "samples/Tote bag.png",
-    "samples/Wallet.png",
-    "samples/Watch.png"
-  ]
+  "samples": []
 }

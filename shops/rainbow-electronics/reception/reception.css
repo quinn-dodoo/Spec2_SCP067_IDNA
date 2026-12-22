@@ -3,7 +3,6 @@ body[data-scene="zoom"] #stage { overflow: hidden; pointer-events: none; }
 body[data-scene="zoom"] #signal, body[data-scene="zoom"] .play { opacity: 0; }
 
 body {
-  --ink: #180a53;
   --lime: #b7e44a;
   --violet: #5700ff;
   --pink: #ff00c3;
@@ -25,8 +24,8 @@ body {
   isolation: isolate;
   user-select: none;
   -webkit-user-select: none;
-  background: var(--blue);
-  color: var(--ink);
+  background: white;
+  color: var(--violet);
 }
 #reception button, .toolbar button, .tray button {
   border: none;
@@ -37,22 +36,22 @@ body {
   touch-action: manipulation;
 }
 #reception button:focus-visible, .toolbar :focus-visible, .tray button:focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid var(--yellow);
   outline-offset: 2px;
-  box-shadow: 0 0 0 7px var(--ink);
 }
 .toolbar {
-  background: linear-gradient(var(--pink), var(--violet));
+  background: var(--violet);
   height: var(--bar);
   position: fixed;
   inset: 0 0 auto;
   z-index: 4;
-  box-shadow: 0 clamp(2px,.25vw,5px) 0 white;
   display: flex;
   align-items: center;
   gap: min(2vw, calc(.27 * var(--disc)));
   padding: 0 var(--margin);
 }
+/* Separate the blue TV picture from the equally bright violet toolbar. */
+body[data-scene="artwork"] .toolbar { box-shadow: 0 2px 0 var(--lime); }
 .sign, .toolbar .to-reception { display: inline-flex; align-items: center; }
 .sign { height: 85%; margin-right: auto; }
 .sign img { display: block; height: 100%; width: auto; }
@@ -77,22 +76,10 @@ body:not([data-scene="reception"]) :is(.watch, #replay) { display: none; }
   .toolbar .to-reception { font-size: clamp(13px, 3.65vw, 16px); padding: .55em .64em; }
   .toolbar .to-reception svg { display: none; }
 }
-.tool, .exit { position: relative; width: var(--disc); aspect-ratio: 1; border-radius: 50%; flex-shrink: 0; }
-.tool img, .exit img { width: 100%; display: block; }
-.exit img { width: 54%; margin: auto; }
-.exit { margin-inline: calc(-.06 * var(--disc)) calc(-.23 * var(--disc)); }
-:is(.tool,.exit):hover { transform: translateY(-2px); }
-#item-count {
-  position: absolute;
-  right: 0;
-  top: -8%;
-  box-shadow: 0 0 0 max(1px,.09vw) white;
-  background: var(--pink);
-  color: white;
-  min-width: 1.5em;
-  border-radius: 1em;
-  font: 400 calc(.32 * var(--disc))/1.5 var(--body);
-}
+.tool { position: relative; width: var(--disc); aspect-ratio: 1; border-radius: 50%; flex-shrink: 0; }
+.toolbar .tool { background: linear-gradient(white, var(--lime) 71%); }
+.tool img { display: block; width: 100%; }
+.tool:hover { transform: translateY(-2px); }
 .tray {
   position: fixed;
   inset: calc(var(--bar) + 7px) 3vw auto auto;
@@ -101,17 +88,15 @@ body:not([data-scene="reception"]) :is(.watch, #replay) { display: none; }
   max-height: 72dvh;
   overflow: auto;
   border: 2px solid var(--violet);
-  background: #fffdf8;
-  color: #301944;
+  background: #fffbea;
+  color: #421278;
   padding: .94rem;
   border-radius: 1.25rem;
-  box-shadow: 4px 5px 0 #14052b;
+  box-shadow: 4px 5px 0 var(--violet);
   font: 1rem/1.35 var(--body);
 }
 .tray p { margin: .5rem 0; }
 .tray:popover-open { display: grid; gap: .5rem; }
-#contact-sheet { display: grid; grid-template-columns: repeat(5,1fr); gap: 2px; }
-#contact-sheet canvas { width: 100%; }
 .tray button {
   font: 400 1.25rem/1.12 var(--display);
   padding: .5em 1.2em;
@@ -122,23 +107,16 @@ body:not([data-scene="reception"]) :is(.watch, #replay) { display: none; }
 }
 .tray button:hover { background: var(--lime); color: #5600cf; }
 
-.tool::before {
-  content: "";
-  position: absolute;
-  inset: 0 2% 2% 0;
-  border-radius: 50%;
-  background: linear-gradient(white, var(--lime) 71%);
-  box-shadow: 1px 2px #14052b;
-}
-.tool img { position: relative; }
 .wall {
   position: absolute;
   inset: 0 0 var(--desk);
-  background-color: var(--blue);
-  background-image: var(--wall-print, linear-gradient(var(--blue) 18%, white));
-  background-repeat: repeat-x;
-  background-size: 16px 100%;
-  image-rendering: pixelated;
+  background: linear-gradient(#c7ee65, var(--lime) 28%, #98edbb 56%, #399ac8 79%, #2275c6);
+}
+#beads {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 .shop {
   position: absolute;
@@ -148,21 +126,34 @@ body:not([data-scene="reception"]) :is(.watch, #replay) { display: none; }
   width: min(100vw, calc(2.5 * var(--room)));
   height: var(--room);
   container-type: inline-size;
+  z-index: 1;
+  /* Let the folded hands reach the counter, but mask the entrance below it. */
+  clip-path: inset(-25% -40% calc(-.09 * var(--desk)));
 }
 .tv-set, #receptionist { position: absolute; bottom: 0; container-type: inline-size; }
 .tv-set { z-index: 1; left: 11.3%; width: 31.5%; aspect-ratio: 160/195; }
-#receptionist { right: 7.5%; width: 41.5%; aspect-ratio: 720/690; }
-.shop canvas {
+#receptionist { right: 5.7%; width: min(43.5%, calc(1.04 * var(--room))); aspect-ratio: 760/700; }
+#cabinet, #signal, #receptionist img, .expression {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-#portrait { height: 52.173913%; }
-@media (min-width: 1020px) and (min-height: 600px) {
-  .shop canvas:not(#portrait) { image-rendering: pixelated; }
+
+#receptionist img { height: auto; }
+.pupil {
+  transform: translate(var(--look-x, -7px), var(--look-y, -6px));
+  transition: transform 95ms ease-out;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .lids { transform-origin: 375px 259px; animation: blink 5.2s infinite; }
+  @keyframes blink {
+    0%, 44%, 49%, 92%, 97%, 100% { transform: scaleY(1) }
+    46.5%, 94.5% { transform: scaleY(.09) }
+  }
+}
+#smile { transform: scaleY(.48); transition: transform 60ms ease-out; }
 
 #reception .tube {
   position: absolute;
@@ -170,7 +161,7 @@ body:not([data-scene="reception"]) :is(.watch, #replay) { display: none; }
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: #000;
+  background: var(--violet);
   clip-path: url(#glass);
   outline: none;
   box-shadow: none;
@@ -180,7 +171,6 @@ body:not([data-scene="reception"]) :is(.watch, #replay) { display: none; }
   width: 96.3%;
   height: 95.4%;
   clip-path: url(#glass);
-  image-rendering: pixelated;
   transition: opacity .18s;
 }
 .play {
@@ -205,8 +195,7 @@ body:not([data-scene="reception"]) :is(.watch, #replay) { display: none; }
   bottom: 0;
   width: 100%;
   height: var(--desk);
-  background: url("../assets/counter.svg") center / 100% 100% no-repeat;
-  padding-top: clamp(2px,.25vw,5px);
+  background: var(--violet);
   display: grid;
   place-items: center;
 }
@@ -214,21 +203,17 @@ body:not([data-scene="reception"]) :is(.watch, #replay) { display: none; }
   position: relative;
   width: min(92.5vw, 165dvh);
   height: 76%;
+  background: url("../assets/balloon.svg") center / 100% 100% no-repeat;
+  border-radius: calc(var(--desk) * .2533);
   display: flex;
   align-items: center;
   gap: 2%;
   justify-content: space-between;
   color: var(--blue);
-  padding: 0 min(5vw,9dvh) 0 min(3.8vw,6dvh);
+  padding: 0 min(3.8vw,6dvh);
   font-size: min(1.86vw,3.4dvh,2rem);
 }
 .masks { position: absolute; }
-.dialogue::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("../assets/balloon.svg") center / 100% 100% no-repeat;
-}
 #spoken-line {
   position: relative;
   font: 400 1em/1.18 var(--body);
@@ -266,19 +251,19 @@ body:not([data-scene="reception"]) :is(.watch, #replay) { display: none; }
 #reception #replies button:is(:hover, :focus-visible)::before { transform: translateX(.14em); }
 @media (max-aspect-ratio: 3/2) {
   .tv-set { width: min(42%, calc(.79 * var(--room))); left: 5%; }
-  #receptionist { width: 51%; right: 1%; }
+  #receptionist { width: min(51%, calc(1.04 * var(--room))); right: 1%; }
   .dialogue { width: 94%; font-size: 2.35vw; }
 }
 @media (max-aspect-ratio: 11/10) {
   body { --desk: 17dvh; }
-  .dialogue { width: 94%; height: 80%; padding: 0 5vw; font-size: min(2.7vw,2.65dvh); }
+  .dialogue { width: 94%; height: 80%; border-radius: calc(var(--desk) * .2667); padding: 0 5vw; font-size: min(2.7vw,2.65dvh); }
   #replies { font-size: .74em; }
 }
 @media (max-aspect-ratio: 9/10) {
   body { --desk: clamp(143px,19dvh,240px); }
   .tv-set, #receptionist { left: 50%; transform: translateX(-50%); }
-  .tv-set { width: min(80vw, calc(var(--room) * .373)); top: 2%; bottom: auto; }
-  #receptionist { width: min(98vw, calc(var(--room) * .535)); }
+  .tv-set { width: min(80vw, calc(var(--room) * .375)); top: 2%; bottom: auto; }
+  #receptionist { width: min(98vw, calc(var(--room) * .55)); }
   .dialogue {
     flex-direction: column;
     justify-content: center;
@@ -318,7 +303,6 @@ body:not([data-scene="reception"]) :is(.watch, #replay) { display: none; }
 }
 @keyframes greet { 0% { translate: 0 105%; } 80% { translate: 0 -1.4%; } }
 @keyframes speak { from { scale: .86; opacity: 0; } }
-#whiskers { transform-origin: 50% 48.2%; transition: transform 68ms ease-out; }
 #spoken-line.writing { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .arriving .toolbar, #reception *, #reception *::before, #reception *::after, .project-panel[open] {

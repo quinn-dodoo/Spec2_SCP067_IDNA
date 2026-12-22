@@ -4,22 +4,23 @@
   --ui-wash: #5700ff;
   --ui-paper: #ffce00;
   --ui-inlay: #b7e44a;
-  --ui-ink: #000;
+  --ui-ink: #002bff;
   font: 100%/1.55 system-ui, sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; background: #000; overflow: hidden; }
+html, body { margin: 0; background: var(--ui-ink); overflow: hidden; }
 #stage {
   isolation: isolate;
   touch-action: pinch-zoom;
   position: fixed;
-  inset: var(--bar) 0 0;
+  /* Keep a full-resolution artboard underneath the persistent controls. */
+  inset: 0;
   width: 100%;
-  height: calc(100dvh - var(--bar));
+  height: 100dvh;
   overflow: hidden;
   overscroll-behavior: none;
-  background: black;
+  background: var(--screen-color, var(--ui-ink));
   outline: none;
 }
 body[data-scene="reception"] #stage { visibility: hidden; }
@@ -55,6 +56,14 @@ body[data-scene="reception"] #stage { visibility: hidden; }
 .cart[aria-disabled="true"] { color: #8495a1; }
 .cart[data-notification]:hover { color: #f4faff; }
 .cart:focus-visible { outline: 2px solid var(--ui-paper); outline-offset: 3px; border-radius: 50%; }
+/* A pale edge keeps the cart legible when the print reaches it. */
+.light-screen .cart {
+  color: var(--ui-ink);
+  filter: drop-shadow(1px 1px 0 white) drop-shadow(-1px -1px 0 white);
+}
+.light-screen .cart[aria-disabled="true"] { opacity: .65; }
+.light-screen .cart[data-notification]:hover { color: var(--violet); }
+.light-screen .cart:focus-visible { outline-color: var(--ui-ink); }
 .cart-icon { position: relative; width: var(--cart-icon-width); aspect-ratio: 33 / 29; }
 .cart-icon::before {
   content: "";
@@ -85,7 +94,7 @@ body[data-scene="reception"] #stage { visibility: hidden; }
   min-width: 1.75rem;
   height: 1.75rem;
   padding-inline: 0.25rem;
-  border: 2px solid #080a0c;
+  border: 2px solid var(--ui-ink);
   border-radius: 999px;
   background: var(--ui-paper);
   color: var(--ui-ink);

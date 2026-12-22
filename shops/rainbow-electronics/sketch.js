@@ -1,3 +1,5 @@
+// Rainbow Electronics by Đặng Trí Nhân. GPL-3.0. See README.md for tools and credits.
+// p5.js 2.4.0 (p5.js contributors, LGPL-2.1). https://github.com/processing/p5.js/tree/v2.4.0
 'use strict';
 
 const stage = document.getElementById('stage');
@@ -625,8 +627,8 @@ function shadePhotoEdges(context, { x, y, width, height, broad, depth, edgeX, ed
     edgeX - outwardX * inward, edgeY - outwardY * inward,
     edgeX + outwardX * feather, edgeY + outwardY * feather
   );
-  const clear = 'rgba(7, 7, 7, 0)';
-  const shadow = broad ? 'rgba(7, 7, 7, 0.68)' : 'rgba(7, 7, 7, 0.81)';
+  const clear = 'rgba(0, 43, 255, 0)';
+  const shadow = broad ? 'rgba(0, 43, 255, 0.68)' : 'rgba(0, 43, 255, 0.81)';
   gradient.addColorStop(0, broad ? clear : shadow);
   if (!broad) gradient.addColorStop(feather / (inward + feather), clear);
   gradient.addColorStop(inward / (inward + feather), clear);
@@ -641,7 +643,7 @@ function drawScanWindow(context, window) {
   context.beginPath();
   context.rect(x, y, width, height);
   context.clip();
-  context.fillStyle = '#242424';
+  context.fillStyle = '#002bff';
   context.fillRect(x, y, width, height);
   drawPhoto(context, window, 0);
 
@@ -658,7 +660,6 @@ function drawScanWindow(context, window) {
     context.fillStyle = 'rgba(189, 189, 189, 0.36)';
     context.fillRect(x, y + band, width, 1);
   }
-  // On the arm the fold has an outside edge. The eye prints are shaded as a bust.
   if (window.depth != null) shadePhotoEdges(context, window);
   context.restore();
   const opacity = fresh ? 0.81 : (broad ? 0.23 : 0.14) + grainAt(step + 29, seed) * 0.15;
@@ -766,12 +767,13 @@ const screenFracture = (() => {
   const swatches = {
     pink: '#ff00c3', blue: '#002bff', violet: '#5700ff', lime: '#b7e44a', yellow: '#ffce00'
   };
+  // Keep the unbroken glass distinct from the two main inks in the opening.
   const recipes = {
-    pink:   ['pink', 'violet', 'blue', 'yellow', 'lime'],
-    blue:   ['blue', 'violet', 'pink', 'lime', 'yellow'],
-    violet: ['violet', 'blue', 'pink', 'yellow', 'lime'],
-    lime:   ['lime', 'blue', 'violet', 'yellow', 'pink'],
-    yellow: ['yellow', 'pink', 'blue', 'lime', 'violet']
+    pink:   { screen: 'lime',   shade: 'violet', burst: 'blue',   light: 'yellow', accent: 'lime' },
+    blue:   { screen: 'yellow', shade: 'violet', burst: 'pink',   light: 'lime',   accent: 'yellow' },
+    violet: { screen: 'lime',   shade: 'blue',   burst: 'pink',   light: 'yellow', accent: 'lime' },
+    lime:   { screen: 'violet', shade: 'blue',   burst: 'violet', light: 'yellow', accent: 'pink' },
+    yellow: { screen: 'blue',   shade: 'pink',   burst: 'blue',   light: 'lime',   accent: 'violet' }
   };
 
   // Outlined artwork for the inscription 为物所困.
@@ -1532,40 +1534,25 @@ const screenFracture = (() => {
     try {
       sessionStorage.setItem(key, family);
     } catch { /* Only immediate repeat prevention needs storage. */ }
-    const colors = recipes[family].map(name => swatches[name]);
-    return { family, colors };
+    const { screen, shade, burst, light, accent } = recipes[family];
+    const colors = [family, shade, burst, light, accent].map(name => swatches[name]);
+    const lightScreen = screen === 'yellow' || screen === 'lime';
+    return { family, colors, screen: swatches[screen], lightScreen };
   }
 
-  // Encode two ink indices and their mixing ratio in RGB. Resolving the whole plate
-  // at once keeps the dots aligned even where motifs tilt or cross each other.
-  function ink(a, b = a, amount = 0) {
-    return 'rgb(' + (a * 60) + ',' + (b * 60) + ',' + Math.round(amount * 255) + ')';
-  }
-
-  function blend(gradient, a, b, levels) {
-    levels.forEach((level, i) => gradient.addColorStop(i / (levels.length - 1), ink(a, b, level)));
-    return gradient;
-  }
-
-  const thresholds = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-
-  function printDither(ctx, side, colors) {
-    const image = ctx.getImageData(0, 0, side, side);
-    const { data } = image;
+  // Mix the palette at the gradient stops. The browser can then shade each shape directly.
+  function paletteInks(colors) {
     const channels = colors.map(colorChannels);
-    const pitch = side >= 1400 ? 2 : 1;
-    for (let y = 0; y < side; y++) {
-      const row = (Math.floor(y / pitch) & 3) * 4;
-      for (let x = 0, i = y * side * 4; x < side; x++, i += 4) {
-        const threshold = thresholds[row + (Math.floor(x / pitch) & 3)] * 16 + 8;
-        const index = data[i + (data[i + 2] > threshold ? 1 : 0)];
-        const color = channels[Math.round(index / 60)];
-        data[i] = color[0];
-        data[i + 1] = color[1];
-        data[i + 2] = color[2];
-      }
+    function ink(a, b = a, amount = 0) {
+      if (!amount) return colors[a];
+      const rgb = channels[a].map((v, i) => Math.round(v + (channels[b][i] - v) * amount));
+      return 'rgb(' + rgb.join(',') + ')';
     }
-    ctx.putImageData(image, 0, 0);
+    function blend(gradient, a, b, levels) {
+      levels.forEach((level, i) => gradient.addColorStop(i / (levels.length - 1), ink(a, b, level)));
+      return gradient;
+    }
+    return { ink, blend };
   }
 
   function disk(ctx, x, y, radius, color) {
@@ -1583,7 +1570,7 @@ const screenFracture = (() => {
     ctx.stroke();
   }
 
-  function printGround(ctx, random) {
+  function printGround(ctx, { ink, blend }, random) {
     const slope = 180 + random() * 320;
     const wash = ctx.createLinearGradient(-slope, -840, 0, 40);
     ctx.fillStyle = blend(wash, 0, 1, [0.82, 0.18, 0.03, 0.48, 0.04, 0.17]);
@@ -1596,7 +1583,7 @@ const screenFracture = (() => {
   }
 
   // A run of folded triangles, like a broken strip of a printed arcade border.
-  function printRibbon(ctx, x, y, angle, side, count, color, shadow) {
+  function printRibbon(ctx, { ink, blend }, x, y, angle, side, count, color, shadow) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
@@ -1613,7 +1600,7 @@ const screenFracture = (() => {
     ctx.restore();
   }
 
-  function perspective(ctx, x, y, angle) {
+  function perspective(ctx, { ink }, x, y, angle) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
@@ -1644,7 +1631,7 @@ const screenFracture = (() => {
     return path;
   }
 
-  function printBurst(ctx, random, x, y, r) {
+  function printBurst(ctx, { ink, blend }, random, x, y, r) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(random() * 0.7);
@@ -1657,7 +1644,7 @@ const screenFracture = (() => {
     ctx.restore();
   }
 
-  function printTears(ctx, random, x, y, length, depth) {
+  function printTears(ctx, { ink }, random, x, y, length, depth) {
     for (let i = 0; i < 43; i++) {
       const left = x + Math.round(random() * length * 0.6);
       const top = y + Math.floor(random() * depth / 3) * 3;
@@ -1669,7 +1656,7 @@ const screenFracture = (() => {
     }
   }
 
-  function printEcho(ctx, x, y, step) {
+  function printEcho(ctx, { ink }, x, y, step) {
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(step, step * 0.86);
@@ -1682,7 +1669,7 @@ const screenFracture = (() => {
     ctx.restore();
   }
 
-  function printDiscs(ctx, x, y, r) {
+  function printDiscs(ctx, { ink, blend }, x, y, r) {
     const fade = ctx.createLinearGradient(x, y - r, x, y + r);
     disk(ctx, x, y, r, blend(fade, 4, 1, [0.05, 0.32, 1]));
     ring(ctx, x, y, r * 0.79, 2, ink(3));
@@ -1690,57 +1677,35 @@ const screenFracture = (() => {
     disk(ctx, x - r * 1.14, y - r * 0.5, r * 0.26, ink(3, 2, 0.3));
   }
 
-  function printLayers(ctx, random) {
+  function printLayers(ctx, paint, random) {
     const side = random() < 0.5 ? -1 : 1;
     const x = -320 + (random() - 0.5) * 144, y = -360 + (random() - 0.5) * 176;
-    printGround(ctx, random);
-    perspective(ctx, x + side * 132, -875, side * 0.12);
-    perspective(ctx, x, y, Math.PI + side * (0.1 + random() * 0.21));
-    printEcho(ctx, -35 - 112 * random(), -650 - 81 * random(), 13 + random() * 8);
-    printRibbon(ctx, -258, -573, 0, 27, 17, 3, 1);
-    printDiscs(ctx, -593 - 115 * random(), -96 - 76 * random(), 78 + 68 * random());
-    printRibbon(ctx, -805, -86 - 62 * random(), -0.07, 22, 17, 3, 2);
-    printBurst(ctx, random, x, y, 239 + random() * 83);
-    printRibbon(ctx, -263, -182, side * 0.12, 16, 11, 4, 1);
-    printBurst(ctx, random, -79 + random() * 36, -91 - random() * 36, 113);
+    printGround(ctx, paint, random);
+    perspective(ctx, paint, x + side * 132, -875, side * 0.12);
+    perspective(ctx, paint, x, y, Math.PI + side * (0.1 + random() * 0.21));
+    printEcho(ctx, paint, -35 - 112 * random(), -650 - 81 * random(), 13 + random() * 8);
+    printRibbon(ctx, paint, -258, -573, 0, 27, 17, 3, 1);
+    printDiscs(ctx, paint, -593 - 115 * random(), -96 - 76 * random(), 78 + 68 * random());
+    printRibbon(ctx, paint, -805, -86 - 62 * random(), -0.07, 22, 17, 3, 2);
+    printBurst(ctx, paint, random, x, y, 239 + random() * 83);
+    printRibbon(ctx, paint, -263, -182, side * 0.12, 16, 11, 4, 1);
+    printBurst(ctx, paint, random, -79 + random() * 36, -91 - random() * 36, 113);
     for (let i = 0; i < 10; i++) {
-      printTears(ctx, random, -896 + random() * 775, -871 + random() * 921, 200 + random() * 365, 33 + random() * 57);
+      printTears(ctx, paint, random, -896 + random() * 775, -871 + random() * 921, 200 + random() * 365, 33 + random() * 57);
     }
   }
 
-  // This is the only full-resolution pixel pass. The animation reuses the finished plate.
+  // Build once at display resolution and reuse the field while the signal moves.
   function buildColorField(side, seed, { colors }) {
     const field = document.createElement('canvas');
     field.width = field.height = side;
-    const ctx = field.getContext('2d', { alpha: false, willReadFrequently: true });
+    const ctx = field.getContext('2d', { alpha: false });
     const unit = side / (1000 * textureSpan);
     const center = side * texturePivot;
     ctx.setTransform(unit, 0, 0, unit, center, center);
     let sample = 111;
-    printLayers(ctx, () => grainAt(sample++, seed));
-    printDither(ctx, side, colors);
+    printLayers(ctx, paletteInks(colors), () => grainAt(sample++, seed));
     return field;
-  }
-
-  const letterDotPitch = 3;
-  const letterDotRadius = 1;
-
-  function letterInk(context, color, undercoat) {
-    const samples = 8;
-    const tile = document.createElement('canvas');
-    tile.width = tile.height = letterDotPitch * samples;
-    const dot = tile.getContext('2d');
-    const center = tile.width / 2;
-    // A translucent backing keeps the small dots legible against the busy print.
-    dot.fillStyle = color;
-    dot.globalAlpha = undercoat;
-    dot.fillRect(0, 0, tile.width, tile.height);
-    dot.globalAlpha = 1;
-    dot.arc(center, center, letterDotRadius * samples, 0, turn);
-    dot.fill();
-    const ink = context.createPattern(tile, 'repeat');
-    ink.setTransform(new DOMMatrix().scale(1 / samples));
-    return ink;
   }
 
   function inscriptionForms() {
@@ -1753,24 +1718,33 @@ const screenFracture = (() => {
     });
   }
 
-  function sampleReveal(context, aperture, { left, top, right, bottom }, origin) {
+  function sampleReveal(aperture, { left, top, right, bottom }, origin) {
     const width = right - left, height = bottom - top;
     const step = Math.max(1, Math.max(width, height) / 20);
     const columns = Math.max(1, Math.ceil(width / step)), rows = Math.max(1, Math.ceil(height / step));
     const points = [];
     const area = Array.from({ length: rows }, () => new Uint8Array(columns));
-    context.save();
-    context.resetTransform();
+    // Sample a small coverage mask once per impact instead of testing the entire
+    // polygon path for every cell. Final character positions still use the exact path.
+    const mask = document.createElement('canvas');
+    mask.width = columns * 3;
+    mask.height = rows * 3;
+    const brush = mask.getContext('2d', { willReadFrequently: true });
+    brush.scale(mask.width / Math.max(1, width), mask.height / Math.max(1, height));
+    brush.translate(-left, -top);
+    brush.fill(aperture);
+    const pixels = brush.getImageData(0, 0, mask.width, mask.height).data;
     for (let row = 0; row < rows; row++) {
       const y = top + (row + 0.5) * height / rows;
       for (let column = 0; column < columns; column++) {
         const x = left + (column + 0.5) * width / columns;
-        if (!context.isPointInPath(aperture, x, y)) continue;
+        const cell = (row * 3 + 1) * mask.width + column * 3 + 1;
+        if (pixels[cell * 4 + 3] < 128) continue;
         area[row][column] = 1;
         points.push({ x, y, row, column, distance: Math.hypot(x - origin.x, y - origin.y) });
       }
     }
-    context.restore();
+
     // Score the free space once per strike. Only the final centre needs a live path check.
     for (const point of points) {
       const { row, column } = point;
@@ -1787,10 +1761,10 @@ const screenFracture = (() => {
     let best, bestScore = -1;
     for (let index = 0; index < Math.min(14, points.length * 2); index++) {
       const point = points[Math.floor(grainAt(key + index, seed) * points.length)];
-      if (!context.isPointInPath(aperture, point.x, point.y)) continue;
       const gap = used.reduce((closest, { x, y }) => Math.min(closest, Math.hypot(x - point.x, y - point.y)), used.length ? Infinity : 0);
       const score = gap + point.room * inset + grainAt(key + 77 + index, seed) * inset * 0.5;
-      if (score <= bestScore) continue;
+      // Test the full glass path only when a candidate can beat the previous one.
+      if (score <= bestScore || !context.isPointInPath(aperture, point.x, point.y)) continue;
       best = point;
       bestScore = score;
     }
@@ -1842,7 +1816,7 @@ const screenFracture = (() => {
     const clip = new Path2D();
     clip.addPath(band, pose);
     const shape = new Path2D();
-    // Transform the glyph and its crop in screen coordinates so the ink grid stays fixed.
+    // Keep the rotated glyph and the displaced band in the same coordinates.
     shape.addPath(glyph, pose);
     return { shape, clip, ink };
   }
@@ -1879,34 +1853,7 @@ const screenFracture = (() => {
     return [(rgb >>> 16) & 255, (rgb >>> 8) & 255, rgb & 255];
   }
 
-  function tubeRaster(context, palette, seed) {
-    const tile = document.createElement('canvas');
-    tile.width = 223;
-    tile.height = 180;
-    const texture = tile.getContext('2d');
-    const image = texture.createImageData(tile.width, tile.height);
-    const { data } = image;
-    const dark = colorChannels(swatches.violet);
-    const highlight = colorChannels(palette.colors[3]);
-    for (let y = 0; y < tile.height; y++) {
-      const scanline = y % 3 === 0;
-      const row = 19 + 17 * grainAt(y + 251, seed);
-      for (let x = 0; x < tile.width; x++) {
-        const cell = y * tile.width + x;
-        const noise = grainAt(cell + 809, seed);
-        const color = scanline || noise < 0.59 ? dark : highlight;
-        const offset = cell * 4;
-        data[offset] = color[0];
-        data[offset + 1] = color[1];
-        data[offset + 2] = color[2];
-        data[offset + 3] = scanline ? row + noise * 15 : 3 + Math.abs(noise - 0.5) * 39;
-      }
-    }
-    texture.putImageData(image, 0, 0);
-    return context.createPattern(tile, 'repeat');
-  }
-
-  function buildTubeSurface(context, palette, seed) {
+  function buildTubeSurface() {
     const sweep = document.createElement('canvas');
     sweep.width = 2;
     sweep.height = 96;
@@ -1919,23 +1866,20 @@ const screenFracture = (() => {
     falloff.addColorStop(1, tint + '00');
     shading.fillStyle = falloff;
     shading.fillRect(0, 0, sweep.width, sweep.height);
-    return { sweep, raster: tubeRaster(context, palette, seed) };
+    return sweep;
   }
 
-  function paintTubeSurface(context, { sweep, raster }, { left, top, right, bottom }, time) {
+  function paintTubeSurface(context, sweep, { left, top, right, bottom }, time) {
     const width = right - left;
     const height = bottom - top;
     if (width <= 0 || height <= 0) return;
     const depth = Math.max(18, height * 0.34);
     const position = top - depth + ((time * 0.00016 + 0.47) % 1) * (height + depth);
     context.drawImage(sweep, left, position, width, depth);
-    // Keep the raster at screen scale as the picture shifts underneath it.
-    context.fillStyle = raster;
-    context.fillRect(left, top, width, height);
   }
 
-  const signalGrainStrength = [0.24, 0.83, 0.42, 0.34, 0.33, 0.39, 0.56, 0.31];
   const bankInks = [0, 1, 0, 2, 1, 3, 4, 5, 6, 7];
+  const channelCount = new Set(bankInks).size;
 
   function signalInks({ colors: [main, shade, burst, light, accent] }) {
     // Each damaged display channel samples the same inks as the artwork underneath.
@@ -1976,7 +1920,7 @@ const screenFracture = (() => {
       thickness: 0.00034 + random() ** 2.45 * 0.00245,
       seam: fracture < 0.085, split: fracture > 0.58 ? 0.16 + random() * 0.63 : 0,
       slip: (random() - 0.5) * 0.0045,
-      trail: (color + 1 + Math.floor(random() * (signalGrainStrength.length - 1))) % signalGrainStrength.length
+      trail: (color + 1 + Math.floor(random() * (channelCount - 1))) % channelCount
     };
   }
 
@@ -2104,34 +2048,7 @@ const screenFracture = (() => {
     return { panels, seams, channels };
   }
 
-  function buildSignalGrain(context, seed, highlight) {
-    const tile = document.createElement('canvas');
-    tile.width = 191;
-    tile.height = 251;
-    const pixels = tile.getContext('2d');
-    const image = pixels.createImageData(tile.width, tile.height);
-    const { data } = image;
-    const gleam = colorChannels(highlight);
-    const variation = Float32Array.from({ length: tile.width }, (_, x) => grainAt(x, seed) - 0.5);
-    for (let y = 0; y < tile.height; y++) {
-      const scanline = grainAt(y + 271, seed) - 0.5;
-      for (let x = 0; x < tile.width; x++) {
-        const index = y * tile.width + x;
-        const speckle = grainAt(index + 541, seed) - 0.54;
-        const strength = speckle * 139 + scanline * 33 + variation[x] * 32;
-        const bright = strength > 0;
-        const offset = index * 4;
-        data[offset] = bright ? gleam[0] : 10;
-        data[offset + 1] = bright ? gleam[1] : 3;
-        data[offset + 2] = bright ? gleam[2] : 12;
-        data[offset + 3] = Math.round(Math.abs(strength) * (bright ? 0.8 : 1.3));
-      }
-    }
-    pixels.putImageData(image, 0, 0);
-    return context.createPattern(tile, 'repeat');
-  }
-
-  function paintSignalPanel(context, panel, texture, inks, force) {
+  function paintSignalPanel(context, panel, inks, force) {
     const { body, edgePosition, thickness, horizontal, ink, seed } = panel;
     const [shadow, color, hot] = inks[ink];
     const [, accent, flare] = inks[(ink + 1 + Math.floor(grainAt(21, seed) * (inks.length - 1))) % inks.length];
@@ -2145,14 +2062,11 @@ const screenFracture = (() => {
     context.fillStyle = field;
     context.globalAlpha = 0.89 + force * 0.10;
     context.fill(body);
-    context.fillStyle = texture;
-    context.globalAlpha = signalGrainStrength[ink];
-    context.fill(body);
   }
 
-  function paintSignalFaults(context, { panels, seams, channels }, grain, inks, width, height, force) {
+  function paintSignalFaults(context, { panels, seams, channels }, inks, force) {
     context.save();
-    for (const panel of panels) paintSignalPanel(context, panel, grain, inks, force);
+    for (const panel of panels) paintSignalPanel(context, panel, inks, force);
     const strength = [0.85, 0.77, 0.68, 0.88];
     for (let ink = 0; ink < channels.length; ink++) {
       for (let tone = 0; tone < strength.length; tone++) {
@@ -2164,17 +2078,15 @@ const screenFracture = (() => {
     context.globalAlpha = 1;
     context.globalCompositeOperation = 'destination-out';
     context.fill(seams);
-    // The speckle belongs to the damaged signal. Keep the unlit glass and the opening clean.
-    context.globalCompositeOperation = 'source-atop';
-    context.globalAlpha = 0.34;
-    context.fillStyle = grain;
-    context.fillRect(0, 0, width, height);
     context.restore();
   }
 
-  function paintCrackLines(context, { fissures, hairlines, glints, chips }, force) {
+  function paintCrackLines(context, { fissures, hairlines, glints, chips }, force, lightScreen) {
     context.save();
-    context.globalCompositeOperation = 'destination-out';
+    // On bright glass, lay cobalt under the fine white fracture highlights.
+    context.globalCompositeOperation = lightScreen ? 'source-over' : 'destination-out';
+    context.fillStyle = swatches.blue;
+    context.globalAlpha = lightScreen ? .65 : 1;
     context.fill(fissures);
     context.globalCompositeOperation = 'source-over';
     context.fillStyle = '#e7f1ff';
@@ -2320,9 +2232,8 @@ const screenFracture = (() => {
     const palette = choosePalette(artSeed);
     const inks = signalInks(palette);
     const lightType = ['blue', 'violet'].includes(palette.family);
-    const letterColors = lightType ? [palette.colors[3], '#000000', '#000000']
-      : ['#000000', palette.colors[3], palette.colors[2]];
-    const grainHighlight = palette.colors[3];
+    const letterColors = lightType ? [palette.colors[3], swatches.pink, swatches.blue]
+      : [swatches.blue, palette.colors[3], swatches.violet];
     let width, height, origin, scale;
     let density;
     let viewportBounds;
@@ -2334,7 +2245,6 @@ const screenFracture = (() => {
     let impacts = [];
     const births = [];
     let geometry;
-    let signalGrain;
     const backdrop = {};
 
     function sizeArtworkCanvas(bounds) {
@@ -2345,7 +2255,8 @@ const screenFracture = (() => {
       const w = Math.max(1, Math.ceil(bounds.right) - left);
       const h = Math.max(1, Math.ceil(bounds.bottom) - top);
       // The moving layer only needs its visible footprint. The glass keeps the sharper resolution.
-      const resolution = Math.min(1, density);
+      // Spend fewer pixels on moving TV noise. Hairlines, photographs and ASCII stay sharp.
+      const resolution = Math.min(1, density, Math.sqrt(950000 / (w * h)));
       canvas.width = Math.ceil(w * resolution);
       canvas.height = Math.ceil(h * resolution);
       canvas.style.left = left + 'px';
@@ -2396,7 +2307,7 @@ const screenFracture = (() => {
       const bounds = exposedBounds(pieces, origin, scale, width, height);
       const aperture = new Path2D();
       for (const { pane } of pieces) addPolygon(aperture, pane.points, origin.x, origin.y, scale);
-      const reveal = sampleReveal(context, aperture, bounds, origin);
+      const reveal = sampleReveal(aperture, bounds, origin);
       const area = revealedArea(pieces, origin, scale, width, height);
       const letterHeight = inscriptionHeight(area, reveal.span, scale, hits);
       const glass = glassPaths(cracks, outside, hits, origin, scale, seed);
@@ -2408,7 +2319,7 @@ const screenFracture = (() => {
       const size = Math.ceil(scale * textureSpan);
       const x = Math.round(origin.x - size * texturePivot + Math.sin(time * 0.00037) * scale * 0.012);
       const y = Math.round(origin.y - size * texturePivot + Math.sin(time * 0.00024) * scale * 0.011);
-      context.imageSmoothingEnabled = false;
+      context.imageSmoothingEnabled = true;
       context.drawImage(backdrop.field, x, y, size, size);
       if (time > 0) shiftPrintBands(time, size, x, y);
     }
@@ -2440,14 +2351,13 @@ const screenFracture = (() => {
       context.save();
       context.clip(aperture);
       drawBackdropField(artTime);
-      backdrop.letterInk ??= letterColors.map((color, i) => letterInk(context, color, i === 2 ? 0.37 : 0.64));
-      paintInscription(context, geometry.lettering.strips, backdrop.letterInk);
+      paintInscription(context, geometry.lettering.strips, letterColors);
       paintTubeSurface(context, backdrop.tube, geometry.bounds, artTime);
       context.restore();
     }
 
     function updateGlassPlate(damage, force) {
-      const light = Math.round(force * 4);
+      const light = Math.round(force * 2);
       if (damage.light === light) return;
       damage.light = light;
       const columns = Math.ceil(width * density);
@@ -2459,10 +2369,9 @@ const screenFracture = (() => {
       // Reuse these pixels between hits. Only the openings and flying shards move across them.
       glassContext.setTransform(columns / width, 0, 0, rows / height, 0, 0);
       glassContext.clearRect(0, 0, width, height);
-      signalGrain ??= buildSignalGrain(glassContext, hashCell(seed, 131), grainHighlight);
-      paintInterference(glassContext, origin, scale, inks, hashCell(hits, seed), light / 4);
-      paintSignalFaults(glassContext, damage.lcd, signalGrain, inks, width, height, light / 4);
-      paintCrackLines(glassContext, damage.glass, light / 4);
+      paintInterference(glassContext, origin, scale, inks, hashCell(hits, seed), light / 2);
+      paintSignalFaults(glassContext, damage.lcd, inks, light / 2);
+      paintCrackLines(glassContext, damage.glass, light / 2, palette.lightScreen);
       if (!glassPlate.parentNode) canvas.before(glassPlate);
     }
 
@@ -2479,14 +2388,16 @@ const screenFracture = (() => {
 
     function preparePrint() {
       backdrop.field ??= buildColorField(fieldSide, artSeed, palette);
-      backdrop.tube ??= buildTubeSurface(context, palette, hashCell(artSeed, 89));
+      backdrop.tube ??= buildTubeSurface();
     }
 
     function draw(milliseconds, animate) {
       if (!hits) return;
       const age = milliseconds - lastImpact;
       const flying = animate && age < fragmentLife;
-      const frame = animate ? Math.floor(milliseconds / (flying ? 20 : 49)) : 0;
+      // Heavy damage has a slower signal cadence. The arm still draws on each p5 frame.
+      const interval = hits > 12 ? 66 : flying ? 30 : 49;
+      const frame = animate ? Math.floor(milliseconds / interval) : 0;
       if (frame === lastFrame) return;
       lastFrame = frame;
       geometry ??= pathsForImpact();
@@ -2521,13 +2432,17 @@ new p5((p) => {
   const catalogSeed = hashCell(seed, 3);
   const windowSeed = hashCell(seed, 4);
   const fracture = screenFracture.create(document.getElementById('fractured-screen'), hashCell(seed, 5));
-  const [primary, , burst, light, accent] = fracture.palette.colors;
+  const { colors, screen, lightScreen } = fracture.palette;
+  const [primary, , burst, light, accent] = colors;
+  stage.style.setProperty('--screen-color', screen);
+  stage.classList.toggle('light-screen', lightScreen);
+  // Preserve the eight bone tones when the light and dark inks swap roles.
+  const armInk = lightScreen ? ['55', '70', '8a', 'a6', 'bf', 'd6', 'eb', 'ff'].map(a => '#5700ff' + a) : ink;
   const theme = document.documentElement.style;
   theme.setProperty('--ui-accent', primary);
   theme.setProperty('--ui-wash', burst);
   theme.setProperty('--ui-paper', light);
   theme.setProperty('--ui-inlay', accent);
-  theme.setProperty('--ui-ink', '#000');
   const glyphs = glyphPalettes[Math.floor(grainAt(0, asciiSeed) * glyphPalettes.length)];
   const glyphScale = 0.9 + 0.26 * grainAt(1, asciiSeed);
   const restRetreat = 0.032 * grainAt(0, seed);
@@ -2625,11 +2540,11 @@ new p5((p) => {
         const grain = ((cellSeed >>> 18) & 255) / 255 - 0.5;
         const light = pixels[offset] / 255;
         const value = clamp((light * 0.85 + 0.14 + grain * 0.17) * (0.7 + 0.3 * alpha / 255), 0, 0.999);
-        const tone = Math.floor(value * ink.length);
+        const tone = Math.floor(value * armInk.length);
         const phase = Math.floor(time * (6 + (cellSeed & 7) * 0.78) + (cellSeed & 63) / 64);
         const group = glyphs[tone];
         if (tone !== lastTone) {
-          context.fillStyle = ink[tone];
+          context.fillStyle = armInk[tone];
           lastTone = tone;
         }
         context.fillText(group[hashCell(cellSeed, phase) % group.length], (column + 0.5) * cellWidth, y);
@@ -2762,11 +2677,10 @@ new p5((p) => {
     const replaced = Boolean(purchases[slot]);
     purchases[slot] = { product, order, at: milliseconds, seed: hashCell(order, windowSeed) };
     fracture.strike(milliseconds);
-    // The desk keeps a thumbnail of each occupied slot for the return visit.
-    stage.dispatchEvent(new CustomEvent('attachment', { detail: { slot, product } }));
     claim = { started: claim?.release === 0 ? claim.started : milliseconds, release: 0 };
     const noun = notificationCount === 1 ? 'notification' : 'notifications';
     const count = Math.min(nextProduct, scanCount);
+    stage.dispatchEvent(new CustomEvent('attachment', { detail: { count } }));
     const boxes = count === 1 ? 'box' : 'boxes';
     const change = replaced ? 'replaced the oldest box' : 'added to the arm';
     cartStatus.textContent = `${product.name} ${change}. ${count} ${boxes} on the arm. ${notificationCount} ${noun} remaining.`;
@@ -2823,6 +2737,7 @@ new p5((p) => {
   p.setup = () => {
     // ASCII and product crops use the viewport's pixels, including on high-density screens.
     p.pixelDensity(1);
+    p.frameRate(30);
     const canvas = p.createCanvas(Math.max(1, stage.clientWidth), Math.max(1, stage.clientHeight));
     canvas.elt.classList.add('arm-canvas');
     canvas.elt.setAttribute('role', 'img');
@@ -2830,7 +2745,7 @@ new p5((p) => {
     configureCanvas(p.width, p.height);
     productFiles.addEventListener('change', importProducts);
     loadProjectProducts();
-    // Prepare the dither during an idle moment at reception, ahead of the first click.
+    // Prepare the colour field during an idle moment at reception, ahead of the first click.
     window.requestIdleCallback?.(fracture.preparePrint);
     tracked.x = rig.rest.x;
     tracked.y = rig.rest.y;
@@ -2866,29 +2781,24 @@ new p5((p) => {
     configureCanvas(width, height);
   };
 
-  p.draw = () => {
-    if (activeSince === null) return;
-    const animate = !reducedMotion.matches;
-    const milliseconds = artworkTime();
-    const time = milliseconds / 1000;
-    if (claim?.release && milliseconds >= claim.release) claim = null;
-    updateNotifications(milliseconds);
-    fracture.draw(milliseconds, animate);
+  // A claim briefly takes control of the fingertip, then releases it to the visitor.
+  function advanceArm(time, animate, dt) {
     const contact = cartContact;
     const idle = animate && !pointer.active && !claim;
     const target = claim ? contact : pointer.active ? pointer : {
       x: rig.rest.x + (idle ? Math.sin(time * 0.62) * rig.scale * 0.008 : 0),
       y: rig.rest.y + (idle ? Math.cos(time * 0.81) * rig.scale * 0.009 : 0)
     };
-    const dt = Math.min(p.deltaTime / 1000, 0.05);
-
     if (animate) {
       [tracked.x, tracked.vx] = followAxis(tracked.x, tracked.vx, target.x, dt);
       [tracked.y, tracked.vy] = followAxis(tracked.y, tracked.vy, target.y, dt);
     } else {
       Object.assign(tracked, { x: target.x, y: target.y, vx: 0, vy: 0 });
     }
-    updateCartPress(milliseconds, contact, animate);
+  }
+
+  function advanceFinger(milliseconds, animate, dt) {
+    updateCartPress(milliseconds, cartContact, animate);
     const pressed = press.pointerId !== null || press.space || milliseconds < press.until;
     const pressure = pressed ? 1 : 0;
     if (animate) {
@@ -2897,7 +2807,9 @@ new p5((p) => {
       press.amount = pressure;
       press.velocity = 0;
     }
+  }
 
+  function drawPose(time, animate, milliseconds) {
     const pose = solvePose(rig, {
       x: clamp(tracked.x, 0, p.width),
       y: clamp(tracked.y, 0, p.height)
@@ -2908,8 +2820,22 @@ new p5((p) => {
     context.clearRect(0, 0, p.width, p.height);
     const arm = projectArm(pose, rig, fingerFollow, clamp(press.amount, 0, 1));
     const windows = nextProduct ? activeWindows(poseContours(arm), purchases, milliseconds, animate, p.width, p.height) : [];
-    drawConnections(context, windows, contact, p.height);
+    drawConnections(context, windows, cartContact, p.height);
     drawAsciiSkeleton(context, arm.bones, windows, animate ? time : 0);
     for (const window of windows) drawScanWindow(context, window);
+  }
+
+  p.draw = () => {
+    if (activeSince === null) return;
+    const animate = !reducedMotion.matches;
+    const milliseconds = artworkTime();
+    const time = milliseconds / 1000;
+    if (claim?.release && milliseconds >= claim.release) claim = null;
+    updateNotifications(milliseconds);
+    fracture.draw(milliseconds, animate);
+    const dt = Math.min(p.deltaTime / 1000, 0.05);
+    advanceArm(time, animate, dt);
+    advanceFinger(milliseconds, animate, dt);
+    drawPose(time, animate, milliseconds);
   };
 }, stage);

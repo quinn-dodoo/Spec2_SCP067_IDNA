@@ -9,9 +9,12 @@ function installSignal(button, motion) {
   const frame = ctx.createImageData(width, height);
   const pixels = new Uint32Array(frame.data.buffer);
   const seed = Math.floor(Math.random() * 0x100000000);
-  const white = 0xffffffff, black = 0xff000000;
-  const rgb = ['#f209ed','#00ffff','#3014fa','#fd34ff','#00e6ff','#1a008d','#ff00ff','#02fbff','#0900d7'];
-  const colours = rgb.map(c => parseInt('ff'+c.slice(5)+c.slice(3,5)+c.slice(1,3),16));
+  const white = 0xffffffff;
+  // Pack the same cobalt used by the artwork for both standby and dropped rows.
+  const pixel = hex => parseInt('ff' + hex.slice(5) + hex.slice(3, 5) + hex.slice(1, 3), 16);
+  const standby = pixel('#002bff');
+  const rgb = ['#f209ed','#00ffff','#3014fa','#fd34ff','#00e6ff','#5700ff','#ff00ff','#02fbff','#002bff'];
+  const colours = rgb.map(pixel);
 
   // Give the trio of phosphors slightly different widths and occasional
   // missing columns. The lowest third keeps the long, clean stripes.
@@ -62,8 +65,8 @@ function installSignal(button, motion) {
     }
   }
 
-  // Idle bursts have a black rest between them. Only the leading and
-  // trailing edges lose whole bands. While tuned, every row stays live.
+  // Each burst fades through broken bands to a solid standby screen.
+  // While tuned, every row stays live.
   const cycle = 3060 + seed % 570;
   function strength(time) {
     const t = (time + 160) % cycle;
@@ -71,7 +74,7 @@ function installSignal(button, motion) {
   }
 
   let previous = -1;
-  let dark = false;
+  let resting = false;
   function paint(time, force = false) {
     const step = Math.floor(time/66);
     if (step === previous && !force) return;
@@ -79,18 +82,21 @@ function installSignal(button, motion) {
     const tuned = button.classList.contains('tuned');
     const power = tuned || motion.matches ? 1 : strength(time);
     if (power <= 0) {
-      if (!dark) ctx.clearRect(0,0,width,height);
-      dark = true;
+      if (!resting) {
+        pixels.fill(standby);
+        ctx.putImageData(frame, 0, 0);
+      }
+      resting = true;
       button.classList.remove('receiving');
       return;
     }
-    dark = false;
+    resting = false;
     button.classList.toggle('receiving', power === 1);
     wave(time);
     const drift = 95 + Math.round(9*Math.sin(time*.0018)) + (step % 7 === 0 ? 3 : 0);
     for (let y=0; y<height; y++) {
       if (power < 1 && grainAt(y >> 4,seed + (step >> 2)) > power) {
-        pixels.fill(black,y*width,(y+1)*width);
+        pixels.fill(standby, y * width, (y + 1) * width);
       } else drawRow(y,time,step,drift);
     }
     ctx.putImageData(frame,0,0);
