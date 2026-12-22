@@ -824,7 +824,7 @@ canvas {
 .info-panel-header button {
   position: absolute;
   top: 50%;
-  right: var(--info-gutter);
+  right: calc(var(--info-gutter) - 4px);
   width: 40px;
   height: 40px;
   padding: 0;
