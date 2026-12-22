@@ -736,7 +736,7 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   border-radius: max(15px, 1.146cqw);
   color: var(--club-ink);
   background: var(--club-cream);
-  box-shadow: max(6px, .4167cqw) max(6px, .4167cqw) 0 var(--club-purple);
+  box-shadow: none;
   font-size: clamp(16px, 1.2cqw, 28px);
   line-height: 1.36;
 }
@@ -765,6 +765,7 @@ html:not([data-intro]) .boutique:not([data-react]) .perfume:not(:disabled) .poti
   clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
 }
 #close-info {
+  --idna-close-size: clamp(30px, 2.29cqw, 52px);  /* 44px at 1920; look from shared/ui.css */
   position: absolute;
   right: var(--info-inset);
   top: 50%;
