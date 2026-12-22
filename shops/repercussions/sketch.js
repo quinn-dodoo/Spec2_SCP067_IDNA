@@ -171,6 +171,7 @@ function preload() {
 }
 
 function setup() {
+  setupStreetReturnLinks();
   const canvas = createCanvas(windowWidth, windowHeight);
   canvas.parent('canvas-holder');
   pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
@@ -261,6 +262,22 @@ function setup() {
   updateCartCount();
   updateCartDrawer();
   startReceptionEntrance();
+}
+
+function setupStreetReturnLinks() {
+  const params = new URLSearchParams(window.location.search);
+  const landing = new URL('../../landing/index.html', window.location.href);
+  const streetX = Number(params.get('streetX'));
+  const streetCamera = Number(params.get('streetCamera'));
+  if (params.has('streetX') && Number.isFinite(streetX)) {
+    landing.hash = new URLSearchParams({
+      x: String(Math.max(65, Math.min(5986, streetX))),
+      camera: String(Math.max(0, Math.min(4131, Number.isFinite(streetCamera) ? streetCamera : 0))),
+    }).toString();
+  }
+  document.querySelectorAll('[data-back-to-street]').forEach((link) => {
+    link.href = landing.href;
+  });
 }
 
 function setupInterfaceSounds() {
