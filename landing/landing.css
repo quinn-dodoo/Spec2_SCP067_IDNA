@@ -18,3 +18,19 @@
 #street-loading.is-complete{opacity:0;pointer-events:none}
 #street-loading.has-error #loading-status{position:absolute;top:800px;left:25%;width:50%;height:auto;margin:0;clip:auto;overflow:visible;text-align:center;font:25px var(--body);color:white}
 .reduced-motion #street-loading,.reduced-motion #loading-fill{transition:none}
+
+/* Style-guide green and the shops' top bar: a 72px bar, the 96px logo and 52px buttons, as in WISHIFY and The Serotonin Club. */
+:root{--lime:#b7e44a}
+.street-header{top:0;height:72px;align-items:center}
+.group-logo{grid-column:1 / 2;width:96px;height:auto;align-self:center}
+.street-tools{align-self:center}
+.asset-button{width:52px;height:52px;transition:translate .16s,filter .16s}
+.asset-button:hover{transform:none;translate:0 -2px;filter:brightness(1.08)}
+
+/* Movement buttons use the same glossy green as the top bar icons; the arrows are drawn so they sit dead centre. */
+.movement-controls{align-items:center}
+.movement-controls button{width:60px;height:60px;display:grid;place-items:center;border:0;border-radius:50%;background:linear-gradient(to top,var(--lime) 36%,#fff);color:#fff;box-shadow:0 4px 0 #5700ff66;transition:translate .16s,filter .16s}
+.movement-controls button svg{width:30px;height:30px;filter:drop-shadow(0 1px 1px #5700ff80)}
+.movement-controls button:hover{translate:0 -2px;filter:brightness(1.08)}
+.movement-controls button:active{background:linear-gradient(to top,#002bff 36%,#fff);translate:0 1px}
+#enter-shop:not(:disabled):hover{background:var(--lime)}

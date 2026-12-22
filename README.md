@@ -13,6 +13,8 @@ landing/                   shared street, loading screen, movement and navigatio
   landing.css
   landing.js
   landing-config.js
+  landing-sound.js         background loop and the shared interface sounds
+  sounds/                  the street's music and interface sounds
 shops/
   wishify/                 WISHIFY
   reself/                  Reself
