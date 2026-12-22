@@ -15,9 +15,10 @@
     <link rel="preload" as="image" href="assets/wish-motifs.svg" />
     <link rel="preload" as="image" href="assets/ui/gloss-hover.png" />
     <link rel="preload" as="image" href="assets/ui/lime.png" />
-    <link rel="stylesheet" href="styles.css?v=bubble-3" />
+    <link rel="stylesheet" href="styles.css?v=bubble-4" />
     <link rel="stylesheet" href="wishes.css?v=desk-1" />
-    <link rel="stylesheet" href="ritual.css?v=club-1" />
+    <link rel="stylesheet" href="ritual.css?v=club-2" />
+<link rel="stylesheet" href="../../shared/ui.css?v=20261222" />
     <script src="sketch.js?v=folders-1" defer></script>
   </head>
   <body>
@@ -149,7 +150,7 @@
       <dialog id="wish-info" aria-labelledby="info-title">
         <header class="info-canopy">
           <h2 id="info-title"><img src="assets/wishify.svg" alt="WISHIFY" /></h2>
-          <button type="button" id="close-info" aria-label="Close WISHIFY information" autofocus></button>
+          <button type="button" id="close-info" class="idna-close" aria-label="Close WISHIFY information" autofocus>x</button>
         </header>
         <div class="info-scroll" tabindex="0" role="region" aria-label="About WISHIFY and how to play">
           <div class="info-columns">
@@ -179,7 +180,7 @@
       <dialog id="entry" aria-labelledby="entry-title" aria-describedby="entry-intro entry-note">
         <header class="entry-canopy">
           <h2 id="entry-title">Claim <span></span></h2>
-          <button type="button" id="close-entry" aria-label="Back to the shop"></button>
+          <button type="button" id="close-entry" class="idna-close" aria-label="Back to the shop">x</button>
         </header>
         <div class="entry-body">
         <svg class="entry-hands" viewBox="0 0 320 180" aria-hidden="true">

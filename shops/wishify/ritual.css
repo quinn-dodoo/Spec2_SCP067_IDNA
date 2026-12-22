@@ -133,7 +133,7 @@
   text-align:center; color:var(--club-ink); background:var(--club-cream);
   border:0; outline:var(--frame) solid var(--club-lime); outline-offset:calc(var(--frame) * -1);
   border-radius:max(15px,1.146cqw);
-  box-shadow:max(6px,.4167cqw) max(6px,.4167cqw) 0 var(--club-purple);
+  box-shadow:none;
 }
 #entry[open] { display:flex; flex-direction:column; animation:gate-in .26s ease-out; }
 @keyframes gate-in { from {opacity:0;transform:scale(.93)} }
@@ -151,6 +151,7 @@
 }
 #entry-title span { color:#d2ff52; }
 #close-entry {
+  --idna-close-size:clamp(30px,2.29cqw,52px);
   position:absolute; right:var(--inset); top:50%; translate:0 -50%;
   width:clamp(30px,1.98cqw,52px); aspect-ratio:1; padding:0;
   border:max(2px,.104cqw) solid white; border-radius:50%;

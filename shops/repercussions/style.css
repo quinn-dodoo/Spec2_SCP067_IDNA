@@ -1211,3 +1211,14 @@ button[data-ui-hover-sound][aria-label^="Close"]:focus-visible {
   filter: brightness(1.08);
   translate: 0 -2px;
 }
+
+/* Shared IDNA close and menu look (../../shared/ui.css): Commonsans x, WISHIFY-style menu. */
+.hamburger-popup-header {
+  flex-basis: auto;
+  padding: 24px 24px 0;
+  background: transparent;
+}
+.hamburger-popup-header h2 { color: #6912f5; font-size: 26px; }
+.hamburger-popup-close { --idna-close-size: 36px; top: calc(50% + 12px); }
+.hamburger-popup-pill.idna-pill { flex: none; width: auto; height: auto; --idna-pill-size: 20px; }
+.hamburger-popup-pill.idna-pill::before { content: none; }

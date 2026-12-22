@@ -17,7 +17,7 @@
   font: 400 clamp(16px, 1.4vw, 21px)/1.37 var(--body);
   background: #fffbea;
   color: #421278;
-  box-shadow: .34em .35em var(--purple);
+  box-shadow: none;
   color-scheme: light;
 }
 .project-panel[open] { display: flex; flex-direction: column; animation: unroll .25s ease-out; }
