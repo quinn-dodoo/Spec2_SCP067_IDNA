@@ -1,4 +1,4 @@
-> Historical Serotonin implementation notes. Current repository layout and team workflow are in README.md and CONTRIBUTING.md; old test-result references describe earlier local runs. The root now opens landing/index.html.
+> Historical Serotonin implementation notes. Current repository layout and team workflow are in README.md; old test-result references describe earlier local runs. The root now opens landing/index.html.
 
 # The Serotonin Club — Serotonin A2
 
@@ -121,7 +121,7 @@ Run `node shops/serotonin/tests/taste-restoration.cjs` with Playwright installed
 
 ## Authorship
 
-Receptionist, host, logo, CRT, shelves, counter, wallpaper, sale components and product media were supplied by the student. Codex assisted with the runtime optimization, procedural backgrounds, interface code and tests. It did not replace the supplied characters with generated artwork. Original files and A1 documentation remain preserved. See THIRD_PARTY_NOTICES.md and the design document.
+Receptionist, host, logo, CRT, shelves, counter, wallpaper, sale components and product media were supplied by the student. Codex assisted with the runtime optimization, procedural backgrounds, interface code and tests. It did not replace the supplied characters with generated artwork. Original files and A1 documentation remain preserved. See the design document.
 
 ## Earlier focused verification
 
