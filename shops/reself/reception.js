@@ -1,3 +1,4 @@
+// Main reception canvases: one renders the shop, the other renders the scrolling footer.
 const canvas = document.getElementById('reception-canvas');
 const ctx = canvas.getContext('2d');
 const marqueeCanvas = document.getElementById('marquee-canvas');
@@ -9,30 +10,79 @@ const burstChatNo = document.getElementById('burst-chat-no');
 const boxchatConfetti = document.getElementById('boxchat-confetti');
 const receptionIntro = document.getElementById('reception-intro');
 const receptionIntroParagraph = receptionIntro.querySelector('p');
+const receptionIntroOkay = document.getElementById('reception-intro-okay');
+const receptionIntroHelp = document.getElementById('reception-intro-help');
 const receptionIntroText = receptionIntroParagraph.textContent.trim();
+receptionIntroHelp.addEventListener('click', () => document.getElementById('site-info-dialog').showModal());
+// Create all reception audio once so the sound menu can mute them as a group.
 const hostBarkingAudio = new Audio('sounds/host-barking.wav');
 hostBarkingAudio.preload = 'auto';
 hostBarkingAudio.loop = true;
 hostBarkingAudio.volume = 1;
-const receptionBackgroundAudio = new Audio('sounds/background-sound2.wav');
+const receptionistSparkleAudio = new Audio('sounds/sparkle-sound.wav');
+receptionistSparkleAudio.preload = 'auto';
+receptionistSparkleAudio.volume = 0.25;
+const receptionBackgroundAudio = new Audio('sounds/ambience-music.wav');
 receptionBackgroundAudio.preload = 'auto';
-receptionBackgroundAudio.loop = false;
-receptionBackgroundAudio.volume = 0.2;
-const popUpAudio = new Audio('sounds/skip-sound.wav');
-popUpAudio.preload = 'auto';
+receptionBackgroundAudio.loop = true;
+receptionBackgroundAudio.volume = 0.09;
+const grabAudio = new Audio('sounds/grab-sound.wav');
+grabAudio.preload = 'auto';
 const coinDroppingAudio = new Audio('sounds/coin-dropping.wav');
 coinDroppingAudio.preload = 'auto';
-const boxchatButtonAudio = new Audio('sounds/pop-up-sound2.wav');
-boxchatButtonAudio.preload = 'auto';
+coinDroppingAudio.volume = 0.4;
+let receptionSoundEnabled = localStorage.getItem('reselfSoundEnabled') !== 'false';
+const receptionAudio = [hostBarkingAudio, receptionistSparkleAudio, receptionBackgroundAudio, grabAudio, coinDroppingAudio];
+receptionAudio.forEach((audio) => { audio.muted = !receptionSoundEnabled; });
+const receptionMenu = document.getElementById('reception-menu');
+const receptionMenuButton = document.querySelector('.reception-menu-button');
+const menuSoundToggle = document.getElementById('menu-sound-toggle');
+
+// Hide the menu and keep the screen-reader expanded state in sync.
+function closeReceptionMenu() {
+  receptionMenu.hidden = true;
+  receptionMenuButton.setAttribute('aria-expanded', 'false');
+}
+
+// Menu handlers: open, close by clicking outside or Escape, and switch sound.
+receptionMenuButton.setAttribute('aria-haspopup', 'dialog');
+receptionMenuButton.setAttribute('aria-expanded', 'false');
+receptionMenuButton.addEventListener('click', () => {
+  receptionMenu.hidden = false;
+  receptionMenuButton.setAttribute('aria-expanded', 'true');
+  menuSoundToggle.focus({ preventScroll: true });
+});
+receptionMenu.addEventListener('click', (event) => {
+  if (event.target === receptionMenu) closeReceptionMenu();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !receptionMenu.hidden) closeReceptionMenu();
+});
+menuSoundToggle.textContent = receptionSoundEnabled ? 'Sound on' : 'Sound off';
+menuSoundToggle.setAttribute('aria-pressed', String(receptionSoundEnabled));
+menuSoundToggle.addEventListener('click', () => {
+  receptionSoundEnabled = !receptionSoundEnabled;
+  localStorage.setItem('reselfSoundEnabled', String(receptionSoundEnabled));
+  receptionAudio.forEach((audio) => { audio.muted = !receptionSoundEnabled; });
+  menuSoundToggle.textContent = receptionSoundEnabled ? 'Sound on' : 'Sound off';
+  menuSoundToggle.setAttribute('aria-pressed', String(receptionSoundEnabled));
+});
+document.getElementById('menu-new-player').addEventListener('click', () => {
+  window.location.reload();
+});
+document.getElementById('menu-back-street').addEventListener('click', () => {
+  window.location.href = 'https://quinn-dodoo.github.io/Spec2_SCP067_IDNA/landing/index.html#x=1308.90&camera=414.31';
+});
 let loadedSceneImages = null;
 let hoveredHolder = -1;
 let draggingHolder = -1;
 let dragPoint = null;
-const removedHolders = new Set();
+// Keep the items dropped into the purse; the array length controls the five-item prompt.
 const pickedIdentityObjects = [];
 let transitionStarted = false;
 let isLeavingReception = false;
 let receptionToys = [];
+let receptionArtboardPool = [];
 let factoryBeltOffset = 0;
 let factoryBeltLastTime = 0;
 let bagShakeStartedAt = 0;
@@ -48,7 +98,6 @@ let receptionistIntroVisible = false;
 let receptionistIsTalking = false;
 let receptionistTalkStartedAt = 0;
 let deferredHandPointer = null;
-let receptionistIntroTimer = null;
 let receptionistIntroTypingTimer = null;
 const FACTORY_BELT_SPEED = 90;
 const FACTORY_X = 1196;
@@ -62,6 +111,7 @@ const handTarget = { ...receptionistWrist };
 const BAG_CONFETTI_COLORS = ['#f000a8', '#7600ed', '#ABE60F', '#ffdc00', '#ffffff'];
 const BURST_CHAT_TEXT = 'You have reached the maximum about the things you bought. Now we will be able to generate your DNA based on what you get. Do you want to try?';
 
+// Start the looping ambience, retrying after a pointer action if autoplay is blocked.
 function startReceptionBackgroundSound() {
   receptionBackgroundAudio.play().catch(() => {
     // Retry after the visitor's first interaction if the browser blocks autoplay.
@@ -69,20 +119,49 @@ function startReceptionBackgroundSound() {
   });
 }
 
-window.addEventListener('load', () => window.setTimeout(startReceptionBackgroundSound, 700), { once: true });
+// Play the one-shot sparkle when the receptionist enters the scene.
+function playReceptionistSparkle() {
+  if (!receptionSoundEnabled) return;
+  receptionistSparkleAudio.currentTime = 0;
+  receptionistSparkleAudio.play().catch(() => {
+    window.addEventListener('pointerdown', () => {
+      if (!receptionSoundEnabled) return;
+      receptionistSparkleAudio.currentTime = 0;
+      receptionistSparkleAudio.play().catch(() => {});
+    }, { once: true });
+  });
+}
 
+// Type the welcome line, play the greeting sound, then enable the intro buttons.
 function showReceptionistIntro() {
-  window.clearTimeout(receptionistIntroTimer);
   window.clearTimeout(receptionistIntroTypingTimer);
   receptionistIntroActive = true;
   receptionistIntroVisible = true;
   receptionistIsTalking = true;
   receptionistTalkStartedAt = performance.now();
   receptionIntro.hidden = false;
+  receptionIntroHelp.classList.add('is-pending');
+  receptionIntroHelp.disabled = true;
+  receptionIntroOkay.classList.add('is-pending');
+  receptionIntroOkay.disabled = true;
   receptionIntroParagraph.textContent = '';
   let characterIndex = 0;
+  // Recursive helper writes one character, then schedules itself until the line is complete.
   const typeNextCharacter = () => {
-    if (characterIndex >= receptionIntroText.length) return;
+    if (characterIndex >= receptionIntroText.length) {
+      hostBarkingAudio.pause();
+      hostBarkingAudio.currentTime = 0;
+      receptionistIsTalking = false;
+      startReceptionBackgroundSound();
+      receptionistIntroTypingTimer = window.setTimeout(() => {
+        receptionIntroHelp.classList.remove('is-pending');
+        receptionIntroHelp.disabled = false;
+        receptionIntroOkay.classList.remove('is-pending');
+        receptionIntroOkay.disabled = false;
+        receptionIntroOkay.focus({ preventScroll: true });
+      }, 1000);
+      return;
+    }
     receptionIntroParagraph.textContent += receptionIntroText[characterIndex];
     characterIndex += 1;
     receptionistIntroTypingTimer = window.setTimeout(typeNextCharacter, 15);
@@ -91,21 +170,25 @@ function showReceptionistIntro() {
   hostBarkingAudio.pause();
   hostBarkingAudio.currentTime = 0;
   hostBarkingAudio.play().catch((error) => console.warn('Unable to play host barking audio:', error));
-  receptionistIntroTimer = window.setTimeout(() => {
-    hostBarkingAudio.pause();
-    hostBarkingAudio.currentTime = 0;
-    window.clearTimeout(receptionistIntroTypingTimer);
-    receptionIntro.hidden = true;
-    receptionistIntroVisible = false;
-    receptionistIntroActive = false;
-    receptionistIsTalking = false;
-    if (deferredHandPointer) trackReceptionistHand(deferredHandPointer);
-  }, 4500);
 }
 
+receptionIntroOkay.addEventListener('click', () => {
+  receptionIntro.hidden = true;
+  receptionistIntroVisible = false;
+  receptionistIntroActive = false;
+  receptionistIsTalking = false;
+  if (deferredHandPointer) trackReceptionistHand(deferredHandPointer);
+});
+
+// Show the receptionist's welcome as soon as the page script starts, without
+// waiting for the shelf artwork to finish loading.
+window.setTimeout(showReceptionistIntro, 2000);
+
+// These artboards are the source images displayed on the moving shop shelves.
 const RECEPTION_ARTBOARD_FILES = [1, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20]
   .map((id) => `Artboard${id}.png`);
 
+// Recalculate shelf hit areas from the conveyor offset so dragging follows moving items.
 function getVisibleHolderTargets() {
   const holderXs = [78, 304, 530, 756, 982];
   const shelfYs = [274, 558];
@@ -157,6 +240,7 @@ const receptionImageFiles = [
   image.src = src;
 });
 
+// Load a single reception image and report the missing asset path if it fails.
 function loadReceptionImage(file) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -166,6 +250,20 @@ function loadReceptionImage(file) {
   });
 }
 
+// Pick a shelf artboard, optionally avoiding the one just removed from that slot.
+function makeReceptionToy(previousFile = null, popIn = false) {
+  const alternatives = receptionArtboardPool.filter((item) => item.file !== previousFile);
+  const pool = alternatives.length ? alternatives : receptionArtboardPool;
+  const selected = pool[Math.floor(Math.random() * pool.length)];
+  return {
+    img: selected.img,
+    file: selected.file,
+    crop: [0, 0, selected.img.naturalWidth, selected.img.naturalHeight],
+    popStartedAt: popIn ? performance.now() : 0,
+  };
+}
+
+// Draw an image with the shop's shared saturation effect.
 function drawSaturatedImage(...args) {
   ctx.save();
   ctx.filter = 'saturate(120%)';
@@ -173,6 +271,7 @@ function drawSaturatedImage(...args) {
   ctx.restore();
 }
 
+// Draw and rotate a price-tag graphic, then write the numeric price on top.
 function drawPrice(priceTag, x, y, amount) {
   ctx.save();
   ctx.translate(x, y);
@@ -187,6 +286,7 @@ function drawPrice(priceTag, x, y, amount) {
   ctx.restore();
 }
 
+// Draw the purse and its eyes; the pupils look toward the visitor's pointer.
 function drawMessengerBag(handbag) {
   const targetX = 1065;
   const y = 386, width = 468, height = 399;
@@ -232,6 +332,7 @@ function drawMessengerBag(handbag) {
   ctx.restore();
 }
 
+// Update the falling confetti particles and skip particles below the canvas.
 function drawBagConfetti() {
   if (!bagBurstStartedAt) return;
   const elapsed = (performance.now() - bagBurstStartedAt) / 1000;
@@ -250,6 +351,7 @@ function drawBagConfetti() {
   }
 }
 
+// Create a radial burst of confetti particles around the purse.
 function burstBagConfetti() {
   bagBurstStartedAt = performance.now();
   const originX = 1299;
@@ -272,6 +374,7 @@ function burstBagConfetti() {
   });
 }
 
+// Reveal the confirmation dialogue character by character and stop its speaking sound.
 function typeBurstChatMessage() {
   let index = 0;
   burstChatMessage.textContent = '';
@@ -279,6 +382,7 @@ function typeBurstChatMessage() {
   burstChatOverlay.classList.add('is-speaking');
   hostBarkingAudio.currentTime = 0;
   hostBarkingAudio.play().catch((error) => console.warn('Unable to play host barking audio:', error));
+  // Recursive helper types the message and stops its audio after the final character.
   const typeNextCharacter = () => {
     if (index < BURST_CHAT_TEXT.length) {
       burstChatMessage.textContent += BURST_CHAT_TEXT[index];
@@ -294,6 +398,7 @@ function typeBurstChatMessage() {
   typeNextCharacter();
 }
 
+// Add short-lived DOM particles over the HTML confirmation dialogue.
 function burstBoxchatConfetti() {
   boxchatConfetti.replaceChildren();
   const colors = ['#f000a8', '#7600ed', '#ABE60F', '#ffdc00', '#ffffff'];
@@ -315,6 +420,7 @@ function burstBoxchatConfetti() {
   window.setTimeout(() => boxchatConfetti.replaceChildren(), 1900);
 }
 
+// Redraw the reception from back to front, including belts, cashier, bag, and dragged item.
 function drawScene(images) {
   const [wall, table, shelf, receptionist, handbag, holder, priceTag, helloKitty, seal, bear, redDoll, handbook, introChat, hand, factory, factoryOverlay, shelfReceptionist, factoryDoor] = images;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -356,14 +462,20 @@ function drawScene(images) {
       }
       drawSaturatedImage(holder, x, y - 180, 218, 239);
       const toy = toys[holderIndex];
-      if (toy && !removedHolders.has(holderIndex) && draggingHolder !== holderIndex) {
+      if (toy && draggingHolder !== holderIndex) {
         ctx.save();
         ctx.beginPath();
         ctx.arc(x + 109, y - 112, 42, 0, Math.PI * 2);
         ctx.clip();
         const [sx, sy, sw, sh] = toy.crop;
         const hoverScale = holderIndex === hoveredHolder ? 1.25 : 1;
-        const fit = Math.min(76 / sw, 92 / sh) * hoverScale;
+        let popScale = 1;
+        if (toy.popStartedAt) {
+          const popProgress = Math.min(1, (performance.now() - toy.popStartedAt) / 340);
+          popScale = 0.2 + 0.8 * (1 - Math.pow(1 - popProgress, 3));
+          if (popProgress >= 1) toy.popStartedAt = 0;
+        }
+        const fit = Math.min(76 / sw, 92 / sh) * hoverScale * popScale;
         const drawW = sw * fit;
         const drawH = sh * fit;
         drawSaturatedImage(toy.img, sx, sy, sw, sh,
@@ -383,13 +495,6 @@ function drawScene(images) {
   drawSaturatedImage(table, 0, 694, 1920, 388);
   drawMessengerBag(handbag);
   drawBagConfetti();
-
-  ctx.strokeStyle = '#f000a8';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(2, 2, 1916, 1076);
-
-  drawSaturatedImage(handbook, 106, 870, 313, 123);
-  if (receptionistIntroVisible) drawSaturatedImage(introChat, 432, 840, 1450, 155);
 
   const priceElapsed = performance.now() - bagPriceShownAt;
   if (bagPriceAmount !== null && priceElapsed < 2400) {
@@ -421,6 +526,7 @@ function drawScene(images) {
   }
 }
 
+// Advance the conveyor and footer marquee, then schedule the next animation frame.
 function animateMarquees(time = 0) {
   if (isLeavingReception) return;
   if (factoryBeltLastTime) {
@@ -430,7 +536,7 @@ function animateMarquees(time = 0) {
   factoryBeltLastTime = time;
   const c = marqueeCtx;
   const bars = [
-    { y: 1038, direction: 1 },
+    { y: 1052, direction: 1 },
   ];
   const h = 28;
   const left = 0;
@@ -460,6 +566,7 @@ function animateMarquees(time = 0) {
   requestAnimationFrame(animateMarquees);
 }
 
+// Stretch and rotate the separate hand artwork from the wrist toward the pointer.
 function drawFollowingHand(hand) {
   const entranceOffset = getReceptionistEntranceOffset();
   const dx = handTarget.x - receptionistWrist.x;
@@ -475,12 +582,14 @@ function drawFollowingHand(hand) {
   ctx.restore();
 }
 
+// Return the receptionist's remaining vertical entrance distance during its easing animation.
 function getReceptionistEntranceOffset() {
   if (!receptionistEntranceStartedAt) return 0;
   const progress = Math.max(0, Math.min(1, (performance.now() - receptionistEntranceStartedAt) / 1100));
   return (1 - (1 - Math.pow(1 - progress, 3))) * 900;
 }
 
+// Convert the pointer into canvas coordinates and update the hand-follow target.
 function trackReceptionistHand(event) {
   if (receptionistIntroActive) {
     deferredHandPointer = { clientX: event.clientX, clientY: event.clientY };
@@ -494,6 +603,7 @@ function trackReceptionistHand(event) {
   if (loadedSceneImages) drawScene(loadedSceneImages);
 }
 
+// Draw pupils that look toward the current hand target.
 function drawReceptionistEyes(x, y, width, height, mouseX = handTarget.x, mouseY = handTarget.y) {
   const scaleX = width / 596;
   const scaleY = height / 972;
@@ -522,9 +632,10 @@ function drawReceptionistEyes(x, y, width, height, mouseX = handTarget.x, mouseY
   }
 }
 
+// Draw the cashier with a small lean toward the moving hand plus a talking wobble.
 function drawTiltedReceptionist(receptionist) {
   const x = 1290;
-  const y = 48 + getReceptionistEntranceOffset();
+  const y = 78 + getReceptionistEntranceOffset();
   const width = 536;
   const height = 875;
   const pivotX = x + width / 2;
@@ -534,15 +645,19 @@ function drawTiltedReceptionist(receptionist) {
     ? Math.max(0, Math.min(1, talkElapsed / 450, (4500 - talkElapsed) / 450))
     : 0;
   const talkTilt = Math.sin(talkElapsed / 360) * 0.028 * talkFade;
+  const handTilt = Math.max(-0.12, Math.min(0.12,
+    ((handTarget.x - receptionistWrist.x) / 480) * 0.12
+      + ((receptionistWrist.y - handTarget.y) / 700) * 0.025));
   ctx.save();
   ctx.translate(pivotX, pivotY);
-  ctx.rotate(talkTilt);
+  ctx.rotate(handTilt + talkTilt);
   drawSaturatedImage(receptionist, x - pivotX, y - pivotY, width, height);
   drawReceptionistEyes(x - pivotX, y - pivotY, width, height,
     handTarget.x - pivotX, handTarget.y - pivotY);
   ctx.restore();
 }
 
+// Find the shelf item under the pointer and redraw only when the hovered item changes.
 function updateHoveredHolder(event) {
   if (receptionistIntroActive) return;
   const { x, y } = receptionPoint(event);
@@ -551,10 +666,12 @@ function updateHoveredHolder(event) {
   const nextHovered = match ? match.index : -1;
   if (nextHovered !== hoveredHolder) {
     hoveredHolder = nextHovered;
+    if (nextHovered >= 0) window.playUiHoverSound?.();
     drawScene(loadedSceneImages);
   }
 }
 
+// Map browser coordinates onto the fixed-size 1920 × 1080 reception canvas.
 function receptionPoint(event) {
   const bounds = canvas.getBoundingClientRect();
   return {
@@ -563,6 +680,7 @@ function receptionPoint(event) {
   };
 }
 
+// Start dragging a shelf item and play the grab sound when pointer-down hits it.
 function beginToyDrag(event) {
   const point = receptionPoint(event);
   if (point.x >= 106 && point.x <= 419 && point.y >= 870 && point.y <= 993) {
@@ -572,24 +690,26 @@ function beginToyDrag(event) {
   }
   if (receptionistIntroActive) return;
   const target = getVisibleHolderTargets().find(({ index, centerX, centerY }) =>
-    !removedHolders.has(index) && Math.hypot(point.x - centerX, point.y - centerY) <= 44);
+    Math.hypot(point.x - centerX, point.y - centerY) <= 44);
   if (target) {
     draggingHolder = target.index;
     dragPoint = point;
-    popUpAudio.currentTime = 0;
-    popUpAudio.play().catch((error) => console.warn('Unable to play pop-up sound:', error));
+    grabAudio.currentTime = 0;
+    grabAudio.play().catch((error) => console.warn('Unable to play grab sound:', error));
     canvas.setPointerCapture(event.pointerId);
     drawScene(loadedSceneImages);
     event.preventDefault();
   }
 }
 
+// Keep the grabbed artwork under the pointer while the visitor drags.
 function moveToyDrag(event) {
   if (draggingHolder < 0) return;
   dragPoint = receptionPoint(event);
   drawScene(loadedSceneImages);
 }
 
+// Accept a drop only inside the purse; after five accepted items, show Yes/No.
 function finishToyDrag(event) {
   if (draggingHolder < 0) return;
   const point = receptionPoint(event);
@@ -597,10 +717,10 @@ function finishToyDrag(event) {
   if (point.x >= 1065 && point.x <= 1533 && point.y >= 386 && point.y <= 785) {
     coinDroppingAudio.currentTime = 0;
     coinDroppingAudio.play().catch((error) => console.warn('Unable to play coin dropping sound:', error));
-    removedHolders.add(draggingHolder);
     const { file, crop } = receptionToys[draggingHolder];
     const picked = { file, crop };
     if (picked) pickedIdentityObjects.push(picked);
+    receptionToys[draggingHolder] = makeReceptionToy(file, true);
     bagShakeStartedAt = performance.now();
     bagPriceAmount = holderPrices[draggingHolder];
     bagPriceShownAt = bagShakeStartedAt;
@@ -618,9 +738,8 @@ function finishToyDrag(event) {
   drawScene(loadedSceneImages);
 }
 
+// Yes transitions to the Generated Area; No reloads the reception for another try.
 burstChatYes.addEventListener('click', () => {
-  boxchatButtonAudio.currentTime = 0;
-  boxchatButtonAudio.play().catch((error) => console.warn('Unable to play button sound:', error));
   hostBarkingAudio.pause();
   hostBarkingAudio.currentTime = 0;
   if (!yesHoverConfettiPlayed) {
@@ -641,8 +760,6 @@ burstChatYes.addEventListener('click', () => {
 });
 
 burstChatNo.addEventListener('click', () => {
-  boxchatButtonAudio.currentTime = 0;
-  boxchatButtonAudio.play().catch((error) => console.warn('Unable to play button sound:', error));
   hostBarkingAudio.pause();
   hostBarkingAudio.currentTime = 0;
   burstChatOverlay.classList.remove('is-speaking');
@@ -670,25 +787,19 @@ burstChatNo.addEventListener('pointerleave', () => {
   if (burstChatMessage.classList.contains('is-typing')) burstChatOverlay.classList.add('is-speaking');
 });
 
+// Wait for the scene art and fonts before building the shelf items and starting animation.
 Promise.all(receptionImageFiles.map(loadReceptionImage))
   .then((images) => Promise.all([
     document.fonts.load('18px brittisans'),
     document.fonts.load('27px commonsans-regular'),
   ]).then(() => {
     loadedSceneImages = images;
-    receptionistEntranceStartedAt = performance.now() + 700;
+    receptionistEntranceStartedAt = performance.now();
     messengerBagEntranceStartedAt = receptionistEntranceStartedAt;
-    window.setTimeout(showReceptionistIntro, 3000);
+    playReceptionistSparkle();
     const artboardStart = receptionImageFiles.length - RECEPTION_ARTBOARD_FILES.length;
-    const artboardPool = RECEPTION_ARTBOARD_FILES.map((file, index) => ({ file, img: images[artboardStart + index] }));
-    receptionToys = Array.from({ length: 10 }, () => {
-      const selected = artboardPool[Math.floor(Math.random() * artboardPool.length)];
-      return {
-        img: selected.img,
-        file: selected.file,
-        crop: [0, 0, selected.img.naturalWidth, selected.img.naturalHeight],
-      };
-    });
+    receptionArtboardPool = RECEPTION_ARTBOARD_FILES.map((file, index) => ({ file, img: images[artboardStart + index] }));
+    receptionToys = Array.from({ length: 10 }, () => makeReceptionToy());
     canvas.addEventListener('pointermove', updateHoveredHolder);
     canvas.addEventListener('pointerdown', beginToyDrag);
     canvas.addEventListener('pointermove', moveToyDrag);

@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- The reception is the entry page; assets are loaded from local folders. -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Veidentity Reception</title>
+  <title>RESELF</title>
+  <link rel="icon" type="image/png" href="assets/test-2/logo-group.png?v=3">
   <link rel="stylesheet" href="css/reception.css">
+  <link rel="stylesheet" href="css/info-dialog.css">
   <link rel="prefetch" href="mainpage.html" as="document">
   <link rel="prefetch" href="css/style.css" as="style">
   <link rel="prefetch" href="sketch.js" as="script">
@@ -12,17 +15,39 @@
 </head>
 <body>
   <div class="scene-shell">
+    <!-- The main canvas renders the room; the second canvas draws the scrolling marquee. -->
     <canvas id="reception-canvas" width="1920" height="1080" aria-label="Veidentity reception display"></canvas>
     <canvas id="marquee-canvas" width="1920" height="1080" aria-hidden="true"></canvas>
+    <!-- Shared navigation: the logo opens IDNA, while the icons open About and Menu. -->
     <header class="reception-topbar" aria-label="IDNA navigation">
       <a class="reception-logo-link" href="https://quinn-dodoo.github.io/Spec2_SCP067_IDNA/landing/index.html" target="_blank" rel="noopener noreferrer" aria-label="Open the IDNA site">
-        <img src="assets/test-2/group-logo.png" alt="IDNA">
+        <img src="assets/test-2/logo-group.svg" alt="IDNA">
       </a>
-      <img class="reception-idna-buttons" src="assets/test-2/button-idna.png" alt="Menu, search, and information">
+      <div class="reception-actions">
+        <button class="topbar-icon-button site-info-trigger" type="button" aria-label="About this experience" aria-haspopup="dialog" aria-controls="site-info-dialog">
+          <img class="reception-info-button" src="assets/test-2/i-button.png" alt="">
+        </button>
+        <button class="topbar-icon-button reception-menu-button" type="button" aria-label="Menu">
+          <img src="assets/test-2/hamburger-button.png" alt="">
+        </button>
+      </div>
     </header>
+    <!-- The typed welcome appears after the page opens; Okay enables shelf interaction. -->
     <div id="reception-intro" class="reception-intro" role="status" aria-live="polite" hidden>
-      <p>Welcome to Reself! In here, we provide the DNA changing experience once in a lifetime! Please choose and drag 5 pieces that capture "you" the most into the purse next to me! And we’ll create a unique DNA identity inspired by your choices!</p>
+      <p>Welcome to RESELF! In here, we provide the DNA changing experience once in a lifetime! In our store, we’ll invent a new "YOU", an unique DNA identity inspired by your choices of items!</p>
+      <button id="reception-intro-help" class="reception-intro-help is-pending" type="button" aria-haspopup="dialog" aria-controls="site-info-dialog" disabled>How do I play?</button>
+      <button id="reception-intro-okay" class="reception-intro-okay is-pending" type="button" disabled>Okay</button>
     </div>
+    <!-- Menu actions are wired in reception.js. -->
+    <div id="reception-menu" class="reception-menu" hidden>
+      <section class="reception-menu-panel" role="dialog" aria-modal="true" aria-labelledby="reception-menu-title">
+        <h2 id="reception-menu-title" class="visually-hidden">Menu</h2>
+        <button id="menu-back-street" class="reception-menu-option" type="button">Back to the street</button>
+        <button id="menu-new-player" class="reception-menu-option" type="button">Reception</button>
+        <button id="menu-sound-toggle" class="reception-menu-option" type="button" aria-pressed="true">Sound on</button>
+      </section>
+    </div>
+    <!-- This dialog is shown after five items reach the purse. -->
     <div id="burst-chat-overlay" class="burst-chat-overlay" aria-hidden="true" hidden>
       <div class="burst-chat-card" role="dialog" aria-modal="true" aria-labelledby="burst-chat-message">
         <img class="burst-chat-frame" src="assets/test-2/frame-boxchat.png" alt="">
@@ -39,6 +64,9 @@
       </div>
     </div>
   </div>
+  <!-- Shared UI helpers load before the page-specific reception behavior. -->
+  <script src="ui-sounds.js"></script>
+  <script src="info-dialog.js"></script>
   <script src="reception.js"></script>
 </body>
 </html>

@@ -1,0 +1,221 @@
+/* Shared About dialog colors and responsive frame dimensions. */
+.site-info-dialog {
+  --info-frame: max(2px, .2083vw);
+  --info-gutter: 1.25vw;
+  --info-inset: var(--info-gutter);
+  --info-block: 2.5vw;
+  --info-purple: #7500ff;
+  --info-lime: #aaec00;
+  --info-pink: #ff00ba;
+  --info-gold: #ffce00;
+  --info-cream: #fffbea;
+  --info-ink: #421278;
+  --info-rule: #e9bfdc;
+  width: 79.375vw;
+  max-width: calc(100vw - 24px);
+  max-height: min(93dvh, 53vw);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  outline: var(--info-frame) solid var(--info-lime);
+  outline-offset: calc(var(--info-frame) * -1);
+  border-radius: max(15px, 1.146vw);
+  color: var(--info-ink);
+  background: var(--info-cream);
+  box-shadow: max(6px, .4167vw) max(6px, .4167vw) 0 var(--info-purple);
+  font-family: 'brittisans', sans-serif;
+  font-size: clamp(16px, 1.2vw, 28px);
+  line-height: 1.36;
+}
+
+/* Animate the dialog in and dim the page behind it. */
+.site-info-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: info-gate-in .23s ease-out;
+}
+
+@keyframes info-gate-in {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.site-info-dialog::backdrop {
+  background: #18062f44;
+  backdrop-filter: blur(.32vw);
+}
+
+/* Purple title bar and close button. */
+.info-canopy {
+  position: relative;
+  flex: none;
+  padding: max(10px, .625vw) var(--info-inset);
+  background: linear-gradient(#a155ff, var(--info-purple));
+  border-bottom: max(2px, .156vw) solid var(--info-lime);
+}
+
+.info-canopy h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .82em;
+  margin: 0;
+}
+
+.info-canopy h2 {
+  color: #fff;
+  font: 400 clamp(32px, 3vw, 68px)/1 'commonsans-regular', sans-serif;
+  letter-spacing: .08em;
+}
+
+.info-canopy h2::before,
+.info-canopy h2::after {
+  content: '';
+  width: .7em;
+  aspect-ratio: 1;
+  background: radial-gradient(white 20%, #e5ff44 62%);
+  clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
+}
+
+.info-close {
+  position: absolute;
+  right: var(--info-inset);
+  top: 50%;
+  translate: 0 -50%;
+  width: clamp(30px, 1.98vw, 52px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: max(2px, .104vw) solid white;
+  border-radius: 50%;
+  background: var(--info-pink);
+  color: white;
+  box-shadow: 0 0 0 max(2px, .12vw) #8a2aff, 0 0 0 max(5px, .3vw) var(--info-gold);
+}
+
+.info-close::before,
+.info-close::after {
+  content: '';
+  position: absolute;
+  left: 24%;
+  top: 46%;
+  width: 52%;
+  height: 9%;
+  border-radius: 8px;
+  background: currentColor;
+  rotate: 45deg;
+}
+.info-close::after { rotate: -45deg; }
+.info-close {
+  cursor: pointer;
+  transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.info-close:hover {
+  transform: scale(1.08);
+  background: #002cff;
+  box-shadow: 0 0 0 max(2px, .12vw) #8a2aff, 0 0 16px #b5e943;
+}
+.info-close:active { transform: scale(.96); }
+.info-close:focus-visible { outline: 2px solid white; outline-offset: max(6px, .4vw); }
+
+/* Scrollable two-column information body and numbered instructions. */
+.info-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--info-pink) #ffe6f6;
+}
+.info-scroll:focus-visible { outline: 2px solid var(--info-purple); outline-offset: -3px; }
+
+.info-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  column-gap: var(--info-gutter);
+  padding: 0 var(--info-inset);
+}
+.info-columns section { min-width: 0; padding: var(--info-block) 0; }
+.info-concept { position: relative; }
+.info-concept::after {
+  content: '';
+  position: absolute;
+  inset: 0 calc(var(--info-gutter) / -2 - .5px) 0 auto;
+  width: 1px;
+  background: var(--info-rule);
+}
+.info-columns h3 {
+  margin: 0 0 .7em;
+  color: var(--info-purple);
+  font: 1.5em/1.12 'commonsans-regular', sans-serif;
+}
+.info-columns strong { color: var(--info-purple); }
+.info-columns p,
+.info-play ol { margin: 0; }
+.info-columns p + p { margin-top: .9em; }
+.info-question {
+  color: var(--info-purple);
+  font: 1.95em/1.08 'commonsans-regular', sans-serif;
+  text-wrap: balance;
+}
+.info-question em { color: var(--info-pink); font-style: normal; }
+.info-play ol { padding: 0; list-style: none; counter-reset: info-step; }
+.info-play li {
+  position: relative;
+  padding-left: 2.4em;
+  counter-increment: info-step;
+}
+.info-play li + li { margin-top: .78em; }
+.info-play li::before {
+  content: counter(info-step);
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 1.82em;
+  aspect-ratio: 1;
+  padding-top: .17em;
+  border: max(2px, .12vw) solid var(--info-lime);
+  border-radius: 50%;
+  background: var(--info-purple);
+  color: white;
+  font: 1.05em/1 'commonsans-regular', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.info-play .info-nav {
+  margin-top: 1em;
+  padding-top: .82em;
+  border-top: 1px solid var(--info-rule);
+}
+.info-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .55em 1.2em;
+  padding: max(8px, .625vw) var(--info-inset);
+  border-top: max(2px, .104vw) solid var(--info-lime);
+  background: #e6ffa1;
+  color: #0e2af5;
+  font-size: max(14px, .88em);
+}
+.info-footer span:first-child {
+  color: #0e2af5;
+  font: 1.1em/1.2 'commonsans-regular', sans-serif;
+}
+
+/* Stack/reflow information for narrower viewports and reduce motion if requested. */
+@media (max-width: 1100px) {
+  .site-info-dialog { width: 92.5vw; max-height: 93dvh; }
+}
+@media (max-width: 760px) {
+  .site-info-dialog { width: calc(100vw - 24px); max-height: 93dvh; }
+  .info-columns { grid-template-columns: 1fr; column-gap: 0; }
+  .info-columns section { padding: 24px 0; }
+  .info-concept::after { display: none; }
+  .info-play { border-top: 1px solid var(--info-rule); }
+  .info-question { font-size: 1.6em; }
+  .info-footer { display: grid; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-info-dialog[open] { animation: none; }
+}
