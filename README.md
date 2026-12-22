@@ -1,6 +1,6 @@
 # IDNA — SCP 067
 
-An interactive shopping street exploring identity and consumption. Only the shared landing page and **The Serotonin Club** are implemented. The other four storefronts show Coming Soon until their owners upload their experiences.
+An interactive shopping street exploring identity and consumption. The shared landing page links to all five shops, each built by one team member.
 
 Public homepage: https://quinn-dodoo.github.io/Spec2_SCP067_IDNA/
 
@@ -14,20 +14,19 @@ landing/                   shared street, loading screen, movement and navigatio
   landing.js
   landing-config.js
 shops/
-  serotonin/               complete existing experience, local assets, tests, vendor library
-  wishify/                 README-only placeholder
-  reself/                  README-only placeholder
-  rainbow-electronics/     README-only placeholder
-  repercussions/           README-only placeholder
+  wishify/                 WISHIFY
+  reself/                  Reself
+  rainbow-electronics/     彩虹电器 - Rainbow Electronics
+  serotonin/               The Serotonin Club
+  repercussions/           Repercussions
 shared/                    shared fonts.css and fonts/
 edited-media/assets/       original SVG exports used by the street and Serotonin
 designed-sounds/           existing Serotonin audio and provenance
 docs/                      handoff, structure and verification notes
-CONTRIBUTING.md             team workflow and street return integration
 .nojekyll                  static GitHub Pages support
 ```
 
-SVG exports and audio remain in their original folders to avoid needless asset moves. Serotonin-specific runtime images, scripts, vendor files and licenses live inside `shops/serotonin/`. Both completed experiences use the same shared font files.
+SVG exports and audio remain in their original folders to avoid needless asset moves. Serotonin-specific runtime images, scripts, vendor files and licenses live inside `shops/serotonin/`. The shops share the font files in `shared/`.
 
 ## Owners
 
@@ -43,6 +42,6 @@ SVG exports and audio remain in their original folders to avoid needless asset m
 
 From the repository root, run `python3 -m http.server 8000`, then open http://localhost:8000/. No framework or build step is required. Root `index.html` redirects to `landing/index.html`. GitHub Pages uses **main**, **/(root)**; keep `.nojekyll`. A feature branch does not change the public site until reviewed and merged into main.
 
-All site paths are relative so they work beneath `/Spec2_SCP067_IDNA/`. Only Serotonin has an active URL in `landing/landing-config.js`. See [CONTRIBUTING.md](CONTRIBUTING.md) before uploading a shop or changing shared files.
+All site paths are relative so they work beneath `/Spec2_SCP067_IDNA/`. Each shop's storefront links to its `index.html` through `landing/landing-config.js`.
 
-Existing third-party attribution and licenses are preserved in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), `LICENSE` and `shops/serotonin/licenses/`.
+The team's code is under [LICENSE](LICENSE) (GPL-3.0), which lists every member's name and SID. Third-party licenses sit beside the files that use them: `shops/serotonin/licenses/`, `shops/rainbow-electronics/licenses/`, `shops/repercussions/vendor/LICENSE.txt` and `shops/wishify/assets/vision/`.

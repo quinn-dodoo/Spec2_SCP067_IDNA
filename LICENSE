@@ -19,8 +19,8 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 GNU General Public License below for more details.
 
 Each shop belongs to the member named beside it above. Third-party
-libraries, fonts and media keep their own licenses; see
-THIRD_PARTY_NOTICES.md and the license files inside each shop's folder.
+libraries, fonts and media keep their own licenses, which are kept in
+each shop's folder beside the files that use them.
 
                     GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
