@@ -8,11 +8,12 @@
   <link rel="icon" type="image/png" href="assets/test-2/logo-group.png?v=3">
   <link rel="stylesheet" href="css/gallery.css">
   <link rel="stylesheet" href="css/info-dialog.css">
+  <link rel="stylesheet" href="../../shared/ui.css?v=20261223">
 </head>
 <body>
   <!-- Shared logo, About control, and gallery-specific menu. -->
   <header class="gallery-topbar" aria-label="IDNA navigation">
-    <a class="gallery-logo-link" href="https://quinn-dodoo.github.io/Spec2_SCP067_IDNA/landing/index.html" target="_blank" rel="noopener noreferrer" aria-label="Open the IDNA site">
+    <a class="gallery-logo-link" href="../../landing/index.html#x=1308.90&amp;camera=414.31" aria-label="IDNA, back to the street">
       <img src="assets/test-2/logo-group.svg" alt="IDNA">
     </a>
     <div class="gallery-topbar-actions">
@@ -26,11 +27,11 @@
   </header>
   <!-- Menu links back to the identity or reception and controls ambience. -->
   <div id="gallery-menu" class="gallery-menu" hidden>
-    <section class="gallery-menu-panel" role="dialog" aria-modal="true" aria-labelledby="gallery-menu-title">
+    <section class="gallery-menu-panel idna-menu" role="dialog" aria-modal="true" aria-labelledby="gallery-menu-title">
       <h2 id="gallery-menu-title" class="visually-hidden">Menu</h2>
-      <a class="gallery-menu-option" href="mainpage.html">Back to your identity</a>
-      <a class="gallery-menu-option" href="index.html">Reception</a>
-      <button class="gallery-menu-option" id="gallery-sound-toggle" type="button" aria-pressed="true">Sound on</button>
+      <a class="gallery-menu-option idna-pill" href="mainpage.html">Back to your identity</a>
+      <a class="gallery-menu-option idna-pill" href="index.html">Reception</a>
+      <button class="gallery-menu-option idna-pill" id="gallery-sound-toggle" type="button" aria-pressed="true">Sound on</button>
     </section>
   </div>
   <!-- gallery.js inserts saved identity cards into the empty section below. -->
@@ -46,7 +47,7 @@
   <!-- Animated footer text is painted by gallery.js. -->
   <canvas id="gallery-marquee-canvas" width="1920" height="28" aria-hidden="true"></canvas>
   <dialog id="identity-preview" class="identity-preview" aria-labelledby="identity-preview-name">
-    <button id="identity-preview-close" class="identity-preview-close" type="button" aria-label="Close identity preview">×</button>
+    <button id="identity-preview-close" class="identity-preview-close idna-close" type="button" aria-label="Close identity preview">x</button>
     <p class="identity-preview-kicker">GENERATIVE IDENTITY</p>
     <h2 id="identity-preview-name"></h2>
     <p id="identity-preview-time" class="identity-preview-time"></p>

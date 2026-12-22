@@ -6,7 +6,7 @@ infoDialog.setAttribute('aria-labelledby', 'site-info-title');
 infoDialog.innerHTML = `
   <header class="info-canopy">
     <h2 id="site-info-title">RESELF</h2>
-    <button type="button" class="info-close" aria-label="Close experience information" autofocus></button>
+    <button type="button" class="info-close idna-close" aria-label="Close experience information" autofocus>x</button>
   </header>
   <div class="info-scroll" tabindex="0" role="region" aria-label="About Reself and how to play">
     <div class="info-columns">

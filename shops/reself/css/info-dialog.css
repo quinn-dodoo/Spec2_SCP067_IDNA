@@ -23,7 +23,7 @@
   border-radius: max(15px, 1.146vw);
   color: var(--info-ink);
   background: var(--info-cream);
-  box-shadow: max(6px, .4167vw) max(6px, .4167vw) 0 var(--info-purple);
+  box-shadow: none;
   font-family: 'brittisans', sans-serif;
   font-size: clamp(16px, 1.2vw, 28px);
   line-height: 1.36;
@@ -219,3 +219,7 @@
 @media (prefers-reduced-motion: reduce) {
   .site-info-dialog[open] { animation: none; }
 }
+
+/* Shared IDNA close button (../../shared/ui.css): 44px at 1920, no hover zoom. */
+.info-close.idna-close { --idna-close-size: clamp(30px, 2.29vw, 52px); }
+.info-close.idna-close:is(:hover, :active) { transform: none; }
