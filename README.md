@@ -33,10 +33,10 @@ SVG exports and audio remain in their original folders to avoid needless asset m
 | Shop | Member | Folder |
 | --- | --- | --- |
 | Wishify | Trần Thanh Tâm | `shops/wishify/` |
-| Reself | Nguyễn Thanh Hoài Anh | `shops/reself/` |
+| Reself | Phan Bảo Như Minh | `shops/reself/` |
 | 彩虹电器 - Rainbow Electronics | Đặng Trí Nhân | `shops/rainbow-electronics/` |
 | The Serotonin Club | Nguyễn Hoàng Quỳnh Anh | `shops/serotonin/` |
-| Repercussions | Phan Bảo Như Minh | `shops/repercussions/` |
+| Repercussions | Nguyễn Thanh Hoài Anh | `shops/repercussions/` |
 
 ## Preview and hosting
 
