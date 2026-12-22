@@ -12,6 +12,7 @@
  let receptionWalking=false,ambienceLoading,ambiencePending=false,ambienceToken=0;
  let nextScreenLag=0,lagRandom=makeSerotoninRandom(model.seed^0x43bf91),screenLagBeats=0;
  let cartPromptDismissed=false;
+ let noiseLoading,noisePending=false,noiseToken=0,nextAudioGlitch=0,distortionUntil=0,distortionPitch=1.2;
  let endingTimer=null,endingLast=0,endingRun=0,reflectionStarted=0,transitionStarted=0;
  const reflectionLines=['Do you really want these things,','or the version of yourself they promised?','Leave it in your cart overnight. See if you still want it tomorrow.'];
  const reflectionIds=['reflection-first','reflection-second','ending-support'];
@@ -25,7 +26,7 @@
  function resize(){const scale=Math.min(innerWidth/1920,innerHeight/1080);$('composition').style.transform=`scale(${scale})`;positionCartPrompt();}
  function setMotion(value){model.reduced=value;if(value){clearScreenLag();if(model.view==='reception'&&document.querySelector('.scene-piece'))settleReception();}$('composition').classList.toggle('reduced-motion',value);$('motion-toggle').setAttribute('aria-pressed',String(value));$('motion-toggle').textContent=value?'Reduced motion':'Reduce motion';if(model.phase==='ending'&&model.endingStage==='receipt')receiptArt.resume();}
  // Stop active clips and cancel pending scene audio when leaving or muting.
- function stopSound(name){if(!name||name==='ambience'){ambienceToken++;ambiencePending=false;}if(!name||name==='host'){hostToken++;hostMode=null;}for(const a of sounds)if(!name||a._name===name)a._dispose();}
+ function stopSound(name){if(!name||name==='noise'){noiseToken++;noisePending=false;nextAudioGlitch=0;distortionUntil=0;}if(!name||name==='ambience'){ambienceToken++;ambiencePending=false;}if(!name||name==='host'){hostToken++;hostMode=null;}for(const a of sounds)if(!name||a._name===name)a._dispose();}
  function stopAudio(){stopSound();}
  function play(name,level=.5,{duration=0,rate=1,loop=false,offset=0}={}){
   if(!soundEnabled||document.hidden||!cfg.sounds[name])return;
@@ -74,25 +75,31 @@
   finally{if(token===ambienceToken)ambiencePending=false;}
  }
  function syncSceneAudio(){
+  syncNoise();
   if(model.view==='reception'&&receptionWalking)play('walking',.7,{loop:true});else stopSound('walking');
   if(model.view==='ending'&&['transition','receipt'].includes(model.endingStage)){receiptAmbience();}else{stopSound('ambience');stopSound('blip');}
  }
  // Decode once and blend the loop boundary so the livestream has no restart gap.
  async function hostAudio(mode){
   if(!soundEnabled||document.hidden||hostBlocked||hostMode===mode)return;
-  if(location.protocol==='file:'){stopSound('host');play('host',mode==='live'?.4:.7,{loop:true,rate:mode==='live'?1.2:1});hostMode=mode;return;}
   stopSound('host');hostMode=mode;const token=hostToken;
   try{
    hostContext ||= new (window.AudioContext||window.webkitAudioContext)();
    hostContext.resume().catch(()=>{});
-   hostLoading ||= fetch(cfg.sounds.host).then(r=>{if(!r.ok)throw new Error('Host sound');return r.arrayBuffer();}).then(b=>hostContext.decodeAudioData(b)).then(blendLoop);
+   hostLoading ||= decodeSceneSound('host');
    hostBuffer=await hostLoading;
    if(token!==hostToken||!soundEnabled||document.hidden)return;
    if(hostContext.state!=='running'){hostMode=null;hostBlocked=true;return;}
    const source=hostContext.createBufferSource(),gain=hostContext.createGain();
    source.buffer=hostBuffer;source.loop=true;source.playbackRate.value=mode==='live'?1.2:1;
-   gain.gain.value=mode==='live'?.12:.21;source.connect(gain);gain.connect(hostContext.destination);
-   const clip={_name:'host',_dispose:()=>{source.stop();source.disconnect();gain.disconnect();sounds.delete(clip);}};
+   gain.gain.value=mode==='live'?.12:.21;
+   const dry=hostContext.createGain(),wet=hostContext.createGain(),shape=hostContext.createWaveShaper(),filter=hostContext.createBiquadFilter();
+   const curve=new Float32Array(4096);
+   for(let i=0;i<curve.length;i++){const x=i*2/(curve.length-1)-1;curve[i]=Math.round(Math.tanh(x*4)*24)/24*.42;}
+   shape.curve=curve;shape.oversample='2x';filter.type='lowpass';filter.frequency.value=1800;
+   dry.gain.value=1;wet.gain.value=0;
+   source.connect(dry);dry.connect(gain);source.connect(shape);shape.connect(filter);filter.connect(wet);wet.connect(gain);gain.connect(hostContext.destination);
+   const clip={_name:'host',gain,source,dry,wet,_dispose:()=>{source.stop();for(const node of [source,dry,wet,shape,filter,gain])node.disconnect();sounds.delete(clip);}};
    sounds.add(clip);source.start();
   }catch{if(token===hostToken){hostMode=null;hostLoading=null;}}
  }
@@ -102,6 +109,77 @@
   else if(model.playing&&model.phase==='active')hostAudio('live');
   else stopSound('host');
  }
+ // A small local bundle lets decoded audio work when index.html opens directly.
+ let localAudio;
+ async function decodeSceneSound(name){
+  let url=cfg.sounds[name];
+  if(location.protocol==='file:'){
+   localAudio ||= new Promise((resolve,reject)=>{
+    const script=document.createElement('script');script.src='assets/file-audio.js';
+    script.onload=()=>resolve(window.SEROTONIN_FILE_AUDIO);script.onerror=()=>reject(new Error('Local audio bundle'));
+    document.head.append(script);
+   });
+   url=(await localAudio)[name];
+  }
+  const response=await fetch(url);if(!response.ok)throw new Error('Scene audio');
+  return blendLoop(await hostContext.decodeAudioData(await response.arrayBuffer()));
+ }
+ // Noise rises with purchases; short pitch bends and a crushed voice fade back to clean speech.
+ function pressure(){return model.playing&&model.phase==='active'?Math.min(1,model.adds/cfg.threshold):0;}
+ async function startNoise(){
+  if(noisePending||[...sounds].some(a=>a._name==='noise'))return;
+  const token=noiseToken;noisePending=true;
+  try{
+   hostContext ||= new (window.AudioContext||window.webkitAudioContext)();
+   await hostContext.resume();
+   noiseLoading ||= decodeSceneSound('noise');
+   const buffer=await noiseLoading;
+   if(token!==noiseToken||!soundEnabled||document.hidden||!pressure()||hostContext.state!=='running')return;
+   const source=hostContext.createBufferSource(),gain=hostContext.createGain();
+   source.buffer=buffer;source.loop=true;gain.gain.value=0;source.connect(gain);gain.connect(hostContext.destination);
+   const clip={_name:'noise',gain,_dispose:()=>{source.stop();source.disconnect();gain.disconnect();sounds.delete(clip);}};
+   sounds.add(clip);source.start();
+  }catch{if(token===noiseToken)noiseLoading=null;}
+  finally{if(token===noiseToken)noisePending=false;}
+ }
+ function syncNoise(){
+  const amount=pressure(),now=performance.now();
+  if(!amount||!soundEnabled||document.hidden){stopSound('noise');return;}
+  startNoise();
+  if(amount>.18&&now>=nextAudioGlitch){
+   if(nextAudioGlitch){distortionUntil=now+300+Math.random()*450;distortionPitch=Math.random()<.5?.88+Math.random()*.16:1.35+Math.random()*.2;}
+   nextAudioGlitch=now+3000+Math.random()*3500;
+  }
+  const warped=now<distortionUntil;
+  for(const clip of sounds){
+   if(clip._name==='noise')clip.gain.gain.setTargetAtTime(.38*amount**1.2,hostContext.currentTime,.3);
+   if(clip._name==='host'&&hostMode==='live'&&clip.gain){
+    const time=hostContext.currentTime,mix=warped?.7:0;
+    clip.gain.gain.setTargetAtTime(.12*(1-.65*amount),time,.08);
+    clip.dry.gain.setTargetAtTime(1-mix,time,.045);clip.wet.gain.setTargetAtTime(mix,time,.045);
+    clip.source.playbackRate.setTargetAtTime(warped?distortionPitch:1.2,time,.07);
+   }
+  }
+ }
+ // Use Wishify's interface recordings and levels for shared controls.
+ const uiLevels={hover:.065,click:.155,confirm:.094,open:.076,close:.087,on:.122,off:.119};
+ let lastHover=0;
+ function uiSound(name,always=false){
+  if((!soundEnabled&&!always)||document.hidden)return;
+  if(name==='hover'){if(performance.now()-lastHover<70)return;lastHover=performance.now();}
+  stopSound('ui');
+  const file={on:'sound-on',off:'sound-off',open:'panel-open',close:'panel-close'}[name]||name,a=new Audio('../wishify/sounds/ui/ui-'+file+'.wav');
+  a._name='ui';a.volume=uiLevels[name];a._dispose=()=>{a.pause();sounds.delete(a);};
+  sounds.add(a);a.onended=a._dispose;a.onerror=a._dispose;a.play().catch(a._dispose);
+ }
+ document.addEventListener('pointerover',e=>{const b=e.target.closest('button');if(e.pointerType==='mouse'&&b&&!b.disabled&&!b.contains(e.relatedTarget)&&navigator.userActivation.hasBeenActive)uiSound('hover');});
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled||b.dataset.add||['confirm-checkout','settings-sound','settings-motion'].includes(b.id)||b.classList.contains('panel-close'))return;
+  if(b.id==='sound-toggle'){uiSound(soundEnabled?'on':'off',true);return;}
+  const kind=b.dataset.panel||b.id==='cart-toggle'?'open':/close|dismiss/.test(b.id)?'close':/watch-live|view-receipt|receipt-save|checkout/.test(b.id)?'confirm':'click';
+  uiSound(kind);
+ });
+ document.querySelectorAll('.club-panel').forEach(panel=>panel.addEventListener('close',()=>uiSound('close')));
  function announce(text){$('a11y-status').textContent=text;}
  function toast(text){if(toastTimer){clearTimeout(toastTimer);timers.delete(toastTimer);}$('toast').textContent=text;$('toast').hidden=false;toastTimer=schedule(()=>{$('toast').hidden=true;toastTimer=null;},2200);announce(text);}
  // Switch visible scenes without recreating the live canvas.
@@ -265,19 +343,20 @@
   $('composition').classList.remove('screen-lag');$('screen-lag-overlay').hidden=true;nextScreenLag=0;
  }
  function updateScreenLag(now=performance.now()){
-  if(model.adds<cfg.screenLagAt||model.reduced||!model.playing||model.phase!=='active'){clearScreenLag();return;}
+  if(!pressure()||model.reduced){clearScreenLag();return;}
   const root=$('composition');root.classList.add('screen-lag');$('screen-lag-overlay').hidden=false;
+  const strength=pressure();
+  root.style.setProperty('--lag-opacity',String(.27*strength));
   if(now<nextScreenLag)return;
-  const strength=Math.min(1,(model.adds-cfg.screenLagAt+1)/8),kick=lagRandom()>.3;
-  root.style.setProperty('--lag-x',`${kick?(lagRandom()-.5)*(7+strength*14):0}px`);
-  root.style.setProperty('--lag-y',`${kick?(lagRandom()-.5)*6:0}px`);
-  root.style.setProperty('--lag-skew',`${kick?(lagRandom()-.5)*.7:0}deg`);
-  root.style.setProperty('--lag-shift',`${kick?(lagRandom()-.5)*35:0}deg`);
+  const kick=lagRandom()<strength*.7;
+  root.style.setProperty('--lag-x',`${kick?(lagRandom()-.5)*(strength*21):0}px`);
+  root.style.setProperty('--lag-y',`${kick?(lagRandom()-.5)*6*strength:0}px`);
+  root.style.setProperty('--lag-skew',`${kick?(lagRandom()-.5)*.7*strength:0}deg`);
+  root.style.setProperty('--lag-shift',`${kick?(lagRandom()-.5)*35*strength:0}deg`);
   root.style.setProperty('--lag-slice',`${Math.floor(lagRandom()*95)}%`);
-  root.style.setProperty('--lag-opacity',String(kick?.13+strength*.14:.035));
   nextScreenLag=now+100+lagRandom()*(450-strength*230);screenLagBeats++;
  }
- function addToCart(id,source){const p=getProduct(id);if(!p||p.soldOut||model.phase!=='active'||model.breakdownPending)return false;cart.set(id,(cart.get(id)||0)+1);model.adds++;satisfaction.add();updateScreenLag();showAddBanner();$('signal-meter').textContent=model.adds<5?'LIVE':model.adds<10?'SIGNAL UNSTABLE':'SIGNAL FADING';model.imprints.push(SerotoninPrint.stamp(p,model.adds,model.seed,model.elapsed));checkoutPhase='cart';updateBadge();play('add',.7);fly(source);announce(`${p.name} added. ${cartCount()} items in your cart.`);if(!$('cart-drawer').hidden)renderCart();return true;}
+ function addToCart(id,source){const p=getProduct(id);if(!p||p.soldOut||model.phase!=='active'||model.breakdownPending)return false;cart.set(id,(cart.get(id)||0)+1);model.adds++;satisfaction.add();updateScreenLag();syncNoise();showAddBanner();$('signal-meter').textContent=model.adds<5?'LIVE':model.adds<10?'SIGNAL UNSTABLE':'SIGNAL FADING';model.imprints.push(SerotoninPrint.stamp(p,model.adds,model.seed,model.elapsed));checkoutPhase='cart';updateBadge();play('add',.7);fly(source);announce(`${p.name} added. ${cartCount()} items in your cart.`);if(!$('cart-drawer').hidden)renderCart();return true;}
  // Freeze purchased lines and split the voucher discount without losing rounding đồng.
  function confirmPurchase(){
   if(checkoutPhase!=='review'||!cart.size||model.breakdownPending)return;
@@ -393,6 +472,6 @@
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAudio();artwork?.stop();receiptArt.suspend();}else if(model.phase==='ending'&&(model.endingStage==='receipt'||model.endingStage==='transition')){receiptArt.resume();}else if(model.playing){lastTick=performance.now();artwork?.start();}if(!document.hidden)syncHostSound();});
  window.addEventListener('pagehide',()=>{stopEndingSequence();receiptArt.stop();pauseSession();clearScheduled();});window.addEventListener('resize',resize);window.addEventListener('serotonin:enter',e=>newVisit(e.detail||{}));
  // Expose entry, exit and read-only snapshots for the landing page and browser checks.
- window.Serotonin={enter:newVisit,exit:leaveShop,getState:()=>({...model,purchaseHistory:model.purchaseHistory.map(s=>({...s})),orders:model.orders.map(o=>({...o,lines:o.lines.map(s=>({...s}))})),satisfaction:satisfaction.state,screenLag:{active:$('composition').classList.contains('screen-lag'),beats:screenLagBeats,startsAt:cfg.screenLagAt},endingTimerActive:!!endingTimer,imprints:model.imprints.map(s=>({...s})),receiptArtwork:receiptArt.state,cart:Object.fromEntries(cart),cartCount:cartCount(),subtotal:subtotal(),chat:historyMessages.map(m=>({...m})),checkoutPhase,timers:timers.size,tickerActive:!!ticker,playingAudio:sounds.size,frames:artwork?.frames,fps:artwork?.fps,ready:!!artwork,artworkLayout:artwork?.layout,catalogue:catalogue.state})};
+ window.Serotonin={enter:newVisit,exit:leaveShop,getState:()=>({...model,purchaseHistory:model.purchaseHistory.map(s=>({...s})),orders:model.orders.map(o=>({...o,lines:o.lines.map(s=>({...s}))})),satisfaction:satisfaction.state,screenLag:{active:$('composition').classList.contains('screen-lag'),beats:screenLagBeats,startsAt:1,strength:pressure()},endingTimerActive:!!endingTimer,imprints:model.imprints.map(s=>({...s})),receiptArtwork:receiptArt.state,cart:Object.fromEntries(cart),cartCount:cartCount(),subtotal:subtotal(),chat:historyMessages.map(m=>({...m})),checkoutPhase,timers:timers.size,tickerActive:!!ticker,playingAudio:sounds.size,audio:[...sounds].map(a=>({name:a._name,level:a.gain?.gain.value??a.volume,rate:a.source?.playbackRate.value,distortion:a.wet?.gain.value})),frames:artwork?.frames,fps:artwork?.fps,ready:!!artwork,artworkLayout:artwork?.layout,catalogue:catalogue.state})};
  satisfaction.reset();setMotion(model.reduced);resize();renderGrid();updateBadge();reception('replace');
 })();

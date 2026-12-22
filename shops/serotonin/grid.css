@@ -49,7 +49,7 @@
 .product-grid::-webkit-scrollbar{display:none}
 
 /* Keep sale ribbons and keyboard focus inside each grid tile's bounds. */
-.product-card .discount{left:4px;top:20px;width:112px;transform:rotate(-20deg)}
+.product-card .discount{left:4px;top:20px;width:180px;height:44px;font-size:25px;transform:rotate(-25deg)}
 .product-card.highlight{outline-offset:-8px}
 .product-card h2{font-size:30px}
 .product-card .round-plus:focus-visible{outline-offset:0}
@@ -141,3 +141,7 @@ body:not([data-view=live]):not([data-view=shop]) .header-right{grid-column:11 / 
 /* Scale the laptop and its screen content together below the 72px header. */
 .reflection-device{position:absolute;inset:96px 0 auto;height:1080px;transform:scale(.84);transform-origin:50% 0}
 .reflection-device>.signal-pill{position:absolute;left:50%;transform:translateX(-50%);top:205px;padding:9px 25px;font:30px var(--heading);color:#c8ff00;border-radius:40px;box-shadow:inset 0 8px 12px #ffffff88,inset 0 -7px 10px #ffffff88}
+
+/* Match the exit control to the other circular toolbar buttons. */
+.header .close-button,.panel-close,#close-cart{width:52px;height:52px;border-radius:50%;background:linear-gradient(#faffed,#b7e44a 80%);color:white;font:38px/1 Commonsans,sans-serif;display:grid;place-items:center;padding:0;flex-shrink:0}
+#screen-lag-overlay{transition:opacity .4s linear}

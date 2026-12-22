@@ -12,7 +12,7 @@ window.createSerotoninReceipt = function (model, onDissolve = () => {}) {
   let images = {}, prints = {}, endpoints = {}, tongue, tonguePrint, photoKeys = new Set(), seed = 1, total = 0, units = 0;
   let rnd, bg, colours, paletteName, moves = 0, seen = new Set(), backgroundInstances = 0;
   const dissolved = new Set(), masks = {};
-  let dissolves = [];
+  let dissolves = [], stillObjects = [];
   const range = (a, b) => a + (b - a) * rnd();
   function shuffle(values) {
     const a = [...values];
@@ -127,36 +127,44 @@ window.createSerotoninReceipt = function (model, onDissolve = () => {}) {
     c.font = 'bold 18px Britti'; c.fillText(`${fmt(s.lineTotal)} VND${s.discount ? ' · voucher applied' : ''}`, o.x, top + 50, labelWidth - 12);
     c.restore();
   }
-  // Clicked cutouts break into coloured print dots and drifting rectangular patches.
+  // A clicked cutout splits into smaller square cells, then returns elsewhere.
   function dissolve(o) {
     if (!active || model.endingStage !== 'receipt' || dissolved.has(o.line.key)) return;
     dissolved.add(o.line.key); onDissolve();
-    if (!model.reduced) {
-      const mask = masks[o.line.id], dots = [], inks = [colours.pink, colours.blue, colours.green, colours.yellow, '#ffffff'];
-      for (let y = 0; y < o.h; y += 5) for (let x = 0; x < o.w; x += 5) {
-        const mx = Math.min(79, Math.floor(x / o.w * 80)), my = Math.min(79, Math.floor(y / o.h * 80));
-        if (mask[(my * 80 + mx) * 4 + 3] < 30) continue;
-        const block = Math.floor(x / 35) + Math.floor(y / 28) * 11;
-        dots.push({x:o.x-o.w/2+x,y:o.y-o.h/2+y,dx:Math.sin(block*4.7)*95,dy:Math.cos(block*2.3)*65,ink:inks[block%inks.length],delay:Math.random()*.22});
-      }
-      dissolves.push({key:o.line.key,start:performance.now(),dots});
-    }
-    document.getElementById('a11y-status').textContent = o.line.name + ' dissolved. Your purchase remains on the receipt.';
+    dissolves.push({key:o.line.key, object:o, start:performance.now(), x:o.x-o.w/2, y:o.y-o.h/2, w:o.w, h:o.h});
+    document.getElementById('a11y-status').textContent = o.line.name + ' is moving to another spot.';
     sketch.loop(); sketch.redraw();
   }
   function drawDissolves(c) {
-    const now = performance.now(); dissolves = dissolves.filter(d => now-d.start < 1400);
+    const now = performance.now(), duration = model.reduced ? 180 : 1700;
     c.save();
-    for (const d of dissolves) for (const dot of d.dots) {
-      const t = Math.max(0, Math.min(1, (now-d.start)/1400-dot.delay));
-      c.globalAlpha = (1-t)**1.4; c.fillStyle = dot.ink;
-      const x=dot.x+dot.dx*t, y=dot.y+dot.dy*t;
-      c.fillRect(x,y,4+10*Math.sin(t*Math.PI),3);
-      c.fillStyle='#ffffff';c.fillRect(x,y,1,1);
-    }
+    dissolves = dissolves.filter(d => {
+      const t = Math.min(1, (now-d.start)/duration);
+      if (t === 1) {
+        locate(d.object, visibleObjects().filter(o=>o!==d.object));
+        d.object.showAt=time; d.object.next=time+900;
+        dissolved.delete(d.key);
+        for(const p of pointers){p.visible=true;p.showAt=time;p.changeAt=time+500;}
+        return false;
+      }
+      if(model.reduced)return true;
+      const mask=masks[d.object.line.id], inks=[colours.pink,colours.blue,colours.green,colours.yellow,'#ffffff'];
+      const size=[40,20,10,5,2.5][Math.min(4,Math.floor(t*5))];
+      for(let y=0;y<d.h;y+=size)for(let x=0;x<d.w;x+=size){
+        const mx=Math.min(79,Math.floor((x+size/2)/d.w*80)),my=Math.min(79,Math.floor((y+size/2)/d.h*80));
+        if(mask[(my*80+mx)*4+3]<30)continue;
+        const noise=(Math.sin(x*12.9898+y*78.233)*43758.5453)%1;
+        if(t>.65&&Math.abs(noise)<(t-.65)/.35)continue;
+        const block=Math.floor(x/40)+Math.floor(y/40)*13, drift=Math.max(0,t-.35)*28;
+        c.globalAlpha=Math.min(1,(1-t)*3);
+        c.fillStyle=inks[(block+Math.floor(x/size)+Math.floor(y/size))%inks.length];
+        c.fillRect(d.x+x+Math.sin(block*4.7)*drift,d.y+y+Math.cos(block*2.3)*drift,size*.82,size*.82);
+      }
+      return true;
+    });
     c.restore();
   }
-  function visibleObjects() { return model.reduced ? exportObjects() : objects; }
+  function visibleObjects() { return model.reduced ? stillObjects : objects; }
   function hitObject(x,y) {
     return visibleObjects().slice().reverse().find(o => {
       if (dissolved.has(o.line.key) || (!model.reduced && time<o.showAt)) return false;
@@ -200,21 +208,24 @@ window.createSerotoninReceipt = function (model, onDissolve = () => {}) {
     if (!bg || !tonguePrint) return;
     // Saving never advances animation/randomness. Background remains internally generative in draw().
     bg.draw(c, W, H, all || model.reduced || paused ? bg.lastPaint ?? 0 : time);
-    const list = all || model.reduced ? exportObjects() : objects;
-    for (const o of list) if (all || !dissolved.has(o.line.key)) drawObject(c, o, all || model.reduced);
+    const list = all ? exportObjects() : visibleObjects();
     if (!all) drawDissolves(c);
+    for (const o of list) if (all || !dissolved.has(o.line.key)) drawObject(c, o, all || model.reduced);
     c.save();
     c.translate(pose.x, pose.y); c.rotate(tongueAngle());
     c.drawImage(tonguePrint, -pose.w / 2, -pose.h / 2, pose.w, pose.h); c.restore();
-    if (all || model.reduced) for (const o of list) if (all || !dissolved.has(o.line.key)) drawPointer(c, o.pointer, o, true);
-    else for (const p of pointers) drawPointer(c, p, objects[p.objectIndex]);
+    if (all || model.reduced) {
+      for (const o of list) if (all || !dissolved.has(o.line.key)) drawPointer(c, o.pointer, o, true);
+    } else {
+      for (const p of pointers) drawPointer(c, p, objects[p.objectIndex]);
+    }
     // Receipt labels sit above other side cutouts so a jumping image cannot erase a price.
     for (const o of list) if (all || !dissolved.has(o.line.key)) drawLabel(c, o, all || model.reduced);
     // Functional receipt framing only. Intentionally no SerotoninPrint.headline / TASTE typography.
     c.save(); c.fillStyle = colours.purple; c.fillRect(0, 0, W, 68); c.fillRect(0, 1000, W, 80);
     c.fillStyle = colours.cream; c.font = '31px Commonsans'; c.fillText('Your receipt', 72, 44);
     c.textAlign = 'right'; c.font = '21px Britti'; c.fillText(`${model.orders.length} ${model.orders.length === 1 ? 'order' : 'orders'} · ${units} ${units === 1 ? 'item' : 'items'} · ${fmt(total)} VND`, 1848, 43);
-    c.textAlign = 'left'; c.font = '21px Britti'; c.fillText('Click an item to let it dissolve.', 72, 1048);
+    c.textAlign = 'left'; c.font = '21px Britti'; c.fillText('Click an item. It dissolves, then returns elsewhere.', 72, 1048);
     if (!ledger.length) {
       c.fillStyle = colours.cream; c.fillRect(65, 370, 470, 190); c.fillStyle = colours.purple;
       c.font = '32px Commonsans'; c.fillText('No confirmed purchases.', 88, 418);
@@ -225,7 +236,7 @@ window.createSerotoninReceipt = function (model, onDissolve = () => {}) {
   // Release cached canvases when a visit ends or a new receipt starts.
   function clearResources() {
     bg?.dispose(); bg = null; tonguePrint = null; tongue = null;
-    photoKeys.clear(); dissolved.clear(); dissolves=[]; for (const key of Object.keys(masks)) delete masks[key];
+    photoKeys.clear(); dissolved.clear(); dissolves=[]; stillObjects=[]; for (const key of Object.keys(masks)) delete masks[key];
     for (const pair of Object.values(prints)) for (const c of Object.values(pair)) { c.width = c.height = 0; }
     images = {}; prints = {}; endpoints = {}; objects = []; pointers = []; seen.clear();
   }
@@ -262,20 +273,21 @@ window.createSerotoninReceipt = function (model, onDissolve = () => {}) {
       for (let i = 0; i < Math.min(8, ledger.length); i++) {
         const o = { line: nextLine(objects) }; locate(o, objects); o.showAt = 0; objects.push(o); pointers.push(newPointer(i));
       }
+      stillObjects = exportObjects();
       loaded = true; if (!defer) this.reveal();
     },
     reveal() { if (!loaded) return; active = true; last = performance.now(); if (ready) { sketch.loop(); sketch.redraw(); } },
     stop() { run++; active = loaded = false; sketch.noLoop(); clearResources(); ledger = []; order = []; },
     suspend() { sketch.noLoop(); },
     resume() { if (active && loaded) { last = performance.now(); sketch.loop(); sketch.redraw(); } },
-    toggle() { paused = !paused; if(paused)objects.forEach(o=>{o.showAt=Math.min(o.showAt,time);}); last = performance.now(); if (active) { sketch.loop(); sketch.redraw(); } return paused; },
+    toggle() { paused = !paused; if(paused){objects.forEach(o=>{o.showAt=Math.min(o.showAt,time);});pointers.forEach(p=>{p.visible=true;p.showAt=time;});} last = performance.now(); if (active) { sketch.loop(); sketch.redraw(); } return paused; },
     save() {
       if (!loaded) return; const out = surface(W, H); render(out.getContext('2d'), true);
       out.toBlob(blob => { if (!blob) return; const a = document.createElement('a'), url = URL.createObjectURL(blob); a.href = url; a.download = `serotonin-purchases-${seed.toString(16)}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); });
     },
     get state() {
       return { active, loaded, paused, time, seed, total, units, dissolved:[...dissolved], dissolving:dissolves.length, frames: sketch.frameCount, fps: Math.round(sketch.frameRate()),
-        lines: ledger.map(s => ({ ...s })), objects: objects.map(o => ({ id: o.line.id, key: o.line.key, x: o.x, y: o.y, w: o.w, h: o.h, visible: time >= o.showAt && !dissolved.has(o.line.key) })),
+        lines: ledger.map(s => ({ ...s })), objects: visibleObjects().map(o => ({ id: o.line.id, key: o.line.key, x: o.x, y: o.y, w: o.w, h: o.h, visible: time >= o.showAt && !dissolved.has(o.line.key) })),
         pointers: pointers.map(p => ({ ...p, anchor: { ...p.anchor } })), tongue: !!tonguePrint, tongueTreatment: 'original photo', tongueAngle: tongueAngle(), pointerColour: colours?.yellow,
         productTreatments: ledger.map(s => ({ key: s.key, id: s.id, treatment: photoKeys.has(s.key) ? 'original' : `${paletteName} halftone` })), cachedTongues: 0,
         background: bg?.mode, backgroundSeed: bg?.seed, backgroundBeat: bg?.beat, backgroundInstances, palette: paletteName, paletteBase: bg?.palette.base, backgroundInks: bg?.palette.inks.slice(),
