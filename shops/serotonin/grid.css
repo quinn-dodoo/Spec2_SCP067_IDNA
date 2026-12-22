@@ -145,3 +145,6 @@ body:not([data-view=live]):not([data-view=shop]) .header-right{grid-column:11 / 
 /* Match the exit control to the other circular toolbar buttons. */
 .header .close-button,.panel-close,#close-cart{width:52px;height:52px;border-radius:50%;background:linear-gradient(#faffed,#b7e44a 80%);color:white;font:38px/1 Commonsans,sans-serif;display:grid;place-items:center;padding:0;flex-shrink:0}
 #screen-lag-overlay{transition:opacity .4s linear}
+
+/* Catalogue images split and soften briefly with the shared signal pressure. */
+.screen-lag #product-grid .product-art{filter:blur(var(--lag-blur,0px)) drop-shadow(var(--lag-rgb,0px) 0 #ff00ba) drop-shadow(calc(-1 * var(--lag-rgb,0px)) 0 #00ffff);transform:translateX(var(--lag-rgb,0px))}

@@ -14,8 +14,8 @@ assert.equal((await state()).screenLag.strength,0);assert.ok(!(await state()).au
 let levels=[];
 for(let n=1;n<=15;n++){
  await p.evaluate(n=>{const buttons=[...document.querySelectorAll('#product-grid [data-add]')];buttons[(n-1)%3].click()},n);
- if([1,5,10,15].includes(n)){
-  await p.waitForTimeout(900);let s=await state();assert.equal(s.screenLag.strength,n/15);assert.ok(s.screenLag.active);assert.equal(s.audio.filter(a=>a.name==='noise').length,1);levels.push(s.audio.find(a=>a.name==='noise').level);
+ if([1,3,4,5,10,15].includes(n)){
+  await p.waitForTimeout(2500);let s=await state();const target=n<4?0:Math.min(.55,.08+(n-4)*(.47/11));assert.ok(Math.abs(s.screenLag.strength-target)<.015);assert.equal(s.screenLag.active,n>=4);assert.equal(s.audio.filter(a=>a.name==='noise').length,n>=4?1:0);if(n>=4)levels.push(s.audio.find(a=>a.name==='noise').level);
  }
  if(n===1)await p.screenshot({path:'/tmp/serotonin-shop-first-add.png'});
 }

@@ -7,7 +7,7 @@ window.SEROTONIN_CONFIG = {
   // Shared IDNA landing page; return coordinates are restored below.
   streetUrl:'../../landing/index.html',
   receptionLine:'We’re closing the shop for our Mega Live Sale! We’ve got loads of deals on our livestream. Want to check it out?',
-  sounds:{noise:'sounds/noise.wav',blip:'sounds/receipt-blip.wav',host:'sounds/host-barking.wav',typing:'sounds/words-typing.wav',add:'sounds/add-to-cart.wav',confirm:'sounds/chot-don.wav',walking:'sounds/walking.wav',ambience:'sounds/receipt-ambience.wav'},
+  sounds:{receptionMusic:'sounds/serotonin-reception-bgm.wav',liveMusic:'sounds/serotonin-bgm.wav',swoosh:'sounds/swoosh.wav',pop:'sounds/pop.wav',beep:'sounds/beep.wav',lost:'sounds/connection-lost.wav',noise:'sounds/noise.wav',blip:'sounds/receipt-blip.wav',host:'sounds/host-barking.wav',typing:'sounds/words-typing.wav',add:'sounds/add-to-cart.wav',confirm:'sounds/chot-don.wav',walking:'sounds/walking.wav',ambience:'sounds/receipt-ambience.wav'},
   // Prices are fictional VND values based on the Illustrator layouts. A product has one price across both views.
   products:[
     {id:'shoes',name:'Boo Shoes',tagline:'Boo Shoes on sale!',price:400000,oldPrice:500000,sale:20,image:'IMG_0477',soldOut:false},

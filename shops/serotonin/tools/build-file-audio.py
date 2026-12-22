@@ -1,4 +1,4 @@
-# Bundle the two decoded loops for direct file:// playback.
+# Bundle decoded scene loops for direct file:// playback.
 import base64, json
 from pathlib import Path
 shop = Path(__file__).resolve().parents[1]

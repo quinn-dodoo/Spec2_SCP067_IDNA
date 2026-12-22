@@ -80,7 +80,7 @@ window.createSerotoninArtwork = async function(model) {
   }
   function updateGlitch(now,I){if(now<nextGlitch)return;nextGlitch=now+140+rnd()*220;strips=[];for(let i=0;i<Math.ceil(I*8);i++)strips.push({y:rnd()*1050,h:8+rnd()*50,x:(rnd()-.5)*I*170});if(rnd()<I*.6)freezeUntil=now+I*(80+rnd()*400);noise.loadPixels();for(let i=0;i<noise.pixels.length;i+=4){let v=60+rnd()*120;noise.pixels[i]=v+20;noise.pixels[i+1]=v;noise.pixels[i+2]=v+25;noise.pixels[i+3]=255;}noise.updatePixels();}
   p.draw=()=>{
-   if(!ready||!model.playing)return;if(seed!==model.seed)reset();const now=performance.now(),I=Math.min(1,model.adds/cfg.threshold),t=model.elapsed/1000;
+   if(!ready||!model.playing)return;if(seed!==model.seed)reset();const now=performance.now(),I=model.signalPressure||0,t=model.elapsed/1000;
    if(!model.reduced)updateGlitch(now,I);else if(nextGlitch===0){updateGlitch(now,I);nextGlitch=Infinity;}
    if(model.view==='shop')paintGlitter(model.reduced?0:t);
    if(now>freezeUntil||I===0||model.reduced)renderScene(t);
@@ -94,5 +94,5 @@ window.createSerotoninArtwork = async function(model) {
    if(model.phase==='failure'){p.tint(255,220);p.image(noise,0,0,1920,1080);p.noTint();}
   };
  });
- return{start(){if(ready)sketch.loop();},stop(){sketch.noLoop();trail=[];},get frames(){return sketch.frameCount;},get fps(){return sketch.frameRate();},get layout(){return{glitchIntensity:Math.min(1,model.adds/cfg.threshold),host:{...hostLayout},hostMotion:{...hostMotion},treatment:'TASTE halftone / slap banners / stepped typography',liveConnectors:0,bannerEntryMs:170,pivot:{...pivot},angle,textureSize:texture?.width,sequinCount:sequins.length,backgroundLayers:1,dotGrowth:'continuous radial',promotion:plan?{...plan,nodes:plan.nodes.map(n=>({...n})),mini:plan.mini.map(m=>({...m})),nextRemix}:null};}};
+ return{start(){if(ready)sketch.loop();},stop(){sketch.noLoop();trail=[];},get frames(){return sketch.frameCount;},get fps(){return sketch.frameRate();},get layout(){return{glitchIntensity:model.signalPressure||0,host:{...hostLayout},hostMotion:{...hostMotion},treatment:'TASTE halftone / slap banners / stepped typography',liveConnectors:0,bannerEntryMs:170,pivot:{...pivot},angle,textureSize:texture?.width,sequinCount:sequins.length,backgroundLayers:1,dotGrowth:'continuous radial',promotion:plan?{...plan,nodes:plan.nodes.map(n=>({...n})),mini:plan.mini.map(m=>({...m})),nextRemix}:null};}};
 };
