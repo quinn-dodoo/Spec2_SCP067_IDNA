@@ -1,3 +1,5 @@
+/* WISHIFY by Tran Thanh Tam. Written with AI assistance (Claude) for code, mathematics and physics;
+   all AI output was reviewed and edited by Tran Thanh Tam. */
 /* WISHIFY — bottle states, paper-thin vector ornaments and the wish reveal. */
 .perfume.is-hot, .perfume.is-holding, .perfume.is-locked { z-index: 4; }
 .boutique[data-react] .perfume:not(.is-hot, .is-holding, .is-locked, :disabled) { opacity: .54; }
