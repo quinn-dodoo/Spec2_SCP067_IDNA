@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1066 245" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="bevel" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="5%" stop-color="#edf7d1"/>
+      <stop offset="10%" stop-color="#def2ae"/>
+      <stop offset="15%" stop-color="#d2ed92"/>
+      <stop offset="20%" stop-color="#c8e979"/>
+      <stop offset="25%" stop-color="#c0e767"/>
+      <stop offset="30%" stop-color="#bbe45c"/>
+      <stop offset="35%" stop-color="#b8e352"/>
+      <stop offset="40%" stop-color="#b6e24e"/>
+      <stop offset="45%" stop-color="#b5e24b"/>
+      <stop offset="50%" stop-color="#b5e24b"/>
+      <stop offset="55%" stop-color="#b5e24d"/>
+      <stop offset="60%" stop-color="#b7e34f"/>
+      <stop offset="65%" stop-color="#b9e455"/>
+      <stop offset="70%" stop-color="#bde55e"/>
+      <stop offset="75%" stop-color="#c3e76c"/>
+      <stop offset="80%" stop-color="#caea7f"/>
+      <stop offset="85%" stop-color="#d4ee99"/>
+      <stop offset="90%" stop-color="#e1f3b4"/>
+      <stop offset="95%" stop-color="#eef8d6"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1066" height="245" fill="url(#bevel)"/>
+</svg>

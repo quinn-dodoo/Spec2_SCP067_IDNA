@@ -1,0 +1,312 @@
+body[data-scene="artwork"] #reception { display: none; }
+body[data-scene="zoom"] #stage { overflow: hidden; pointer-events: none; }
+body[data-scene="zoom"] #signal, body[data-scene="zoom"] .play { opacity: 0; }
+
+body {
+  --lime: #b7e44a;
+  --violet: #5700ff;
+  --pink: #ff00c3;
+  --yellow: #ffce00;
+  --blue: #002bff;
+  --display: Commonsans, Britti, Arial, sans-serif;
+  --body: Britti, Arial, sans-serif;
+  --desk: clamp(96px, 20dvh, 16vw);
+  --bar: clamp(54px, 4.9vw, 10dvh);
+  --room: calc(100dvh - var(--desk) - var(--bar));
+  --margin: 3.75vw;
+  --disc: min(10vw, calc(.7 * var(--bar)));
+  font-family: var(--body);
+}
+#reception {
+  position: fixed;
+  inset: var(--bar) 0 0;
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+  background: white;
+  color: var(--violet);
+}
+#reception button, .toolbar button, .tray button {
+  border: none;
+  padding: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#reception button:focus-visible, .toolbar :focus-visible, .tray button:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+.toolbar {
+  background: var(--violet);
+  height: var(--bar);
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: min(2vw, calc(.27 * var(--disc)));
+  padding: 0 var(--margin);
+}
+/* Separate the blue TV picture from the equally bright violet toolbar. */
+body[data-scene="artwork"] .toolbar { box-shadow: 0 2px 0 var(--lime); }
+.sign, .toolbar .to-reception { display: inline-flex; align-items: center; }
+.sign { height: 85%; margin-right: auto; }
+.sign img { display: block; height: 100%; width: auto; }
+.sign:hover { scale: 1.035; }
+.toolbar .to-reception {
+  color: var(--violet);
+  background: var(--lime);
+  padding: .43em .92em;
+  font: 400 clamp(16px, 1.5vw, 26px)/1.15 var(--display);
+  border-radius: 3em;
+  gap: .35em;
+}
+.to-reception svg { width: 1em; }
+.toolbar .to-reception:hover { background: white; }
+.toolbar .to-reception:active { translate: 0 2px; }
+body[data-scene="reception"] .to-reception,
+body:not([data-scene="reception"]) :is(.watch, #replay) { display: none; }
+#product-status { margin-block: 0 .52em; text-align: center; font-size: .93em; }
+@media (max-width: 540px) {
+  .toolbar { padding: 0 2.25vw; gap: 1.3vw; }
+  .sign { height: min(75%,10vw); }
+  .toolbar .to-reception { font-size: clamp(13px, 3.65vw, 16px); padding: .55em .64em; }
+  .toolbar .to-reception svg { display: none; }
+}
+.tool { position: relative; width: var(--disc); aspect-ratio: 1; border-radius: 50%; flex-shrink: 0; }
+.toolbar .tool { background: linear-gradient(white, var(--lime) 71%); }
+.tool img { display: block; width: 100%; }
+.tool:hover { transform: translateY(-2px); }
+.tray {
+  position: fixed;
+  inset: calc(var(--bar) + 7px) 3vw auto auto;
+  margin: 0;
+  width: min(21rem, 92vw);
+  max-height: 72dvh;
+  overflow: auto;
+  border: 2px solid var(--violet);
+  background: #fffbea;
+  color: #421278;
+  padding: .94rem;
+  border-radius: 1.25rem;
+  box-shadow: 4px 5px 0 var(--violet);
+  font: 1rem/1.35 var(--body);
+}
+.tray p { margin: .5rem 0; }
+.tray:popover-open { display: grid; gap: .5rem; }
+.tray button {
+  font: 400 1.25rem/1.12 var(--display);
+  padding: .5em 1.2em;
+  border-radius: 3em;
+  background: var(--violet);
+  border: .18em solid var(--lime);
+  color: white;
+}
+.tray button:hover { background: var(--lime); color: #5600cf; }
+
+.wall {
+  position: absolute;
+  inset: 0 0 var(--desk);
+  background: linear-gradient(#c7ee65, var(--lime) 28%, #98edbb 56%, #399ac8 79%, #2275c6);
+}
+#beads {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.shop {
+  position: absolute;
+  left: 50%;
+  bottom: var(--desk);
+  transform: translateX(-50%);
+  width: min(100vw, calc(2.5 * var(--room)));
+  height: var(--room);
+  container-type: inline-size;
+  z-index: 1;
+  /* Let the folded hands reach the counter, but mask the entrance below it. */
+  clip-path: inset(-25% -40% calc(-.09 * var(--desk)));
+}
+.tv-set, #receptionist { position: absolute; bottom: 0; container-type: inline-size; }
+.tv-set { z-index: 1; left: 11.3%; width: 31.5%; aspect-ratio: 160/195; }
+#receptionist { right: 5.7%; width: min(43.5%, calc(1.04 * var(--room))); aspect-ratio: 760/700; }
+#cabinet, #signal, #receptionist img, .expression {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#receptionist img { height: auto; }
+.pupil {
+  transform: translate(var(--look-x, -7px), var(--look-y, -6px));
+  transition: transform 95ms ease-out;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lids { transform-origin: 375px 259px; animation: blink 5.2s infinite; }
+  @keyframes blink {
+    0%, 44%, 49%, 92%, 97%, 100% { transform: scaleY(1) }
+    46.5%, 94.5% { transform: scaleY(.09) }
+  }
+}
+#smile { transform: scaleY(.48); transition: transform 60ms ease-out; }
+
+#reception .tube {
+  position: absolute;
+  inset: 27.69231% 18.125% 23.58974% 8.75%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--violet);
+  clip-path: url(#glass);
+  outline: none;
+  box-shadow: none;
+}
+#signal {
+  inset: 2.3% 1.85%;
+  width: 96.3%;
+  height: 95.4%;
+  clip-path: url(#glass);
+  transition: opacity .18s;
+}
+.play {
+  position: relative;
+  pointer-events: none;
+  width: 35%;
+  aspect-ratio: 96/88;
+  opacity: 0;
+  transform: scale(.68) rotate(-14deg);
+  transition: opacity 100ms, transform 190ms cubic-bezier(.32,1.55,.54,1);
+}
+.tube.tuned .play, .tube:focus-visible .play, .tube:active .play {
+  opacity: 1;
+  transform: scale(1);
+}
+#television:focus-visible .play { outline: .55cqw dashed var(--yellow); outline-offset: 1cqw; }
+@media (hover: none) {
+  .tube.receiving .play { opacity: 1; transform: scale(1); }
+}
+.counter {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: var(--desk);
+  background: var(--violet);
+  display: grid;
+  place-items: center;
+}
+.dialogue {
+  position: relative;
+  width: min(92.5vw, 165dvh);
+  height: 76%;
+  background: url("../assets/balloon.svg") center / 100% 100% no-repeat;
+  border-radius: calc(var(--desk) * .2533);
+  display: flex;
+  align-items: center;
+  gap: 2%;
+  justify-content: space-between;
+  color: var(--blue);
+  padding: 0 min(3.8vw,6dvh);
+  font-size: min(1.86vw,3.4dvh,2rem);
+}
+.masks { position: absolute; }
+#spoken-line {
+  position: relative;
+  font: 400 1em/1.18 var(--body);
+  margin: 0;
+  text-wrap: pretty;
+  letter-spacing: -.018em;
+}
+#spoken-line span { visibility: hidden; }
+#replies {
+  display: flex;
+  gap: .48em;
+  position: relative;
+  flex-shrink: 0;
+  font-size: min(.81em, 2.65dvh, 1.5rem);
+}
+#reception #replies button {
+  font: 400 1em/1.1 var(--display);
+  background: var(--violet);
+  padding: .53em .94em;
+  border-radius: 2em;
+  color: #fff;
+  border: .1em solid var(--lime);
+  white-space: nowrap;
+}
+#replies button::before {
+  content: "";
+  display: inline-block;
+  width: .53em;
+  height: .63em;
+  margin-right: .38em;
+  clip-path: polygon(0 0,100% 50%,0 100%);
+  background: var(--lime);
+}
+#reception #replies button:is(:hover, :focus-visible) { background: #2e0797; }
+#reception #replies button:is(:hover, :focus-visible)::before { transform: translateX(.14em); }
+@media (max-aspect-ratio: 3/2) {
+  .tv-set { width: min(42%, calc(.79 * var(--room))); left: 5%; }
+  #receptionist { width: min(51%, calc(1.04 * var(--room))); right: 1%; }
+  .dialogue { width: 94%; font-size: 2.35vw; }
+}
+@media (max-aspect-ratio: 11/10) {
+  body { --desk: 17dvh; }
+  .dialogue { width: 94%; height: 80%; border-radius: calc(var(--desk) * .2667); padding: 0 5vw; font-size: min(2.7vw,2.65dvh); }
+  #replies { font-size: .74em; }
+}
+@media (max-aspect-ratio: 9/10) {
+  body { --desk: clamp(143px,19dvh,240px); }
+  .tv-set, #receptionist { left: 50%; transform: translateX(-50%); }
+  .tv-set { width: min(80vw, calc(var(--room) * .375)); top: 2%; bottom: auto; }
+  #receptionist { width: min(98vw, calc(var(--room) * .55)); }
+  .dialogue {
+    flex-direction: column;
+    justify-content: center;
+    gap: .5em;
+    font-size: clamp(14px,min(4.4vw,2.6dvh),29px);
+  }
+  #spoken-line { text-align: center; }
+  #replies { font-size: .85em; }
+  #reception #replies button { padding: .55em .85em; min-height: 34px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  body { --desk: max(80px,22dvh); --bar: max(40px,10dvh); }
+  .dialogue { font-size: max(13px,3.8dvh); gap: 1%; }
+  #replies { font-size: max(11px,.78em); gap: .25em; }
+  #reception #replies button { padding: .58em .7em; }
+}
+
+/* Bring the set in from the edges. Independent translate leaves the portrait layout intact. */
+.preparing :is(.toolbar, .shop, .counter) { visibility: hidden; }
+.arriving .wall { animation: light-up .55s ease-out both; }
+.arriving:not(.returning) .toolbar { animation: lower-bar .4s ease-out both; }
+.arriving .counter { animation: raise-counter .48s .14s cubic-bezier(.2,.72,.26,1) both; }
+.arriving .tv-set { animation: tune-in .78s .28s cubic-bezier(.24,.76,.16,1) both; transform-origin: 50% 100%; }
+.arriving #receptionist { animation: greet .84s .48s cubic-bezier(.19,.7,.25,1) both; }
+.arriving .dialogue { animation: speak .34s 1.04s ease-out both; transform-origin: 90% 65%; }
+.returning :is(.wall, .counter, .tv-set, #receptionist) {
+  animation-duration: .38s;
+  animation-delay: 0s;
+}
+.returning .dialogue { animation-duration: .2s; animation-delay: .2s; }
+@keyframes light-up { from { opacity: .2; } }
+@keyframes lower-bar { from { translate: 0 -110%; } }
+@keyframes raise-counter { from { translate: 0 100%; } }
+@keyframes tune-in {
+  0% { translate: -60% 12%; scale: .79; opacity: 0; }
+  75% { translate: 1% 0; scale: 1.02; opacity: 1; }
+}
+@keyframes greet { 0% { translate: 0 105%; } 80% { translate: 0 -1.4%; } }
+@keyframes speak { from { scale: .86; opacity: 0; } }
+#spoken-line.writing { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) {
+  .arriving .toolbar, #reception *, #reception *::before, #reception *::after, .project-panel[open] {
+    animation: none;
+    transition: none;
+  }
+}

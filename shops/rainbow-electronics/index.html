@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#5700ff">
+  <meta name="description" content="An interactive generative artwork about shopping, identity, and Sustainable Development Goal 12.">
+  <title>Rainbow Electronics · IDNA</title>
+  <link rel="icon" href="assets/idna.png">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="artwork.css">
+  <link rel="stylesheet" href="reception/reception.css">
+  <link rel="stylesheet" href="reception/info.css">
+  <script>
+    // A double-click preview cannot fetch the optional en-US.json over file://.
+    // Supply the same empty overrides to the bundled p5 build's locale cache.
+    if (location.protocol === 'file:' && navigator.language === 'en-US') {
+      try {
+        const key = 'en-US-2.4.0';
+        if (localStorage.getItem(key) === null) localStorage.setItem(key, '{}');
+      } catch { /* The artwork also runs with storage disabled. */ }
+    }
+  </script>
+  <script defer src="vendor/p5.min.js"></script>
+  <script defer src="products.js"></script>
+  <script defer src="sketch.js"></script>
+  <script defer src="reception/sound.js"></script>
+  <script defer src="reception/curtain.js"></script>
+  <script defer src="reception/signal.js"></script>
+  <script defer src="reception/dialogue.js"></script>
+  <script defer src="reception/reception.js"></script>
+</head>
+<body data-scene="reception" class="preparing">
+  <header class="toolbar" aria-label="Shop controls">
+    <a class="sign" href="./index.html" aria-label="IDNA, restart Rainbow Electronics">
+      <img src="assets/idna.svg" alt="IDNA" width="776" height="420" draggable="false">
+    </a>
+    <button class="to-reception" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 4 4 12l8 8M4 12h17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Reception
+    </button>
+    <button class="tool toolbar-info" type="button" aria-label="About Rainbow Electronics and how to play" aria-haspopup="dialog" aria-controls="project-info" aria-expanded="false">
+      <img src="assets/info.svg" alt="" draggable="false">
+    </button>
+    <button class="tool" type="button" aria-label="Menu" popovertarget="menu">
+      <img src="assets/menu.svg" alt="" draggable="false">
+    </button>
+  </header>
+  <nav id="menu" class="tray" popover aria-label="Shop menu">
+    <button type="button" id="sound-switch" aria-pressed="true" aria-label="Sound">Sound on</button>
+    <button type="button" id="choose-products">Choose product images</button>
+    <input id="product-files" type="file" accept="image/*" multiple hidden>
+    <p id="product-status" role="status"></p>
+    <button id="replay" type="button">Replay conversation</button>
+    <button class="watch" type="button">Watch TV</button>
+    <button class="to-reception" type="button">Back to reception</button>
+  </nav>
+
+  <main id="reception" aria-label="Reception">
+    <div class="wall" aria-hidden="true"><canvas id="beads"></canvas></div>
+    <div class="shop">
+      <div class="tv-set">
+        <img id="cabinet" src="assets/cabinet.svg" alt="" draggable="false">
+        <button id="television" class="tube" type="button" aria-label="Play Rainbow Electronics">
+          <canvas id="signal" width="468" height="380" aria-hidden="true"></canvas>
+          <img class="play" src="assets/play.svg" alt="" draggable="false">
+        </button>
+      </div>
+      <div id="receptionist" role="img" aria-label="The shopkeeper wears a gold and violet qipao with a loop fastening and gold-trimmed cuffs and rests both arms on the counter.">
+        <img src="assets/shopkeeper.svg" alt="" draggable="false">
+        <svg class="expression" aria-hidden="true" viewBox="0 0 760 700">
+          <defs>
+            <linearGradient id="iris-lime" x2="0" y2="1">
+              <stop stop-color="#ffffff"/>
+              <stop offset=".82" stop-color="#b7e44a"/>
+            </linearGradient>
+            <path id="eye-shape" d="M-33-15H32C31 29-29 32-33-15Z"/>
+            <clipPath id="eye-mask"><use href="#eye-shape"/></clipPath>
+            <g id="iris">
+              <circle r="15" fill="url(#iris-lime)"/>
+              <circle cx="-6" cy="-5" r="4.5" fill="white"/>
+            </g>
+          </defs>
+          <g id="gaze" transform="rotate(-5 380 236)">
+            <g class="lids" fill="#ff00c3">
+              <g transform="translate(305 266) rotate(4)">
+                <use href="#eye-shape"/>
+                <g clip-path="url(#eye-mask)"><use class="pupil" href="#iris"/></g>
+              </g>
+              <g transform="translate(445 266) rotate(-3)">
+                <use href="#eye-shape"/>
+                <g clip-path="url(#eye-mask)"><use class="pupil" href="#iris"/></g>
+              </g>
+            </g>
+          </g>
+          <g transform="rotate(-5 380 236) translate(375 311)">
+            <path id="smile" d="M-24 0Q0 12 24 0C22 32 -22 32 -24 0Z" fill="#ff00c3"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="counter">
+      <div class="dialogue">
+        <svg width="0" height="0" class="masks" aria-hidden="true">
+          <defs>
+            <clipPath id="glass" clipPathUnits="objectBoundingBox">
+              <path transform="scale(.00854701 .01052632) translate(-14 -54)"
+                d="M22 57Q73 51 123 57Q128 58 129 65Q133 102 129 137Q128 145 123 146Q73 151 22 146Q17 145 16 137Q12 102 16 65Q17 58 22 57Z"/>
+            </clipPath>
+          </defs>
+        </svg>
+        <p id="spoken-line" aria-hidden="true"></p>
+        <span id="transcript" class="visually-hidden" role="status" aria-atomic="true"></span>
+        <div id="replies" role="group" aria-label="Reply to the shopkeeper">
+          <button type="button"></button>
+          <button type="button"></button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section id="stage" tabindex="-1" inert aria-label="Rainbow Electronics" aria-describedby="instructions">
+    <canvas id="fractured-screen" class="screen-canvas" aria-hidden="true"></canvas>
+    <p class="visually-hidden" id="instructions">Move the pointer, drag a finger, or use the arrow keys to guide the ASCII skeleton arm. Click, tap, or press Space to bend the index finger. Select the cart when a notification arrives to add a product fragment and crack the screen. Press Escape or go back to return to reception.</p>
+    <button type="button" id="shopping-cart" class="cart" aria-label="Shopping cart" aria-disabled="true">
+      <span id="cart-icon" class="cart-icon" aria-hidden="true">
+        <span id="cart-badge" class="cart-badge" hidden></span>
+      </span>
+    </button>
+    <p id="cart-status" class="visually-hidden" role="status"></p>
+  </section>
+
+  <dialog id="project-info" class="project-panel" aria-labelledby="project-title">
+    <header class="project-header">
+      <h1 id="project-title">Rainbow Electronics</h1>
+      <form method="dialog">
+        <button class="panel-close" type="submit" aria-label="Close information" autofocus>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3.5"/></svg>
+        </button>
+      </form>
+    </header>
+    <div class="project-content" tabindex="0">
+      <section class="concept">
+        <h2>The concept</h2>
+        <p class="question">You own your things.<br>Do they <em>own you</em>?</p>
+        <p>The shopkeeper at <strong>Rainbow Electronics</strong> has a TV that knows what you want. Tune in and you’ll see your own hand reaching for the next offer.</p>
+        <p>Each purchase covers more of your hand. Through the cracks, you’ll see <span lang="zh-Hans">为物所困</span>, or <strong>“trapped by possessions.”</strong></p>
+        <p>“The things you own end up owning you.” <cite>Fight Club</cite> (1999)</p>
+        <p>Before you buy again, could something you already own do the job? Reusing it helps prevent waste, part of <strong>SDG 12</strong>.</p>
+      </section>
+      <section class="how-to">
+        <h2>How to play</h2>
+        <ol>
+          <li>Choose a reply to talk to the shopkeeper, or <strong>select the TV</strong> to tune in straight away.</li>
+          <li>Move your pointer, drag a finger or use the <strong>arrow keys</strong> to guide the arm. Press or tap to bend the finger.</li>
+          <li>When a number appears, select the <strong>bottom-right cart</strong>. Each purchase attaches a product and cracks the glass. The faster you buy, the faster the alerts arrive.</li>
+          <li>Select <strong>Reception</strong> to return to the counter. Tune in again and you’ll find everything you bought still attached.</li>
+        </ol>
+        <p class="menu-hint">Use the <strong>menu</strong> to switch sound on or off, or <strong>Choose product images</strong> to use your own photos. Select the <strong>IDNA logo</strong> to restart the shop.</p>
+      </section>
+    </div>
+    <footer class="project-footer">
+      <span>Rainbow Electronics by Đặng Trí Nhân</span>
+      <span>All purchases are fictional. Your images stay on this device.</span>
+    </footer>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 760 716">
+  <title>Rainbow Electronics shopkeeper in a gold and violet qipao</title>
+  <defs>
+    <linearGradient id="yoke" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#ffce00"/>
+      <stop offset=".19" stop-color="#fff3bc"/>
+      <stop offset=".44" stop-color="#ffce00"/>
+    </linearGradient>
+    <linearGradient id="silk" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#5700ff"/>
+      <stop offset="1" stop-color="#ff00c3"/>
+    </linearGradient>
+    <linearGradient id="sleeve" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#ffce00"/>
+      <stop offset=".32" stop-color="#fff3bc"/>
+      <stop offset=".62" stop-color="#ffce00"/>
+    </linearGradient>
+    <linearGradient id="palm" x2="0" y2="1.52">
+      <stop stop-color="#ffffff"/>
+      <stop offset=".42" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ff00c3"/>
+    </linearGradient>
+    <linearGradient id="hair" x1=".45" y1="0" x2=".52" y2="1">
+      <stop stop-color="#ff00c3"/>
+      <stop offset="1" stop-color="#5700ff"/>
+    </linearGradient>
+    <linearGradient id="wave" x1=".46" y1="0" x2=".63" y2="1.13">
+      <stop stop-color="#ff00c3"/>
+      <stop offset=".29" stop-color="#ff00c3"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+    <radialGradient id="cheeks" cx=".36" cy=".27" r=".72">
+      <stop stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ff00c3"/>
+    </radialGradient>
+    <path id="face" d="M201 239C201 154 287 120 385 120C504 120 569 164 569 242C569 331 486 386 384 386C278 386 201 329 201 239Z"/>
+    <clipPath id="skin"><use xlink:href="#face"/></clipPath>
+
+
+    <!-- A single edge runs from the collar to both sleeve hems. -->
+    <path id="cape" d="M117 548C163 466 198 438 283 426Q322 421 322 405V393Q356 386 380 411Q404 386 438 393V405Q438 421 477 426C562 438 597 466 643 548Q608 572 531 582L537 532Q438 509 380 462Q322 509 223 532L229 582Q152 572 117 548Z"/>
+    <clipPath id="tailoring"><use xlink:href="#cape"/></clipPath>
+    <g id="braid">
+      <path fill="#ff00c3" d="M117 548Q152 572 229 582L228 571Q153 564 117 548"/>
+      <path fill="none" stroke="#ff00c3" stroke-width="10" d="M223 532Q322 509 380 462"/>
+      <path fill="#fff" d="M213 522Q297 501 353 464Q302 505 213 522"/>
+      <path fill="none" stroke="#ff00c3" stroke-width="8" d="M322 393Q356 386 380 411"/>
+      <path fill="none" stroke="url(#silk)" stroke-width="5" d="M380 438C327 407 321 457 380 438"/>
+    </g>
+    <g id="arm">
+      <path fill="url(#sleeve)" d="M145 522L90 611C57 660 84 705 132 705H207L218 696L244 603L227 593L229 582L223 532Z"/>
+      <path fill="url(#silk)" d="M227 593Q198 647 207 705H277Q270 654 296 616Q259 600 227 593Z"/>
+      <path fill="none" stroke="#ffce00" stroke-width="5" d="M247 598Q219 649 227 705"/>
+    </g>
+  </defs>
+
+  <path fill="#ffffff" d="M349 361H411L416 434H344Z"/>
+  <path fill="url(#silk)" d="M209 496L380 436L551 496L543 700H217Z"/>
+  <!-- A single swept fringe and bun frame the familiar face. -->
+  <g transform="rotate(-5 380 236)">
+    <ellipse cx="489" cy="108" rx="94" ry="87" fill="url(#hair)"/>
+    <path d="M162 263C129 28 420 35 477 91C593 90 654 241 581 319C529 374 243 400 188 322Q168 303 162 263Z" fill="url(#hair)"/>
+    <use xlink:href="#face" fill="#ffffff"/>
+    <g clip-path="url(#skin)">
+      <circle cx="267" cy="323" r="45" fill="url(#cheeks)"/>
+      <circle cx="484" cy="323" r="45" fill="url(#cheeks)"/>
+    </g>
+    <path d="M186 230C142 107 335 11 453 111C518 91 592 172 577 236Q489 227 432 151C378 213 272 250 186 230Z" fill="url(#wave)"/>
+    <path d="M186 230C272 250 378 213 432 151Q489 227 577 236" fill="none" stroke="#ff00c3" stroke-width="3"/>
+  </g>
+
+  <!-- The counter edge is at y=700. The fingers sit just in front of it. -->
+  <g stroke="#ff00c3" stroke-opacity=".57" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M248 655C288 656 312 632 348 639C380 645 421 656 445 677C456 685 453 698 439 699Q434 711 413 709Q404 717 384 712L320 707Q285 704 248 690Z" fill="url(#palm)"/>
+    <path d="M439 699Q412 683 386 677M413 709Q393 697 369 692" fill="none"/>
+    <path d="M511 638C463 642 445 610 395 620C377 624 350 640 321 653C294 667 308 682 323 678C316 692 337 697 348 691C346 705 367 706 381 699L427 681Q451 674 507 686Z" fill="#ffffff"/>
+    <path d="M323 678L366 657M348 691L385 673" fill="none"/>
+  </g>
+
+  <use xlink:href="#arm"/>
+  <use xlink:href="#arm" transform="translate(760) scale(-1 1)"/>
+  <use xlink:href="#cape" fill="url(#yoke)"/>
+  <g clip-path="url(#tailoring)">
+    <use xlink:href="#braid"/>
+    <use xlink:href="#braid" transform="translate(760) scale(-1 1)"/>
+    <path d="M380 438Q361 449 380 457Q399 449 380 438Z" fill="#fff" stroke="#ff00c3" stroke-width="3"/>
+    <circle cx="380" cy="438" r="8" fill="#5700ff"/>
+  </g>
+</svg>
