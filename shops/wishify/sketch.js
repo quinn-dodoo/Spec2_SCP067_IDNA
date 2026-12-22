@@ -95,90 +95,90 @@ const wishEffects = (() => {
   const wishEvents = new Set(["sample", "start", "multiply", "notify", "advert", "overload", "cast"]);
   const wishLevel = .2;
   const cues = {
-    transition: ["transition.wav", .2],    // the shop folds into the temple
-    begin: ["game-start.wav", .26],        // the temple is ready for your hands
-    pop: ["pop.wav", .24],                 // a click bursts the scene or a window
-    glitch: ["datamosh.wav", .11],         // the system overload begins
-    end: ["notification_end.wav", .19]     // the noise stops and the receipt prints
+    transition: ["scenes/shop-to-temple.wav", .2],  // the shop folds into the temple
+    begin: ["scenes/temple-ready.wav", .26],        // the temple is ready for your hands
+    pop: ["scenes/click-burst.wav", .24],           // a click bursts the scene or a window
+    glitch: ["scenes/overload-glitch.wav", .11],    // the system overload begins
+    end: ["scenes/receipt-print.wav", .19]          // the noise stops and the receipt prints
   };
   // Files are peak-normalised to -3 dBFS; these trims restore the original mix levels.
   const trims = {
-    "beauty/wishify-beauty-advert.wav": 0.4493,
-    "beauty/wishify-beauty-cast.wav": 0.4561,
-    "beauty/wishify-beauty-multiply.wav": 0.6699,
-    "beauty/wishify-beauty-notify.wav": 0.3271,
-    "beauty/wishify-beauty-overload.wav": 0.5052,
-    "beauty/wishify-beauty-sample.wav": 0.8863,
-    "beauty/wishify-beauty-start.wav": 1.0,
-    "belong/wishify-belong-advert.wav": 0.3824,
-    "belong/wishify-belong-cast.wav": 0.4654,
-    "belong/wishify-belong-multiply.wav": 0.6551,
-    "belong/wishify-belong-notify.wav": 0.3267,
-    "belong/wishify-belong-overload.wav": 0.5224,
-    "belong/wishify-belong-sample.wav": 0.7586,
-    "belong/wishify-belong-start.wav": 0.96,
-    "body/wishify-body-advert.wav": 0.4123,
-    "body/wishify-body-cast.wav": 0.4718,
-    "body/wishify-body-multiply.wav": 0.5708,
-    "body/wishify-body-notify.wav": 0.331,
-    "body/wishify-body-overload.wav": 0.5258,
-    "body/wishify-body-sample.wav": 0.8955,
-    "body/wishify-body-start.wav": 0.952,
-    "datamosh.wav": 0.9089,
-    "fame/wishify-fame-advert.wav": 0.4031,
-    "fame/wishify-fame-cast.wav": 0.4468,
-    "fame/wishify-fame-multiply.wav": 0.6647,
-    "fame/wishify-fame-notify.wav": 0.3317,
-    "fame/wishify-fame-overload.wav": 0.5192,
-    "fame/wishify-fame-sample.wav": 0.7444,
-    "fame/wishify-fame-start.wav": 0.9361,
-    "game-start.wav": 0.9321,
-    "happy/wishify-happy-advert.wav": 0.416,
-    "happy/wishify-happy-cast.wav": 0.4523,
-    "happy/wishify-happy-multiply.wav": 0.6156,
-    "happy/wishify-happy-notify.wav": 0.3304,
-    "happy/wishify-happy-overload.wav": 0.5809,
-    "happy/wishify-happy-sample.wav": 0.8111,
-    "happy/wishify-happy-start.wav": 0.9579,
-    "love/wishify-love-advert.wav": 0.3909,
-    "love/wishify-love-cast.wav": 0.4776,
-    "love/wishify-love-multiply.wav": 0.6241,
-    "love/wishify-love-notify.wav": 0.3329,
-    "love/wishify-love-overload.wav": 0.537,
-    "love/wishify-love-sample.wav": 0.7202,
-    "love/wishify-love-start.wav": 0.9696,
-    "notification_end.wav": 1.0,
-    "peace/wishify-peace-advert.wav": 0.3978,
-    "peace/wishify-peace-cast.wav": 0.4487,
-    "peace/wishify-peace-multiply.wav": 0.59,
-    "peace/wishify-peace-notify.wav": 0.3324,
-    "peace/wishify-peace-overload.wav": 0.5942,
-    "peace/wishify-peace-sample.wav": 0.8117,
-    "peace/wishify-peace-start.wav": 0.9223,
-    "pop.wav": 0.9996,
-    "shopkeeper-voice.wav": 1.0,
-    "transition.wav": 1.0,
-    "wishify-purchase.wav": 0.9414
+    "wishes/beauty/beauty-advert.wav": 0.4493,
+    "wishes/beauty/beauty-cast.wav": 0.4561,
+    "wishes/beauty/beauty-multiply.wav": 0.6699,
+    "wishes/beauty/beauty-notify.wav": 0.3271,
+    "wishes/beauty/beauty-overload.wav": 0.5052,
+    "wishes/beauty/beauty-sample.wav": 0.8863,
+    "wishes/beauty/beauty-start.wav": 1.0,
+    "wishes/belong/belong-advert.wav": 0.3824,
+    "wishes/belong/belong-cast.wav": 0.4654,
+    "wishes/belong/belong-multiply.wav": 0.6551,
+    "wishes/belong/belong-notify.wav": 0.3267,
+    "wishes/belong/belong-overload.wav": 0.5224,
+    "wishes/belong/belong-sample.wav": 0.7586,
+    "wishes/belong/belong-start.wav": 0.96,
+    "wishes/body/body-advert.wav": 0.4123,
+    "wishes/body/body-cast.wav": 0.4718,
+    "wishes/body/body-multiply.wav": 0.5708,
+    "wishes/body/body-notify.wav": 0.331,
+    "wishes/body/body-overload.wav": 0.5258,
+    "wishes/body/body-sample.wav": 0.8955,
+    "wishes/body/body-start.wav": 0.952,
+    "scenes/overload-glitch.wav": 0.9089,
+    "wishes/fame/fame-advert.wav": 0.4031,
+    "wishes/fame/fame-cast.wav": 0.4468,
+    "wishes/fame/fame-multiply.wav": 0.6647,
+    "wishes/fame/fame-notify.wav": 0.3317,
+    "wishes/fame/fame-overload.wav": 0.5192,
+    "wishes/fame/fame-sample.wav": 0.7444,
+    "wishes/fame/fame-start.wav": 0.9361,
+    "scenes/temple-ready.wav": 0.9321,
+    "wishes/happy/happy-advert.wav": 0.416,
+    "wishes/happy/happy-cast.wav": 0.4523,
+    "wishes/happy/happy-multiply.wav": 0.6156,
+    "wishes/happy/happy-notify.wav": 0.3304,
+    "wishes/happy/happy-overload.wav": 0.5809,
+    "wishes/happy/happy-sample.wav": 0.8111,
+    "wishes/happy/happy-start.wav": 0.9579,
+    "wishes/love/love-advert.wav": 0.3909,
+    "wishes/love/love-cast.wav": 0.4776,
+    "wishes/love/love-multiply.wav": 0.6241,
+    "wishes/love/love-notify.wav": 0.3329,
+    "wishes/love/love-overload.wav": 0.537,
+    "wishes/love/love-sample.wav": 0.7202,
+    "wishes/love/love-start.wav": 0.9696,
+    "scenes/receipt-print.wav": 1.0,
+    "wishes/peace/peace-advert.wav": 0.3978,
+    "wishes/peace/peace-cast.wav": 0.4487,
+    "wishes/peace/peace-multiply.wav": 0.59,
+    "wishes/peace/peace-notify.wav": 0.3324,
+    "wishes/peace/peace-overload.wav": 0.5942,
+    "wishes/peace/peace-sample.wav": 0.8117,
+    "wishes/peace/peace-start.wav": 0.9223,
+    "scenes/click-burst.wav": 0.9996,
+    "voice/shopkeeper-voice.wav": 1.0,
+    "scenes/shop-to-temple.wav": 1.0,
+    "scenes/wish-purchase.wav": 0.9414
   };
   // Interface sounds and music were made for the game, so their levels are set directly.
   const uiSounds = {
-    hover: ["ui-hover.wav", .065],          // a glass tink when the pointer finds a button
-    click: ["ui-click.wav", .155],          // a bubble for an ordinary press
-    confirm: ["ui-confirm.wav", .094],      // two bells for a choice that moves you on
-    open: ["ui-open.wav", .076],            // a rising sparkle when a panel opens
-    close: ["ui-close.wav", .087],          // the sparkle falling when it closes
-    on: ["ui-toggle-on.wav", .122],         // sound on
-    off: ["ui-toggle-off.wav", .119]        // sound off
+    hover: ["ui/ui-hover.wav", .065],        // a glass tink when the pointer finds a button
+    click: ["ui/ui-click.wav", .155],        // a bubble for an ordinary press
+    confirm: ["ui/ui-confirm.wav", .094],    // two bells for a choice that moves you on
+    open: ["ui/ui-panel-open.wav", .076],    // a rising sparkle when a panel opens
+    close: ["ui/ui-panel-close.wav", .087],  // the sparkle falling when it closes
+    on: ["ui/ui-sound-on.wav", .122],        // sound on
+    off: ["ui/ui-sound-off.wav", .119]       // sound off
   };
   // "Boutique Daydream": 16 bars, 84 BPM, A major. Streamed as MP3; loops between its fades.
-  const musicFile = "wishify-music.mp3";
+  const musicFile = "music/boutique-daydream.mp3";
   const musicLevel = .058;
   const musicLoop = { start: 0.2, end: 45.914291666666664 };
   // Wind under the opening clouds: one gust leans left, the next right.
-  const windFile = "intro-wind.wav";
+  const windFile = "ambience/intro-wind.wav";
   const windLevel = .12;
   const voiceLoop = { start: 0.01, end: 11.924625 };
-  const soundVersion = "wind-2";
+  const soundVersion = "folders-1";
   let audio, master, enabled = true;
   const cache = new Map();
   const live = new Set();
@@ -248,14 +248,14 @@ const wishEffects = (() => {
   }
 
   function wishFile(name, event) {
-    return name + "/wishify-" + name + "-" + event + ".wav";
+    return "wishes/" + name + "/" + name + "-" + event + ".wav";
   }
 
   // Fetch everything after the first touch, so later sounds start on time.
   function warm() {
     removeEventListener("pointerdown", warm, true);
     removeEventListener("keydown", warm, true);
-    load("wishify-purchase.wav");
+    load("scenes/wish-purchase.wav");
     load(voiceFile);
     for (const [file] of Object.values(cues)) load(file);
     for (const [file] of Object.values(uiSounds)) load(file);
@@ -266,7 +266,7 @@ const wishEffects = (() => {
   addEventListener("keydown", warm, true);
 
   function sound(name, event) {
-    if (event === "purchase") return play("wishify-purchase.wav", wishLevel);
+    if (event === "purchase") return play("scenes/wish-purchase.wav", wishLevel);
     if (!themes[name]) return;
     if (event === "notify") return play(wishFile(name, "notify"), wishLevel, .82 + Math.random() * .5);
     play(wishFile(name, wishEvents.has(event) ? event : "sample"), wishLevel);
@@ -360,7 +360,7 @@ const wishEffects = (() => {
   }
 
   // The shopkeeper's voice (Serotonin's host voice, pitched down and slowed) loops while she types.
-  const voiceFile = "shopkeeper-voice.wav";
+  const voiceFile = "voice/shopkeeper-voice.wav";
   const voiceLevel = .15;
   let voiceSource = null, voiceGain = null, voiceWanted = false;
   function voice(on) {

@@ -39,17 +39,17 @@ Every sound is a WAV file in [sounds](sounds/), played through Web Audio. Each f
 
 | File | When it plays |
 | --- | --- |
-| `<wish>/wishify-<wish>-start.wav` | You start holding a bottle |
-| `<wish>/wishify-<wish>-sample.wav` | The sample is full |
-| `wishify-purchase.wav` | You enter the temple, the wish is granted, or you take the free refill |
-| `<wish>/wishify-<wish>-cast.wav` | The wish is cast |
-| `<wish>/wishify-<wish>-multiply.wav` | A burst, a closed window, or a factory copy |
-| `<wish>/wishify-<wish>-notify.wav` | Each notification window (at a random pitch) |
-| `<wish>/wishify-<wish>-advert.wav` | Adverts during the overload |
-| `<wish>/wishify-<wish>-overload.wav` | The system overload begins |
-| `transition.wav` | The shop folds into the temple |
-| `game-start.wav` | The temple is ready for your hands |
-| `pop.wav` | A click bursts the scene or a notification window |
-| `datamosh.wav` | The overload melt |
-| `notification_end.wav` | The noise stops and the receipt appears |
-| `shopkeeper-voice.wav` | Loops while the shopkeeper's words are typing (not while you hold a bottle). The Serotonin Club's host voice, 18 semitones lower (about 980 Hz down to 345 Hz), slowed to 75%, compressed so it stays even, no reverb, peak normalised to −3 dBFS |
+| `wishes/<wish>/<wish>-start.wav` | You start holding a bottle |
+| `wishes/<wish>/<wish>-sample.wav` | The sample is full |
+| `scenes/wish-purchase.wav` | You enter the temple, the wish is granted, or you take the free refill |
+| `wishes/<wish>/<wish>-cast.wav` | The wish is cast |
+| `wishes/<wish>/<wish>-multiply.wav` | A burst, a closed window, or a factory copy |
+| `wishes/<wish>/<wish>-notify.wav` | Each notification window (at a random pitch) |
+| `wishes/<wish>/<wish>-advert.wav` | Adverts during the overload |
+| `wishes/<wish>/<wish>-overload.wav` | The system overload begins |
+| `scenes/shop-to-temple.wav` | The shop folds into the temple |
+| `scenes/temple-ready.wav` | The temple is ready for your hands |
+| `scenes/click-burst.wav` | A click bursts the scene or a notification window |
+| `scenes/overload-glitch.wav` | The overload melt |
+| `scenes/receipt-print.wav` | The noise stops and the receipt appears |
+| `voice/shopkeeper-voice.wav` | Loops while the shopkeeper's words are typing (not while you hold a bottle). The Serotonin Club's host voice, 18 semitones lower (about 980 Hz down to 345 Hz), slowed to 75%, compressed so it stays even, no reverb, peak normalised to −3 dBFS |
