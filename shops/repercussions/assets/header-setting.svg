@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 117.6703 117.6703">
+  <defs>
+    <linearGradient id="linear-gradient" x1="59.8114" y1="134.9852" x2="57.962" y2="-9.2719" gradientUnits="userSpaceOnUse">
+      <stop offset=".3566" stop-color="#b7e44a"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+  </defs>
+  <g id="Layer_1-2" data-name="Layer 1">
+    <g>
+      <path d="M58.8351,117.6703c-32.3588,0-58.8351-26.4763-58.8351-58.8352S26.4763,0,58.8351,0s58.8352,26.4763,58.8352,58.8351S91.194,117.6703,58.8351,117.6703Z" fill="url(#linear-gradient)"/>
+      <g>
+        <rect x="19.5398" y="37.2548" width="77.6523" height="8.1239" rx="2.1514" ry="2.1514" fill="#fff"/>
+        <rect x="19.5398" y="55.8627" width="77.6523" height="8.1239" rx="2.1514" ry="2.1514" fill="#fff"/>
+        <rect x="19.5398" y="74.4706" width="77.6523" height="8.1239" rx="2.1514" ry="2.1514" fill="#fff"/>
+      </g>
+    </g>
+  </g>
+</svg>

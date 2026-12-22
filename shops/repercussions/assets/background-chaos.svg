@@ -1,0 +1,21 @@
+<svg width="1922" height="1019" viewBox="0 0 1922 1019" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="2" y="5" width="1920" height="1014" fill="white"/>
+<path opacity="0.17" d="M0 4.5H101V1016.5H0V4.5Z" fill="#FFDC00"/>
+<path opacity="0.17" d="M405 4.5H506V1016.5H405V4.5Z" fill="#FFDC00"/>
+<path opacity="0.17" d="M809 4.5H910V1016.5H809V4.5Z" fill="#FFDC00"/>
+<path opacity="0.17" d="M1214 4.5H1315V1016.5H1214V4.5Z" fill="#FFDC00"/>
+<path opacity="0.17" d="M1618 4.5H1720V1016.5H1618V4.5Z" fill="#FFDC00"/>
+<path opacity="0.17" d="M202 4.5H303V1016.5H202V4.5Z" fill="#FFDC00"/>
+<path opacity="0.17" d="M607 4.5H708V1016.5H607V4.5Z" fill="#FFDC00"/>
+<path opacity="0.17" d="M1011 4.5H1113V1016.5H1011V4.5Z" fill="#FFDC00"/>
+<path opacity="0.17" d="M1416 4.5H1517V1016.5H1416V4.5Z" fill="#FFDC00"/>
+<path opacity="0.17" d="M1821 4.5H1922V1016.5H1821V4.5Z" fill="#FFDC00"/>
+<path opacity="0.29" d="M0.5 0H1918.5V1019H0.5V0Z" fill="url(#paint0_linear_104_1613)"/>
+<defs>
+<linearGradient id="paint0_linear_104_1613" x1="963" y1="0.5" x2="963" y2="1019.5" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFDC00"/>
+<stop offset="0.5" stop-color="white"/>
+<stop offset="1" stop-color="#FFDC00"/>
+</linearGradient>
+</defs>
+</svg>

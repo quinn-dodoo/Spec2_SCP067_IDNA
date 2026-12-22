@@ -4,141 +4,111 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Repercussions</title>
-    <link rel="stylesheet" href="style.css?rev=59" />
+    <link rel="stylesheet" href="style.css?rev=134" />
     <script src="vendor/p5.min.js"></script>
   </head>
   <body>
     <section id="recep-screen" aria-label="Reception">
       <header id="recep-top-bar">
         <h1 class="recep-brand">
-          <a href="../../landing/index.html" data-back-to-street aria-label="Back to the IDNA street"><img src="Asset 5.svg" alt="Repercussions" /></a>
-          <span>Repercussions</span>
+          <img src="assets/header-logo.svg" alt="" />
         </h1>
         <div class="recep-utilities" aria-label="Reception controls">
-          <button type="button" class="icon-button" data-recep-info aria-label="Project information">
-            <img src="assets/pack/Asset 10.svg" alt="" />
-            <span class="info-glyph" aria-hidden="true">i</span>
+          <button type="button" class="icon-button" data-ui-hover-sound data-recep-info aria-label="Project information">
+            <img src="assets/header-info.svg" alt="" />
           </button>
-          <button type="button" class="icon-button" data-recep-menu aria-label="Open menu">
-            <img src="assets/pack/Asset 35.svg" alt="" />
+          <button type="button" class="icon-button" data-ui-hover-sound data-recep-menu aria-label="Open settings">
+            <img src="assets/header-setting.svg" alt="" />
           </button>
         </div>
       </header>
       <div class="recep-background" aria-hidden="true"></div>
       <div class="recep-content">
         <div class="recep-stage" aria-label="Reception area">
-          <img class="recep-cabinet" src="Asset 83.svg" alt="Reception shelf" />
-          <img id="recep-desk" class="recep-desk-asset" src="Asset 81.svg" alt="Reception desk" />
-          <img class="recep-receptionist" src="Asset 82.svg" alt="Receptionist" />
+          <img id="recep-desk" class="recep-desk-asset" src="assets/reception-desk.svg" alt="Reception desk" />
+          <img class="recep-shelf recep-shelf-upper" src="assets/reception-shelf.svg" alt="Upper display shelf" />
+          <img class="recep-shelf recep-shelf-lower" src="assets/reception-shelf.svg" alt="Lower display shelf" />
+          <img class="recep-clock recep-clock-1" src="assets/reception-clock1.svg" alt="Clock on the upper shelf" />
+          <img class="recep-clock recep-clock-2" src="assets/reception-clock2.svg" alt="Clock on the upper shelf" />
+          <img class="recep-clock recep-clock-3" src="assets/reception-clock3.svg" alt="Clock on the upper shelf" />
+          <img class="recep-clock recep-clock-4" src="assets/reception-clock4.svg" alt="Clock on the lower shelf" />
+          <img class="recep-clock recep-clock-5" src="assets/reception-clock5.svg" alt="Clock on the lower shelf" />
+          <img class="recep-receptionist" data-recep-enter role="button" tabindex="0" src="assets/receptionist.svg" alt="Receptionist" />
+          <aside id="recep-dialogue" class="recep-dialogue" aria-label="Receptionist dialogue" hidden>
+            <p id="recep-dialogue-text" role="status" aria-live="polite" aria-busy="false"></p>
+            <div id="recep-dialogue-replies" class="recep-dialogue-replies" role="group" aria-label="Reply to the receptionist"></div>
+          </aside>
         </div>
       </div>
-      <section id="recep-chat" hidden aria-label="Receptionist message">
-        <img src="Asset 6.svg" alt="" />
-        <p id="recep-chat-message" aria-live="polite"></p>
-      </section>
-      <section id="recep-reply" hidden aria-label="Reception reply">
-        <img src="Asset 8.svg" alt="" />
-        <p id="recep-reply-message"></p>
-      </section>
-      <aside id="recep-invitation" hidden aria-label="Artwork invitation">
-        <header class="recep-invitation-header" data-recep-drag-handle><h2>Take a look</h2></header>
-        <div class="recep-invitation-body">
-          <p>Let’s take a look at what’s here.</p>
-          <div class="recep-invitation-actions">
-            <button type="button" data-recep-enter>Let’s go</button>
-          </div>
-        </div>
-      </aside>
     </section>
     <div id="artwork-screen" hidden>
     <header id="top-bar">
-      <h1 id="brand-mark">
-        <a href="../../landing/index.html" data-back-to-street aria-label="Back to the IDNA street"><img src="Asset 5.svg" alt="Repercussions" /></a>
-        <span>Repercussions</span>
-      </h1>
-      <button type="button" id="header-reset" data-back aria-label="Back to reception">
-        <span>Back</span>
-      </button>
-      <button type="button" id="cycle-view" aria-label="Change clock view">
-        <span>Change view</span>
-      </button>
+      <h1 id="brand-mark"><img src="assets/header-logo.svg" alt="" /></h1>
     </header>
     <div id="utility-controls" aria-label="Utility controls">
-      <button type="button" class="icon-button" data-cart aria-label="Shopping cart">
-        <img src="assets/pack/Asset 36.svg" alt="" />
-        <span id="cart-count">0</span>
+      <button type="button" class="icon-button" data-ui-hover-sound data-info aria-label="Project information">
+        <img src="assets/header-info.svg" alt="" />
       </button>
-      <button type="button" class="icon-button" data-info aria-label="Project information">
-        <img src="assets/pack/Asset 10.svg" alt="" />
-        <span class="info-glyph" aria-hidden="true">i</span>
-      </button>
-      <button type="button" class="icon-button" data-menu aria-label="Open menu">
-        <img src="assets/pack/Asset 35.svg" alt="" />
+      <button type="button" class="icon-button" data-ui-hover-sound data-menu aria-label="Open menu">
+        <img src="assets/header-setting.svg" alt="" />
       </button>
     </div>
-    <aside id="info-panel" hidden aria-label="Project information">
+    <div id="artwork-controls" aria-label="Artwork controls">
+      <div class="artwork-navigation-controls">
+        <button type="button" id="cycle-view" class="icon-button artwork-flip-button" data-ui-hover-sound aria-label="Change clock view">
+          <img src="assets/flip.svg" alt="" />
+        </button>
+      </div>
+      <button type="button" class="icon-button artwork-cart-button" data-ui-hover-sound data-cart aria-label="Shopping cart">
+        <img src="assets/cart.svg" alt="" />
+        <span id="cart-count">0</span>
+      </button>
+    </div>
+    <div id="info-backdrop" hidden aria-hidden="true"></div>
+    <aside id="info-panel" hidden role="dialog" aria-modal="true" aria-label="About Repercussions">
       <header class="info-panel-header" data-info-drag-handle>
-        <h2>Project information</h2>
-        <button type="button" data-info-close aria-label="Close project information">x</button>
+        <h2>Information</h2>
+        <button type="button" data-ui-hover-sound data-info-close aria-label="Close information">
+          <img src="assets/popup-close.svg" alt="" />
+        </button>
       </header>
-      <article class="info-panel-content">
-        <section>
-          <h3>01 — PROJECT INFORMATION</h3>
-          <h4>Project Title</h4>
-          <p>Repercussions</p>
-          <h4>Student Name</h4>
-          <p>Nguyễn Thanh Hoài Anh</p>
-          <h4>Group Name</h4>
-          <p>SCP_067</p>
-          <h4>Group Members</h4>
+      <div class="info-panel-content">
+        <section class="info-column info-about">
+          <h3>About</h3>
+          <p>Repercussions is an interactive clock that explores how our consumption choices affect the world around us. The goods replacing the numbers on the clock face suggest a steady and considered pace of consumption. On the reverse, the gears respond to the clock hands, symbolising the connection between production and consumption reflected in SDG 12. Through Repercussions, the artwork invites users to consider how purchasing beyond what is needed can create wider consequences for the environment and the systems around us, extending beyond human impact alone.</p>
+        </section>
+        <section class="info-column info-guide">
+          <h3>How to interact</h3>
           <ul>
-            <li>Trần Thanh Tâm</li>
-            <li>Nguyễn Thanh Hoài Anh</li>
-            <li>Phan Bảo Như Minh</li>
-            <li>Nguyễn Hoàng Quỳnh Anh</li>
-            <li>Đặng Trí Nhân</li>
+            <li>Drag a clock hand to change the time.</li>
+            <li>When the hour hand reaches an available good, it is added to your cart.</li>
+            <li>Use the Flip button <img class="info-guide-icon" src="assets/flip.svg" alt="" aria-hidden="true" /> to see the clock front, back, or both faces.</li>
+            <li>Open the Cart button <img class="info-guide-icon" src="assets/cart.svg" alt="" aria-hidden="true" /> to review your selected goods.</li>
           </ul>
-          <h4>Course Code</h4>
-          <p>COMM2754</p>
-          <h4>Course Name</h4>
-          <p>Digital Media Specialization 1</p>
-          <h4>Academic Term</h4>
-          <p>26t3</p>
-          <h4>Affiliation</h4>
-          <p>RMIT University Vietnam, Saigon South Campus, School of Communication and Design, Digital Media Program</p>
-          <h4>Date</h4>
-          <p>15/12/2026</p>
         </section>
-
-        <section>
-          <h3>02 — SUSTAINABLE DEVELOPMENT GOAL</h3>
-          <h4>SDG 12: Responsible Consumption and Production</h4>
-          <h4>UN Description:</h4>
-          <p>Goal 12 is about ensuring sustainable consumption and production patterns, which is key to protecting the livelihoods of current and future generations.</p>
-          <p>Our planet is running out of resources while our population continues to grow. If the global population reaches 9.8 billion by 2050, we would need the equivalent of almost three planets to sustain our current lifestyles.</p>
-          <a href="https://sdgs.un.org/goals/goal12" target="_blank" rel="noreferrer">UN Sustainable Development Goal 12 ↗</a>
-        </section>
-
-        <section>
-          <h3>03 — SELECTED QUOTE</h3>
-          <blockquote>“The things you own end up owning you.”</blockquote>
-          <p>Chuck Palahniuk — <em>Fight Club</em> (1996)</p>
-        </section>
-
-        <section>
-          <h3>04 — CONCEPT &amp; CALL TO ACTION</h3>
-          <p>Repercussions is an interactive generative clock about the rhythm and consequences of consumption.</p>
-          <p>On the front face, selected hour positions are represented by everyday goods instead of numbers. Users can adjust the minute hand to move the hour hand towards the next item they want to purchase. When a good is selected, it flies into the cart.</p>
-          <p>On the back face, connected gears represent the repercussions of those purchasing decisions. As the clock is pushed faster, the gear system is forced to rotate faster too, visualising how one act of consumption can trigger a wider chain of consequences.</p>
-          <h4>CALL TO ACTION</h4>
-          <p>Recognise the pattern. Question the consumption. Redefine your worth beyond material possessions.</p>
-        </section>
-      </article>
+      </div>
+      <footer class="info-panel-footer">Repercussions by Nguyen Thanh Hoai Anh</footer>
     </aside>
+    <section id="consumption-alert" hidden role="alertdialog" aria-modal="true" aria-labelledby="consumption-alert-title" aria-describedby="consumption-alert-message">
+      <div class="consumption-alert-card">
+        <header class="consumption-alert-header" data-consumption-alert-drag-handle>
+          <h2 id="consumption-alert-title">Alert</h2>
+          <button type="button" data-ui-hover-sound data-consumption-alert-close aria-label="Close alert">
+            <img src="assets/popup-close.svg" alt="" />
+          </button>
+        </header>
+        <div class="consumption-alert-content">
+          <p id="consumption-alert-message"></p>
+          <button type="button" class="hamburger-popup-pill consumption-alert-ok" data-ui-hover-sound data-consumption-alert-ok>OK</button>
+        </div>
+      </div>
+    </section>
     <aside id="cart-drawer" hidden aria-label="My cart">
       <header class="cart-drawer-header" data-cart-drag-handle>
         <h2>My cart</h2>
-        <button type="button" data-cart-close aria-label="Close cart">x</button>
+        <button type="button" data-ui-hover-sound data-cart-close aria-label="Close cart">
+          <img src="assets/popup-close.svg" alt="" />
+        </button>
       </header>
       <ul id="cart-items"></ul>
       <p class="cart-empty-note" hidden>Your cart is empty.</p>
@@ -146,25 +116,42 @@
         <div><span>Subtotal</span><strong id="cart-subtotal">0</strong></div>
         <div><span>Demo voucher</span><strong>0</strong></div>
         <div class="cart-summary-total"><span>Total</span><strong id="cart-final-total">0</strong></div>
+        <p id="cart-checkout-status" class="cart-checkout-status" role="status" hidden></p>
         <div class="cart-drawer-actions">
-          <button type="button" data-cart-checkout>Checkout</button>
-          <button type="button" data-cart-drop>Drop all items</button>
+          <button type="button" class="hamburger-popup-pill" data-ui-hover-sound data-cart-checkout>Checkout</button>
+          <button type="button" class="hamburger-popup-pill" data-ui-hover-sound data-cart-drop>Drop all items</button>
         </div>
       </footer>
       <span id="cart-total" hidden>0</span>
     </aside>
-    <section id="consumption-alert" hidden aria-live="polite" aria-label="Consumption warning">
-      <img src="assets/pack/Asset 72.svg" alt="Consumption warning chat illustration" />
-      <p id="consumption-alert-message"></p>
-    </section>
-    <section id="artwork-blue-chat" hidden aria-label="Artwork dialogue">
-      <img src="Asset 9.svg" alt="" />
-      <p id="artwork-blue-chat-message" aria-live="polite"></p>
-    </section>
     <main id="app">
       <div id="canvas-holder"></div>
     </main>
     </div>
-    <script src="sketch.js"></script>
+    <section id="hamburger-popup" hidden aria-label="Hamburger menu">
+      <div class="hamburger-popup-backdrop" aria-hidden="true"></div>
+      <div class="hamburger-popup-card" role="dialog" aria-modal="true" aria-labelledby="hamburger-popup-title">
+        <header class="hamburger-popup-header">
+          <h2 id="hamburger-popup-title">Setting</h2>
+          <button type="button" class="hamburger-popup-close" data-ui-hover-sound data-hamburger-close aria-label="Close menu">
+            <img src="assets/popup-close.svg" alt="" />
+          </button>
+        </header>
+        <div class="hamburger-popup-options">
+          <div class="hamburger-popup-option-row" data-ui-hover-sound>
+            <span class="hamburger-popup-option-label">Shop audio</span>
+            <button type="button" class="hamburger-popup-control hamburger-popup-pill hamburger-popup-sound" data-sound-toggle aria-pressed="true" aria-label="Sound off">Sound off</button>
+          </div>
+
+          <div class="hamburger-popup-option-row" data-ui-hover-sound>
+            <span class="hamburger-popup-option-label">Reset experience</span>
+            <button type="button" class="hamburger-popup-control hamburger-popup-pill hamburger-popup-landing" data-landing-page aria-label="Reset experience">Let's go</button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+    <audio id="receptionist-voice" src="assets/receptionist-voice.wav" preload="auto" loop></audio>
+<script src="sketch.js?rev=128"></script>
   </body>
 </html>

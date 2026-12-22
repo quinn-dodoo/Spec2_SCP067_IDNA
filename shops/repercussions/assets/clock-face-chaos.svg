@@ -1,0 +1,13 @@
+<svg width="746" height="745" viewBox="0 0 746 745" fill="none" xmlns="http://www.w3.org/2000/svg">
+<ellipse cx="373" cy="372.5" rx="373" ry="372.5" fill="url(#paint0_radial_104_1616)"/>
+<mask id="stroke0_104_1616" fill="white">
+<path d="M722 372.5C722 565.523 565.747 722 373 722C180.253 722 24 565.523 24 372.5C24 179.476 180.253 23 373 23C565.747 23 722 179.476 722 372.5Z"/>
+</mask>
+<ellipse cx="373" cy="372.5" rx="349" ry="349.5" stroke-width="2" stroke="#002CFF" mask="url(#stroke0_104_1616)"/>
+<defs>
+<radialGradient id="paint0_radial_104_1616" cx="0" cy="0" r="1" gradientTransform="matrix(0.491436 742.546 -743.543 0.490777 373 372.5)" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="#6000FF"/>
+</radialGradient>
+</defs>
+</svg>
