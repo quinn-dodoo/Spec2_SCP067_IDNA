@@ -265,8 +265,8 @@
 .recep-dialogue {
   position: fixed;
   z-index: 6;
-  right: var(--grid-margin);
-  bottom: clamp(16px, 3vw, 42px);
+  right: clamp(12px, 2.8vw, 54px);
+  bottom: clamp(12px, 2vw, 36px);
   display: flex;
   box-sizing: border-box;
   width: min(480px, max(260px, 38vw), calc(100vw - 2 * var(--grid-margin)));
@@ -335,7 +335,6 @@
 @media (max-width: 640px) {
   .recep-dialogue {
     position: fixed;
-    bottom: 14px;
     height: clamp(180px, 27vh, 220px);
     padding: 12px;
     border-radius: 22px;
