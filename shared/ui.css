@@ -1,0 +1,88 @@
+/* Shared IDNA controls: one close button and one menu look for the street and every shop.
+   Link it after a page's own stylesheets. The :is(#idna#idna,*) part only raises specificity,
+   so these rules win over shop rules written with IDs without needing !important. */
+
+@font-face {
+  font-family: "IDNA Commonsans";
+  src: url("fonts/Commonsans-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root {
+  --idna-lime: #b7e44a;
+  --idna-violet: #6912f5;
+  --idna-pink: #ea33b7;
+  --idna-blue: #002bff;
+  --idna-ink: #0e2af5;
+}
+
+/* Close: the round lime icon from the top bar, with a Commonsans "x". */
+.idna-close:is(#idna#idna, *) {
+  --size: var(--idna-close-size, 44px);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: auto;
+  margin: 0;
+  padding: 0 0 calc(var(--size) * .14);
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(to top, var(--idna-lime) 29%, #fff 108%);
+  box-shadow: none;
+  filter: none;
+  color: #fff;
+  font: 400 calc(var(--size) * .77)/1 "IDNA Commonsans", sans-serif;
+  text-transform: lowercase;
+  cursor: pointer;
+  transition: background-color .16s, color .16s;
+}
+.idna-close:is(#idna#idna, *)::before,
+.idna-close:is(#idna#idna, *)::after { content: none; }
+.idna-close:is(#idna#idna, *) > :is(img, svg) { display: none; }
+.idna-close:is(#idna#idna, *):hover {
+  background: linear-gradient(to top, var(--idna-blue) 29%, #fff 108%);
+}
+.idna-close:is(#idna#idna, *):focus { outline: 0; }
+.idna-close:is(#idna#idna, *):focus-visible {
+  outline: 3px solid var(--idna-blue);
+  outline-offset: 3px;
+}
+
+/* Menu panel: the WISHIFY boutique menu. */
+.idna-menu:is(#idna#idna, *) {
+  border: 1px solid var(--idna-lime);
+  border-radius: 32px;
+  background: #fff2fb;
+  color: var(--idna-violet);
+  box-shadow: 0 7px 25px #3a00625e;
+}
+
+/* Menu buttons: violet capsule with a lime rim; pink for resets. */
+.idna-pill:is(#idna#idna, *) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3em;
+  min-height: 2.24em;
+  padding: .4em .9em;
+  border: .18em solid var(--idna-lime);
+  border-radius: 999px;
+  background: var(--idna-violet);
+  box-shadow: none;
+  color: #fff;
+  font: 400 var(--idna-pill-size, clamp(18px, 1.45vw, 28px))/1 "IDNA Commonsans", sans-serif;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.idna-pill.idna-pill-pink:is(#idna#idna, *) { background: var(--idna-pink); }
+.idna-pill:is(#idna#idna, *):is(:hover, :focus-visible) {
+  background: var(--idna-lime);
+  color: var(--idna-ink);
+}
+.idna-pill:is(#idna#idna, *):focus-visible { outline: 3px solid var(--idna-blue); outline-offset: 2px; }

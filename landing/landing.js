@@ -48,7 +48,7 @@
   navigating=true;const go=()=>location.assign(destination.href);window.IDNASound?window.IDNASound.leave(go):go();
  }
  function place(dialog,left,top){const r=dialog.getBoundingClientRect();dialog.style.left=clamp(left,8,Math.max(8,innerWidth-r.width-8))+'px';dialog.style.top=clamp(top,8,Math.max(8,innerHeight-r.height-8))+'px';}
- function openDialog(id){clearInput();const d=$(id);dialogs.forEach(other=>{if(other.open)other.close();});d.showModal();const r=d.getBoundingClientRect();place(d,(innerWidth-r.width)/2,(innerHeight-r.height)/2);d.querySelector('.panel-close').focus({preventScroll:true});}
+ function openDialog(id){clearInput();const d=$(id);dialogs.forEach(other=>{if(other.open)other.close();});d.showModal();const r=d.getBoundingClientRect();place(d,(innerWidth-r.width)/2,(innerHeight-r.height)/2);d.tabIndex=-1;d.focus({preventScroll:true});}
  document.querySelectorAll('[data-dialog]').forEach(b=>b.onclick=()=>openDialog(b.dataset.dialog));
  for(const d of dialogs){
   d.querySelectorAll('.panel-close,.panel-done').forEach(b=>b.onclick=()=>d.close());
