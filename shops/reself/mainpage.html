@@ -6,12 +6,13 @@
   <title>Generated Area</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/info-dialog.css">
+  <link rel="stylesheet" href="../../shared/ui.css?v=20261223">
   <link rel="stylesheet" href="https://use.typekit.net/ezk3pgz.css">
   <script src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
 </head>
 <body>
   <header id="mainpage-topbar" class="mainpage-topbar" aria-label="IDNA navigation">
-    <a class="reception-logo-link" href="https://quinn-dodoo.github.io/Spec2_SCP067_IDNA/landing/index.html" target="_blank" rel="noopener noreferrer" aria-label="Open the IDNA site">
+    <a class="reception-logo-link" href="../../landing/index.html#x=1308.90&amp;camera=414.31" aria-label="IDNA, back to the street">
       <img src="assets/test-2/logo-group.svg" alt="IDNA">
     </a>
     <div class="reception-actions">
@@ -24,18 +25,18 @@
     </div>
   </header>
   <div id="mainpage-menu" class="mainpage-menu reception-menu" hidden>
-    <section class="reception-menu-panel" role="dialog" aria-modal="true" aria-labelledby="mainpage-menu-title">
+    <section class="reception-menu-panel idna-menu" role="dialog" aria-modal="true" aria-labelledby="mainpage-menu-title">
       <h2 id="mainpage-menu-title" class="visually-hidden">Menu</h2>
-      <button id="mainpage-menu-back-street" class="reception-menu-option" type="button">Back to the street</button>
-      <button id="mainpage-menu-sound-toggle" class="reception-menu-option" type="button" aria-pressed="true">Sound on</button>
-      <button id="mainpage-menu-new-player" class="reception-menu-option" type="button">New player</button>
+      <button id="mainpage-menu-back-street" class="reception-menu-option idna-pill" type="button">Back to the street</button>
+      <button id="mainpage-menu-sound-toggle" class="reception-menu-option idna-pill" type="button" aria-pressed="true">Sound on</button>
+      <button id="mainpage-menu-new-player" class="reception-menu-option idna-pill" type="button">New player</button>
     </section>
   </div>
   <canvas id="mainpage-marquee-canvas" width="1920" height="28" aria-hidden="true"></canvas>
   <button id="mainpage-greeting-okay" class="mainpage-greeting-okay" type="button" hidden>Okay!</button>
   <div id="identity-save-modal" class="identity-save-modal" hidden>
     <form id="identity-save-form" class="identity-save-panel" aria-labelledby="identity-save-title">
-      <button id="identity-save-close" class="identity-save-close" type="button" aria-label="Close save panel">×</button>
+      <button id="identity-save-close" class="identity-save-close idna-close" type="button" aria-label="Close save panel">x</button>
       <p class="identity-save-kicker">Add your name</p>
       <h2 id="identity-save-title">Save your identity</h2>
       <label for="identity-visitor-name">Visitor name</label>
@@ -48,7 +49,7 @@
   </div>
   <section class="user-face-modal" id="user-face-modal" aria-labelledby="user-face-title" aria-modal="true" role="dialog" hidden>
     <div class="user-face-card">
-      <button class="user-face-close" id="user-face-close" type="button" aria-label="Close camera">×</button>
+      <button class="user-face-close idna-close" id="user-face-close" type="button" aria-label="Close camera">x</button>
       <div class="user-face-copy">
         <p class="user-face-kicker">Make it yours</p>
         <h1 id="user-face-title">Make the vein circles yours</h1>

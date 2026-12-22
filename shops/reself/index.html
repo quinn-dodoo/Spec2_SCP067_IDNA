@@ -8,6 +8,7 @@
   <link rel="icon" type="image/png" href="assets/test-2/logo-group.png?v=3">
   <link rel="stylesheet" href="css/reception.css">
   <link rel="stylesheet" href="css/info-dialog.css">
+  <link rel="stylesheet" href="../../shared/ui.css?v=20261223">
   <link rel="prefetch" href="mainpage.html" as="document">
   <link rel="prefetch" href="css/style.css" as="style">
   <link rel="prefetch" href="sketch.js" as="script">
@@ -20,7 +21,7 @@
     <canvas id="marquee-canvas" width="1920" height="1080" aria-hidden="true"></canvas>
     <!-- Shared navigation: the logo opens IDNA, while the icons open About and Menu. -->
     <header class="reception-topbar" aria-label="IDNA navigation">
-      <a class="reception-logo-link" href="https://quinn-dodoo.github.io/Spec2_SCP067_IDNA/landing/index.html" target="_blank" rel="noopener noreferrer" aria-label="Open the IDNA site">
+      <a class="reception-logo-link" href="../../landing/index.html#x=1308.90&amp;camera=414.31" aria-label="IDNA, back to the street">
         <img src="assets/test-2/logo-group.svg" alt="IDNA">
       </a>
       <div class="reception-actions">
@@ -40,11 +41,11 @@
     </div>
     <!-- Menu actions are wired in reception.js. -->
     <div id="reception-menu" class="reception-menu" hidden>
-      <section class="reception-menu-panel" role="dialog" aria-modal="true" aria-labelledby="reception-menu-title">
+      <section class="reception-menu-panel idna-menu" role="dialog" aria-modal="true" aria-labelledby="reception-menu-title">
         <h2 id="reception-menu-title" class="visually-hidden">Menu</h2>
-        <button id="menu-back-street" class="reception-menu-option" type="button">Back to the street</button>
-        <button id="menu-new-player" class="reception-menu-option" type="button">Reception</button>
-        <button id="menu-sound-toggle" class="reception-menu-option" type="button" aria-pressed="true">Sound on</button>
+        <button id="menu-back-street" class="reception-menu-option idna-pill" type="button">Back to the street</button>
+        <button id="menu-new-player" class="reception-menu-option idna-pill" type="button">Reception</button>
+        <button id="menu-sound-toggle" class="reception-menu-option idna-pill" type="button" aria-pressed="true">Sound on</button>
       </section>
     </div>
     <!-- This dialog is shown after five items reach the purse. -->

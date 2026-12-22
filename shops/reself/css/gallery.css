@@ -324,3 +324,9 @@ body {
   .identity-card { width: min(220px, 62vw); }
   .identity-placement-hint { width: max-content; max-width: 100%; }
 }
+
+/* Shared IDNA menu (../../shared/ui.css): a 426px panel under the menu button, as in the other shops. */
+.gallery-menu { place-items: start end; padding: 84px 72px 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.gallery-menu-panel { width: min(426px, calc(100vw - 48px)); max-height: none; padding: 24px; gap: 16px; }
+.gallery-menu-option.idna-pill { width: 100%; min-height: 2.24em; transform: none; }
+@media (max-width: 700px) { .gallery-menu { padding: 72px 24px 0; } }

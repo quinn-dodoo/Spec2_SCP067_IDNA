@@ -514,3 +514,9 @@ body {
   }
 }
 
+
+/* Shared IDNA menu (../../shared/ui.css): a 426px panel under the menu button, as in the other shops. */
+.reception-menu { place-items: start end; padding: 84px 72px 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.reception-menu-panel { width: min(426px, calc(100vw - 48px)); max-height: none; padding: 24px; gap: 16px; }
+.reception-menu-option.idna-pill { width: 100%; min-height: 2.24em; transform: none; }
+@media (max-width: 700px) { .reception-menu { padding: 72px 24px 0; } }

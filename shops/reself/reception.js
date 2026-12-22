@@ -71,7 +71,7 @@ document.getElementById('menu-new-player').addEventListener('click', () => {
   window.location.reload();
 });
 document.getElementById('menu-back-street').addEventListener('click', () => {
-  window.location.href = 'https://quinn-dodoo.github.io/Spec2_SCP067_IDNA/landing/index.html#x=1308.90&camera=414.31';
+  window.location.href = '../../landing/index.html#x=1308.90&camera=414.31';
 });
 let loadedSceneImages = null;
 let hoveredHolder = -1;
