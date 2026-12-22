@@ -67,3 +67,23 @@
 .setting-state{font-size:18px;padding:4px 12px;border-radius:10px;background:var(--guide-purple);color:#fff}
 .setting-toggle[aria-pressed="false"] .setting-state{background:var(--lime);color:var(--guide-purple)}
 .setting-toggle:hover .setting-state{background:var(--lime);color:var(--guide-blue)}
+
+/* Welcome and information panels on the grid: six columns wide (876px), 48px inner margins (two gutters), a 24px rhythm. */
+.street-panel{width:min(876px,calc(100vw - 48px))}
+.panel-titlebar{padding:16px 24px 16px 48px}
+.panel-content{padding:40px 48px 48px}
+.panel-content h2{margin:0 0 24px}
+.panel-content p{margin:0 0 24px}
+.street-panel footer{padding:12px 48px}
+/* How to play: every icon sits centred in one 126px grid column, its text 24px to the right. */
+.play-steps{margin:0 0 24px;gap:24px}
+.play-steps li{grid-template-columns:126px minmax(0,1fr);column-gap:24px;align-items:center}
+.play-steps li>:first-child{justify-self:center}
+.play-steps p{margin:4px 0 0}
+.play-steps kbd{display:grid;place-items:center;height:48px;padding:0 16px;border:0;border-radius:12px;background:var(--guide-purple);color:#fff;font:22px var(--heading)}
+.key-pair{gap:8px}
+.key-pair kbd{width:48px;padding:0}
+.key-pair svg{width:26px;height:26px}
+.glow-symbol{font-size:48px}
+.return-hint{margin:0 0 24px;padding:16px 24px}
+@media(max-width:600px){.panel-titlebar{padding:12px 16px 12px 24px}.panel-content{padding:24px}.street-panel footer{padding:10px 24px}.play-steps li{grid-template-columns:1fr;row-gap:12px}.play-steps li>:first-child{justify-self:start}}
