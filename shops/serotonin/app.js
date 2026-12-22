@@ -12,6 +12,7 @@
  let receptionWalking=false,ambienceLoading,ambiencePending=false,ambienceToken=0;
  let nextScreenLag=0,lagRandom=makeSerotoninRandom(model.seed^0x43bf91),screenLagBeats=0;
  let cartPromptDismissed=false;
+ let bootReady=false;
  let musicToken=0,musicTrack=null;const musicBuffers={};
  let pressureTime=performance.now();
  let noiseLoading,noisePending=false,noiseToken=0,nextAudioGlitch=0,distortionUntil=0,distortionPitch=1.2;
@@ -97,6 +98,7 @@
   }catch{if(token===musicToken){musicTrack=null;delete musicBuffers[track];}}
  }
  function syncSceneAudio(){
+  if(!bootReady)return;
   syncMusic();syncNoise();
   if(model.view==='reception'&&receptionWalking)play('walking',.7,{loop:true});else stopSound('walking');
   if(model.view==='ending'&&['transition','receipt'].includes(model.endingStage)){receiptAmbience();}else{stopSound('ambience');stopSound('blip');}
@@ -135,7 +137,7 @@
  let localAudio;
  async function decodeSceneSound(name){
   let url=cfg.sounds[name];
-  if(location.protocol==='file:'){
+  if(location.protocol==='file:'&&!url.startsWith('blob:')){
    localAudio ||= new Promise((resolve,reject)=>{
     const script=document.createElement('script');script.src='assets/file-audio.js';
     script.onload=()=>resolve(window.SEROTONIN_FILE_AUDIO);script.onerror=()=>reject(new Error('Local audio bundle'));
@@ -400,7 +402,7 @@
   receipt=order;cart.clear();updateBadge();checkoutPhase='confirmed';renderCart();
   announce('Order confirmed. No payment taken.');
   if(model.purchasedCount>=cfg.purchaseThreshold)failSignal();
-  play('confirm',.8);
+  else play('confirm',.8);
 
  }
  // The drawer switches between quantities, order review and confirmation.
@@ -470,7 +472,7 @@
    }
  }
  // Leaving stops every scene; a new visit resets purchases and random seeds.
- function leaveShop(){stopEndingSequence();receiptArt.stop();const detail={shopId:cfg.shopId,completed:model.phase==='ending',adds:model.adds,orders:model.orders.length,purchasedItems:model.purchasedCount,returnPosition};pauseSession();clearScheduled();receptionRun++;stopReceptionMotion();closeCart(false);$('failure-overlay').hidden=true;setRoute('departure');model.phase='departed';window.dispatchEvent(new CustomEvent('serotonin:return',{detail}));if(onReturn){onReturn(detail);return;}if(cfg.streetUrl){location.assign(cfg.streetUrl);return;}$('departure-title').focus({preventScroll:true});}
+ function leaveShop(){stopEndingSequence();receiptArt.stop();const detail={shopId:cfg.shopId,completed:model.phase==='ending',adds:model.adds,orders:model.orders.length,purchasedItems:model.purchasedCount,returnPosition};pauseSession();clearScheduled();receptionRun++;stopReceptionMotion();closeCart(false);$('failure-overlay').hidden=true;setRoute('departure');document.body.classList.add('booting');$('asset-loading').hidden=false;model.phase='departed';window.dispatchEvent(new CustomEvent('serotonin:return',{detail}));if(onReturn){onReturn(detail);return;}if(cfg.streetUrl){location.assign(cfg.streetUrl);return;}location.assign('../../landing/index.html');}
  function newVisit(options={}){cartPromptDismissed=false;stopEndingSequence();model.endingStage=null;model.endingElapsed=0;receiptArt.stop();pauseSession();clearScheduled();model.seed=getSerotoninSeed();lagRandom=makeSerotoninRandom(model.seed^0x43bf91);screenLagBeats=0;model.purchasedCount=0;model.purchaseHistory=[];model.orders=[];model.breakdownPending=false;satisfaction.reset();random=makeSerotoninRandom(model.seed);chatRandom=makeSerotoninRandom(model.seed^0x195b81);chatBeat=0;model.imprints=[];speechRandom=makeSerotoninRandom(model.seed^0x74ba91);nextSpeech=0;nextMouth=0;lastLine=-1;model.speechSerial=0;model.hostSpeaking=false;model.adds=0;model.signalPressure=0;pressureTime=performance.now();model.featured='fish';model.elapsed=0;model.phase='idle';cart.clear();historyMessages=[];sessionStarted=false;deals=['fish','shoes'];checkoutPhase='cart';voucher=null;receipt=null;dialogueComplete=false;onReturn=typeof options.onReturn==='function'?options.onReturn:null;returnPosition=options.returnPosition??null;if(typeof options.reducedMotion==='boolean')setMotion(options.reducedMotion);if(typeof options.soundEnabled==='boolean'){soundEnabled=options.soundEnabled;updateSound();}updateBadge();renderGrid();$('signal-meter').textContent='LIVE';reception();}
  function updateSound(){$('sound-toggle').setAttribute('aria-pressed',String(soundEnabled));$('sound-toggle').textContent=soundEnabled?'Sound on':'Sound off';if(soundEnabled){hostBlocked=false;hostContext?.resume().catch(()=>{});syncHostSound();}else stopAudio();}
  document.addEventListener('click',e=>{const button=e.target.closest('button');if(!button)return;if(button.dataset.add)addToCart(button.dataset.add,button);else if(button.dataset.see)shopping('shop','push',button.dataset.see);else if(button.dataset.remove)removeItem(button.dataset.remove,true);else if(button.dataset.decrease)removeItem(button.dataset.decrease);else if(button.classList.contains('street-exit'))leaveShop();else if(button.dataset.voucher){const kind=button.dataset.voucher;voucher=kind;document.querySelectorAll('.voucher').forEach(v=>v.classList.toggle('applied',v.contains(button)));document.querySelectorAll('[data-voucher]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.voucher===kind)));$('voucher-status').textContent=kind==='club'?'Club voucher claimed. Demo offers unlock at 500,000 VND.':kind==='half'?'50% demo discount selected. Applies over 500,000 VND.':'Free shipping selected. This demo has no delivery charge.';}});
@@ -485,7 +487,7 @@
   'live-tab':()=>shopping('live'), 'shop-tab':()=>shopping('shop'), 'back-full-live':()=>shopping('live'),
   'home-logo':leaveShop, 'close-experience':()=>reception(), 'cart-toggle':openCart,
   'dismiss-cart-prompt':()=>{dismissCartPrompt();$('cart-toggle').focus({preventScroll:true});},
-  'close-cart':()=>closeCart(), 'cart-backdrop':()=>closeCart(), 'revisit':()=>newVisit(),
+  'close-cart':()=>closeCart(), 'cart-backdrop':()=>closeCart(),
   'sound-toggle':()=>{soundEnabled=!soundEnabled;updateSound();}, 'motion-toggle':()=>setMotion(!model.reduced)
  };
  for(const [id,handler] of Object.entries(clicks))$(id).onclick=handler;
@@ -500,5 +502,16 @@
  window.addEventListener('pagehide',()=>{stopEndingSequence();receiptArt.stop();pauseSession();clearScheduled();});window.addEventListener('resize',resize);window.addEventListener('serotonin:enter',e=>newVisit(e.detail||{}));
  // Expose entry, exit and read-only snapshots for the landing page and browser checks.
  window.Serotonin={enter:newVisit,exit:leaveShop,getState:()=>({...model,purchaseHistory:model.purchaseHistory.map(s=>({...s})),orders:model.orders.map(o=>({...o,lines:o.lines.map(s=>({...s}))})),satisfaction:satisfaction.state,screenLag:{active:$('composition').classList.contains('screen-lag'),beats:screenLagBeats,startsAt:4,strength:pressure(),target:pressureTarget()},endingTimerActive:!!endingTimer,imprints:model.imprints.map(s=>({...s})),receiptArtwork:receiptArt.state,cart:Object.fromEntries(cart),cartCount:cartCount(),subtotal:subtotal(),chat:historyMessages.map(m=>({...m})),checkoutPhase,timers:timers.size,tickerActive:!!ticker,playingAudio:sounds.size,audio:[...sounds].map(a=>({name:a._name,track:a.track,level:a.gain?.gain.value??a.volume,rate:a.source?.playbackRate.value,distortion:a.wet?.gain.value})),frames:artwork?.frames,fps:artwork?.fps,ready:!!artwork,artworkLayout:artwork?.layout,catalogue:catalogue.state})};
- satisfaction.reset();setMotion(model.reduced);resize();renderGrid();updateBadge();reception('replace');
+ satisfaction.reset();setMotion(model.reduced);resize();renderGrid();updateBadge();
+ // Keep the IDNA screen up until every scene's media and fonts are ready.
+ async function boot(){
+  $('load-retry').hidden=true;$('load-status').textContent='Loading…';
+  try{
+   await SerotoninAssets.preload(cfg.sounds);
+   artworkPromise=createSerotoninArtwork(model).then(a=>{artwork=a;return a;});await artworkPromise;
+   bootReady=true;document.body.classList.remove('booting');$('asset-loading').hidden=true;
+   $('viewport').inert=false;reception('replace');
+  }catch(error){console.error(error);$('load-status').textContent='Some files could not load. Please retry.';$('load-retry').hidden=false;}
+ }
+ $('load-retry').onclick=boot;boot();
 })();

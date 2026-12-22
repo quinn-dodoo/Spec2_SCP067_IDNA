@@ -148,3 +148,12 @@ body:not([data-view=live]):not([data-view=shop]) .header-right{grid-column:11 / 
 
 /* Catalogue images split and soften briefly with the shared signal pressure. */
 .screen-lag #product-grid .product-art{filter:blur(var(--lag-blur,0px)) drop-shadow(var(--lag-rgb,0px) 0 #ff00ba) drop-shadow(calc(-1 * var(--lag-rgb,0px)) 0 #00ffff);transform:translateX(var(--lag-rgb,0px))}
+
+/* Cover the shop until all scene media are ready, including on the return trip. */
+.booting #viewport{visibility:hidden}
+#asset-loading{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse,#8100ff,#2416ed);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;color:white;font:16px Arial,sans-serif}
+#asset-loading[hidden]{display:none}
+#asset-loading>img{width:min(40vw,450px)}
+.load-track{width:min(36vw,360px);height:8px;border:2px solid #ff00ba;border-radius:8px;overflow:hidden}
+.load-track span{display:block;width:100%;height:100%;background:#aaff00}
+#load-retry{color:white;background:#7500ff;border:2px solid #aaff00;border-radius:20px;padding:10px 28px}
