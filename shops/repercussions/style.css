@@ -803,22 +803,9 @@ canvas {
 
 .info-panel-header h2 {
   margin: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.82em;
   color: #aaec00;
   font: 400 clamp(24px, 1.8vw, 34px)/1.1 'Commonsans', 'Common Sans', sans-serif;
   font-style: normal;
-}
-
-.info-panel-header h2::before,
-.info-panel-header h2::after {
-  content: '';
-  width: 0.7em;
-  aspect-ratio: 1;
-  background: radial-gradient(white 20%, #e5ff44 62%);
-  clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
 }
 
 .info-panel-header button {
@@ -1211,14 +1198,3 @@ button[data-ui-hover-sound][aria-label^="Close"]:focus-visible {
   filter: brightness(1.08);
   translate: 0 -2px;
 }
-
-/* Shared IDNA close and menu look (../../shared/ui.css): Commonsans x, WISHIFY-style menu. */
-.hamburger-popup-header {
-  flex-basis: auto;
-  padding: 24px 24px 0;
-  background: transparent;
-}
-.hamburger-popup-header h2 { color: #6912f5; font-size: 26px; }
-.hamburger-popup-close { --idna-close-size: 36px; top: calc(50% + 12px); }
-.hamburger-popup-pill.idna-pill { flex: none; width: auto; height: auto; --idna-pill-size: 20px; }
-.hamburger-popup-pill.idna-pill::before { content: none; }

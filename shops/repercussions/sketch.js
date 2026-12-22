@@ -1,7 +1,9 @@
-/*
-  CONSUMPTION CLOCK / FRONT FACE ONLY
-  Original supplied goods sit in the twelve hour positions.
-*/
+/* Reception experience and interactive consumption clock artwork.
+ * Visual direction, assets, and interaction goals were supplied by the project author.
+ * Complex math and state logic marked below were implemented primarily with AI assistance.
+ * The remaining code was developed by the project author through AI-guided learning,
+ * repeated editing, testing, and refinement.
+ */
 
 const products = [
   { asset: 'shorts.png', price: 1080000 },
@@ -44,7 +46,7 @@ const CHAOS_GEAR_MULTIPLIER = 1;
 const CHAOS_EXTRA_GEAR_COUNT = 18;
 const BASE_GEAR_COUNT = 9;
 const MAX_GEAR_COUNT = 32;
-const CHECKOUT_REFERENCE_VOLUME = 0.12;
+const CHECKOUT_REFERENCE_VOLUME = 0.10;
 const CLOCK_TICK_FRONT_VOLUME = 1;
 const CLOCK_TICK_SPLIT_VOLUME = 0.5;
 const CLOCK_TICK_NORMAL_TICKS_PER_SECOND = 1.25;
@@ -60,6 +62,10 @@ const DRAG_AUDIO_MAX_RATE_FACTOR = 4;
 const SELECTION_MARKER_COLOUR = '#ff00c8';
 const gearColours = ['#ffdc00', '#002cff', '#6000ff', '#ff00c8', '#ffffff'];
 const gearStyles = ['ringCross', 'squareCross', 'soft', 'toothed'];
+const gearStyleDrawers = {
+  ringCross: drawRingCrossGear, squareCross: drawSquareCrossGear,
+  soft: drawSoftGear, angular: drawAngularGear,
+};
 let clockRadius = 300;
 let clockNumberFont;
 let styleguideBackground;
@@ -156,6 +162,7 @@ const rotationOffsets = {
   minute: 0,
 };
 
+// Assets needed by the reception and artwork screens
 function preload() {
   clockNumberFont = loadFont('assets/BrittiSansTrial-Regular.otf');
   styleguideBackground = loadImage('assets/background-main.svg');
@@ -172,96 +179,167 @@ function preload() {
 
 function setup() {
   setupStreetReturnLinks();
-  const canvas = createCanvas(windowWidth, windowHeight);
-  canvas.parent('canvas-holder');
-  pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+  const canvas = setupCanvas();
+  setupArtworkFoundation(canvas);
+  setupReceptionControls();
+  setupAudioAndSettings();
+  setupPopupControls();
+  setupArtworkActions();
+  setupPopupDragging();
+  initializeArtworkState();
+  startReceptionEntrance();
+}
 
-  hourHandElement = new Image();
-  minuteHandElement = new Image();
-  secondHandElement = new Image();
-  handPivotElement = new Image();
-  chaosHourHandElement = new Image();
-  chaosMinuteHandElement = new Image();
-  chaosSecondHandElement = new Image();
-  chaosHandPivotElement = new Image();
-  hourHandElement.src = 'hands/artwork-hour.svg';
-  minuteHandElement.src = 'hands/artwork-minute.svg';
-  secondHandElement.src = 'hands/artwork-second.svg?rev=2';
-  handPivotElement.src = 'hands/artwork-pivot.svg';
-  chaosHourHandElement.src = 'hands/artwork-hour-chaos.svg';
-  chaosMinuteHandElement.src = 'hands/artwork-minute-chaos.svg';
-  chaosSecondHandElement.src = 'hands/artwork-second-chaos.svg?rev=2';
-  chaosHandPivotElement.src = 'hands/artwork-pivot-chaos.svg';
-  canvas.elt.style.cursor = 'default';
-  canvas.elt.addEventListener('pointerdown', (event) => {
-    const bounds = canvas.elt.getBoundingClientRect();
-    const onMinuteHand = handAtPointer(event.clientX - bounds.left, event.clientY - bounds.top) === 'minute';
-    artworkMinutePointerStart = onMinuteHand
-      ? { pointerId: event.pointerId, x: event.clientX, y: event.clientY }
-      : null;
-  });
-  canvas.elt.addEventListener('pointermove', (event) => {
-    const bounds = canvas.elt.getBoundingClientRect();
-    updateCanvasCursor(event.clientX - bounds.left, event.clientY - bounds.top);
-    if (!artworkMinutePointerStart || artworkMinutePointerStart.pointerId !== event.pointerId) return;
-    if (Math.hypot(event.clientX - artworkMinutePointerStart.x, event.clientY - artworkMinutePointerStart.y) < 8) return;
-    if (!chaosMode && !artworkBlueChatAdvanced) {
-      artworkBlueChatAdvanced = true;
-    }
-    artworkMinutePointerStart = null;
-  });
-  const clearArtworkMinutePointer = () => { artworkMinutePointerStart = null; };
-  canvas.elt.addEventListener('pointerup', clearArtworkMinutePointer);
-  canvas.elt.addEventListener('pointercancel', clearArtworkMinutePointer);
-  canvas.elt.addEventListener('pointerleave', () => {
-    if (!draggingHand && !draggingGear) canvas.elt.style.cursor = 'default';
-  });
+function setupArtworkFoundation(canvas) {
+  setupHandAssets();
+  setupArtworkPointerHandlers(canvas.elt);
+  setupArtworkControls();
+}
 
-  products.forEach((product) => {
-    product.bounds = getImageBounds(product.image);
-  });
-  randomizeClockFace();
-  randomizeBaseGears();
-
-  document.querySelectorAll('#view-controls [data-view]').forEach((button) => {
-    button.addEventListener('click', () => setViewMode(button.dataset.view));
-  });
-  document.querySelector('#cycle-view')?.addEventListener('click', () => {
-    const modes = ['front', 'back', 'split'];
-    const nextMode = modes[(modes.indexOf(viewMode) + 1) % modes.length];
-    setViewMode(nextMode);
-    playInterfaceSound('open');
-  });
-  const receptionEntry = document.querySelector('[data-recep-enter]');
-  receptionEntry?.addEventListener('click', startReceptionDialogue);
-  receptionEntry?.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); startReceptionDialogue(); }
-  });
+function setupAudioAndSettings() {
   setupInterfaceSounds();
   setupClockTickingSound();
   setupReceptionistVoice();
   setupHamburgerPopup();
+}
+
+function setupCanvas() {
+  const canvas = createCanvas(windowWidth, windowHeight);
+  canvas.parent('canvas-holder');
+  pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+  frameRate(30);
+  canvas.elt.style.cursor = 'default';
+  return canvas;
+}
+
+function setupHandAssets() {
+  hourHandElement = loadHandAsset('hands/artwork-hour.svg');
+  minuteHandElement = loadHandAsset('hands/artwork-minute.svg');
+  secondHandElement = loadHandAsset('hands/artwork-second.svg?rev=2');
+  handPivotElement = loadHandAsset('hands/artwork-pivot.svg');
+  chaosHourHandElement = loadHandAsset('hands/artwork-hour-chaos.svg');
+  chaosMinuteHandElement = loadHandAsset('hands/artwork-minute-chaos.svg');
+  chaosSecondHandElement = loadHandAsset('hands/artwork-second-chaos.svg?rev=2');
+  chaosHandPivotElement = loadHandAsset('hands/artwork-pivot-chaos.svg');
+}
+
+function loadHandAsset(source) {
+  const hand = new Image();
+  hand.src = source;
+  return hand;
+}
+
+function setupArtworkPointerHandlers(canvas) {
+  canvas.addEventListener('pointerdown', handleArtworkPointerDown);
+  canvas.addEventListener('pointermove', handleArtworkPointerMove);
+  canvas.addEventListener('pointerup', clearArtworkMinutePointer);
+  canvas.addEventListener('pointercancel', clearArtworkMinutePointer);
+  canvas.addEventListener('pointerleave', resetArtworkCursor);
+}
+
+function handleArtworkPointerDown(event) {
+  const bounds = event.currentTarget.getBoundingClientRect();
+  const hand = handAtPointer(event.clientX - bounds.left, event.clientY - bounds.top);
+  artworkMinutePointerStart = hand === 'minute'
+    ? { pointerId: event.pointerId, x: event.clientX, y: event.clientY }
+    : null;
+}
+
+function handleArtworkPointerMove(event) {
+  const bounds = event.currentTarget.getBoundingClientRect();
+  updateCanvasCursor(event.clientX - bounds.left, event.clientY - bounds.top);
+  if (!isArtworkMinuteDrag(event)) return;
+  if (!chaosMode && !artworkBlueChatAdvanced) artworkBlueChatAdvanced = true;
+  artworkMinutePointerStart = null;
+}
+
+function isArtworkMinuteDrag(event) {
+  if (!artworkMinutePointerStart || artworkMinutePointerStart.pointerId !== event.pointerId) return false;
+  const dx = event.clientX - artworkMinutePointerStart.x;
+  const dy = event.clientY - artworkMinutePointerStart.y;
+  return Math.hypot(dx, dy) >= 8;
+}
+
+function clearArtworkMinutePointer() {
+  artworkMinutePointerStart = null;
+}
+
+function resetArtworkCursor() {
+  if (draggingHand || draggingGear) return;
+  const canvas = document.querySelector('canvas');
+  if (canvas) canvas.style.cursor = 'default';
+}
+
+function setupArtworkControls() {
+  products.forEach((product) => { product.bounds = getImageBounds(product.image); });
+  randomizeClockFace();
+  randomizeBaseGears();
+  setupViewButtons();
+}
+
+function setupViewButtons() {
+  document.querySelectorAll('#view-controls [data-view]').forEach((button) => {
+    button.addEventListener('click', () => setViewMode(button.dataset.view));
+  });
+  document.querySelector('#cycle-view')?.addEventListener('click', cycleViewMode);
+}
+
+function cycleViewMode() {
+  const modes = ['front', 'back', 'split'];
+  const nextMode = modes[(modes.indexOf(viewMode) + 1) % modes.length];
+  setViewMode(nextMode);
+  playInterfaceSound('open');
+}
+
+function setupReceptionControls() {
+  const entry = document.querySelector('[data-recep-enter]');
+  entry?.addEventListener('click', startReceptionDialogue);
+  entry?.addEventListener('keydown', handleReceptionEntryKeydown);
+}
+
+function handleReceptionEntryKeydown(event) {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  event.preventDefault();
+  startReceptionDialogue();
+}
+
+function setupPopupControls() {
   document.querySelector('[data-recep-info]')?.addEventListener('click', openInfoPanel);
   document.querySelector('#recep-screen')?.append(document.querySelector('#info-panel'));
+}
 
-  document.querySelector('[data-back]')?.addEventListener('click', showReception);
-  document.querySelector('[data-cart]')?.addEventListener('click', openCartDrawer);
-  document.querySelector('[data-info]')?.addEventListener('click', openInfoPanel);
-  document.querySelector('[data-info-close]')?.addEventListener('click', closeInfoPanel);
-  document.querySelector('[data-cart-close]')?.addEventListener('click', closeCartDrawer);
-  document.querySelector('[data-cart-checkout]')?.addEventListener('click', handleCartCheckout);
-  document.querySelector('[data-cart-drop]')?.addEventListener('click', dropAllCartItems);
-  document.querySelector('[data-consumption-alert-close]')?.addEventListener('click', closeConsumptionAlert);
-  document.querySelector('[data-consumption-alert-ok]')?.addEventListener('click', handleConsumptionAlertOk);
+function setupArtworkActions() {
+  bindArtworkActionButtons();
   document.querySelector('#cart-items')?.addEventListener('click', handleCartItemAction);
+}
+
+function bindArtworkActionButtons() {
+  bindClick('[data-back]', showReception);
+  bindClick('[data-cart]', openCartDrawer);
+  bindClick('[data-info]', openInfoPanel);
+  bindClick('[data-info-close]', closeInfoPanel);
+  bindClick('[data-cart-close]', closeCartDrawer);
+  bindClick('[data-cart-checkout]', handleCartCheckout);
+  bindClick('[data-cart-drop]', dropAllCartItems);
+  bindClick('[data-consumption-alert-close]', closeConsumptionAlert);
+  bindClick('[data-consumption-alert-ok]', handleConsumptionAlertOk);
+}
+
+function bindClick(selector, action) {
+  document.querySelector(selector)?.addEventListener('click', action);
+}
+
+function setupPopupDragging() {
   setupCartDragging();
   setupInfoDragging();
   setupConsumptionAlertDragging();
+}
+
+function initializeArtworkState() {
   setViewMode(viewMode);
   updateStopButton();
   updateCartCount();
   updateCartDrawer();
-  startReceptionEntrance();
 }
 
 function setupStreetReturnLinks() {
@@ -280,7 +358,14 @@ function setupStreetReturnLinks() {
   });
 }
 
+// Audio setup and playback controls
 function setupInterfaceSounds() {
+  setupUiSoundAssets();
+  setupShopActionSounds();
+  setupHoverSoundListener();
+}
+
+function setupUiSoundAssets() {
   interfaceSounds = {
     hover: { audio: new Audio('assets/ui-hover.wav'), volume: 0.065 },
     open: { audio: new Audio('assets/ui-open.wav'), volume: 0.076 },
@@ -290,139 +375,183 @@ function setupInterfaceSounds() {
     audio.preload = 'auto';
     audio.volume = volume;
   });
-  checkoutConfirmationAudio = new Audio('assets/checkout-confirmation.wav');
-  checkoutConfirmationAudio.preload = 'auto';
-  checkoutConfirmationAudio.volume = CHECKOUT_REFERENCE_VOLUME;
-  cartRemovalAudio = new Audio('assets/trash-sound.wav');
-  cartRemovalAudio.preload = 'auto';
-  cartRemovalAudio.volume = CART_REMOVAL_VOLUME;
+}
 
-  let hoveredUiSoundIdentity = null;
-  document.addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'mouse') return;
-    if (!shopAudioEnabled) {
-      hoveredUiSoundIdentity = null;
-      return;
-    }
-    const button = event.target.closest?.('[data-ui-hover-sound]');
-    if (!button) {
-      hoveredUiSoundIdentity = null;
-      return;
-    }
-    const cartAction = button.closest('#cart-drawer [data-cart-action]');
-    const identity = cartAction
-      ? `cart-action:${cartAction.closest('[data-asset]')?.dataset.asset}:${cartAction.dataset.cartAction}`
-      : button;
-    if (identity === hoveredUiSoundIdentity) return;
-    hoveredUiSoundIdentity = identity;
-    const cartOrAlertControl = Boolean(button.closest('#cart-drawer, #consumption-alert'));
-    playInterfaceSound('hover', cartOrAlertControl);
-  });
+function setupShopActionSounds() {
+  checkoutConfirmationAudio = createAudio('assets/checkout-confirmation.wav', CHECKOUT_REFERENCE_VOLUME);
+  cartRemovalAudio = createAudio('assets/trash-sound.wav', CART_REMOVAL_VOLUME);
+}
+
+function createAudio(source, volume) {
+  const audio = new Audio(source);
+  audio.preload = 'auto';
+  audio.volume = volume;
+  return audio;
+}
+
+function playAudioSafely(audio) {
+  try {
+    return Promise.resolve(audio.play());
+  } catch (error) {
+    return Promise.reject(error);
+  }
+}
+
+function setupHoverSoundListener() {
+  const state = { hoveredIdentity: null };
+  document.addEventListener('pointermove', (event) => handleUiHoverPointer(event, state));
+}
+
+function handleUiHoverPointer(event, state) {
+  if (event.pointerType !== 'mouse' || !shopAudioEnabled) {
+    state.hoveredIdentity = null;
+    return;
+  }
+  const button = event.target.closest?.('[data-ui-hover-sound]');
+  if (!button) return resetHoveredUiSound(state);
+  playUiHoverForButton(button, state);
+}
+
+function resetHoveredUiSound(state) {
+  state.hoveredIdentity = null;
+}
+
+function playUiHoverForButton(button, state) {
+  const cartAction = button.closest('#cart-drawer [data-cart-action]');
+  const identity = cartAction
+    ? `cart-action:${cartAction.closest('[data-asset]')?.dataset.asset}:${cartAction.dataset.cartAction}`
+    : button;
+  if (identity === state.hoveredIdentity) return;
+  state.hoveredIdentity = identity;
+  playInterfaceSound('hover', Boolean(button.closest('#cart-drawer, #consumption-alert')));
 }
 
 function playCheckoutConfirmationSound() {
   if (!shopAudioEnabled || !checkoutConfirmationAudio) return;
   checkoutConfirmationAudio.currentTime = 0;
-  checkoutConfirmationAudio.play().catch(() => {});
+  playAudioSafely(checkoutConfirmationAudio).catch(() => {});
 }
 
 function playCartRemovalSound() {
   if (!shopAudioEnabled || !cartRemovalAudio) return;
   cartRemovalAudio.currentTime = 0;
-  cartRemovalAudio.play().catch(() => {});
+  playAudioSafely(cartRemovalAudio).catch(() => {});
 }
 
 function setupClockTickingSound() {
-  clockTickingAudio = new Audio('assets/clock-tick.wav');
-  clockTickingAudio.preload = 'auto';
-  clockTickingAudio.loop = false;
-  clockTickingAudio.volume = CLOCK_TICK_SPLIT_VOLUME;
+  clockTickingAudio = createAudio('assets/clock-tick.wav', CLOCK_TICK_SPLIT_VOLUME);
+  setupGearWindupAudioContext();
+}
 
-  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextConstructor) return;
-  gearWindupAudioContext = new AudioContextConstructor();
+function setupGearWindupAudioContext() {
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!Context) return;
+  gearWindupAudioContext = new Context();
   gearWindupAudioGain = gearWindupAudioContext.createGain();
   gearWindupAudioGain.gain.value = GEAR_WINDUP_SPLIT_VOLUME;
   gearWindupAudioGain.connect(gearWindupAudioContext.destination);
+  loadGearWindupAudio();
+}
+
+function loadGearWindupAudio() {
   fetch('assets/gear-wind-up-seamless.wav')
     .then((response) => {
       if (!response.ok) throw new Error('Could not load gear wind-up audio');
       return response.arrayBuffer();
     })
     .then((buffer) => gearWindupAudioContext.decodeAudioData(buffer))
-    .then((buffer) => {
-      gearWindupAudioBuffer = buffer;
-      startGearWindupAudio();
-    })
+    .then((buffer) => { gearWindupAudioBuffer = buffer; startGearWindupAudio(); })
     .catch((error) => console.error(error));
 }
 
+// Complex logic, primarily implemented with AI assistance: schedules continuous sound and follows clock/gear state.
 function syncClockTickingSound() {
   if (!clockTickingAudio) return;
-  const artworkIsVisible = !document.querySelector('#artwork-screen')?.hidden;
+  setClockTickVolume();
+  if (shouldPauseClockAudio()) return pauseAllClockAudio();
+  syncClockTickLoop();
+  syncGearWindupAudio();
+}
+
+function setClockTickVolume() {
   clockTickingAudio.volume = viewMode === 'front'
-    ? CLOCK_TICK_FRONT_VOLUME
-    : CLOCK_TICK_SPLIT_VOLUME;
-  if (!artworkIsVisible || !shopAudioEnabled || isCartDrawerOpen()) {
-    if (clockTickTimer !== null) {
-      clearInterval(clockTickTimer);
-      clockTickTimer = null;
-    }
-    clockTickIntervalMs = 0;
-    clockTickingAudio.pause();
-    stopGearWindupAudio();
-    return;
-  }
+    ? CLOCK_TICK_FRONT_VOLUME : CLOCK_TICK_SPLIT_VOLUME;
+}
 
-  const clockCanTick = viewMode !== 'back';
-  if (!clockCanTick) {
-    if (clockTickTimer !== null) {
-      clearInterval(clockTickTimer);
-      clockTickTimer = null;
-    }
-    clockTickIntervalMs = 0;
-    clockTickingAudio.pause();
-  } else if (clockTickTimer === null) {
-    clockTickLastAt = performance.now();
-    clockTickIntervalMs = 1000 / getCurrentClockTickRate();
-    clockTickNextAt = clockTickLastAt + clockTickIntervalMs;
-    clockTickTimer = window.setInterval(() => {
-      const now = performance.now();
-      if (now < clockTickNextAt) return;
-      clockTickingAudio.currentTime = 0;
-      clockTickingAudio.play().catch(() => {});
-      clockTickLastAt = now;
-      clockTickIntervalMs = 1000 / getCurrentClockTickRate();
-      clockTickNextAt = clockTickLastAt + clockTickIntervalMs;
-    }, 16);
-  } else {
-    const now = performance.now();
-    const progress = Math.min(0.98, Math.max(0, (now - clockTickLastAt) / clockTickIntervalMs));
-    clockTickIntervalMs = 1000 / getCurrentClockTickRate();
-    clockTickNextAt = now + clockTickIntervalMs * (1 - progress);
-    clockTickLastAt = clockTickNextAt - clockTickIntervalMs;
-  }
+function shouldPauseClockAudio() {
+  const screen = document.querySelector('#artwork-screen');
+  return !screen || screen.hidden || !shopAudioEnabled || isCartDrawerOpen();
+}
 
-  const gearBaseRate = (chaosMode ? GEAR_WINDUP_CHAOS_RATE : 1) * draggedGearAudioRateFactor;
-  const gearBaseVolume = (viewMode === 'back'
-    ? GEAR_WINDUP_BACK_VOLUME
-    : GEAR_WINDUP_SPLIT_VOLUME) * (chaosMode ? GEAR_WINDUP_CHAOS_VOLUME_SCALE : 1);
-  if (gearWindupAudioGain) gearWindupAudioGain.gain.setTargetAtTime(
-    gearBaseVolume,
-    gearWindupAudioContext.currentTime,
-    0.03,
-  );
-  if (gearWindupAudioSource) gearWindupAudioSource.playbackRate.setTargetAtTime(
-    gearBaseRate,
-    gearWindupAudioContext.currentTime,
-    0.03,
-  );
-  if (viewMode === 'front') {
-    stopGearWindupAudio();
-    return;
-  }
+function pauseAllClockAudio() {
+  stopClockTickLoop();
+  clockTickingAudio.pause();
+  stopGearWindupAudio();
+}
+
+function stopClockTickLoop() {
+  if (clockTickTimer !== null) clearInterval(clockTickTimer);
+  clockTickTimer = null;
+  clockTickIntervalMs = 0;
+}
+
+function syncClockTickLoop() {
+  if (viewMode === 'back') return pauseClockTickSound();
+  if (clockTickTimer === null) return startClockTickLoop();
+  updateClockTickSchedule();
+}
+
+function pauseClockTickSound() {
+  stopClockTickLoop();
+  clockTickingAudio.pause();
+}
+
+function startClockTickLoop() {
+  clockTickLastAt = performance.now();
+  clockTickIntervalMs = 1000 / getCurrentClockTickRate();
+  clockTickNextAt = clockTickLastAt + clockTickIntervalMs;
+  clockTickTimer = window.setInterval(playClockTickWhenDue, 16);
+}
+
+function playClockTickWhenDue() {
+  const now = performance.now();
+  if (now < clockTickNextAt) return;
+  clockTickingAudio.currentTime = 0;
+  playAudioSafely(clockTickingAudio).catch(() => {});
+  clockTickLastAt = now;
+  clockTickIntervalMs = 1000 / getCurrentClockTickRate();
+  clockTickNextAt = now + clockTickIntervalMs;
+}
+
+function updateClockTickSchedule() {
+  const now = performance.now();
+  const progress = Math.min(0.98, Math.max(0, (now - clockTickLastAt) / clockTickIntervalMs));
+  clockTickIntervalMs = 1000 / getCurrentClockTickRate();
+  clockTickNextAt = now + clockTickIntervalMs * (1 - progress);
+  clockTickLastAt = clockTickNextAt - clockTickIntervalMs;
+}
+
+function syncGearWindupAudio() {
+  updateGearWindupVolume();
+  updateGearWindupRate();
+  if (viewMode === 'front') return stopGearWindupAudio();
   gearWindupStartRequested = true;
   startGearWindupAudio();
+}
+
+function updateGearWindupVolume() {
+  const viewVolume = viewMode === 'back' ? GEAR_WINDUP_BACK_VOLUME : GEAR_WINDUP_SPLIT_VOLUME;
+  const chaosScale = chaosMode ? GEAR_WINDUP_CHAOS_VOLUME_SCALE : 1;
+  gearWindupAudioGain?.gain.setTargetAtTime(
+    viewVolume * chaosScale, gearWindupAudioContext.currentTime, 0.03,
+  );
+}
+
+function updateGearWindupRate() {
+  const chaosRate = chaosMode ? GEAR_WINDUP_CHAOS_RATE : 1;
+  gearWindupAudioSource?.playbackRate.setTargetAtTime(
+    chaosRate * draggedGearAudioRateFactor, gearWindupAudioContext.currentTime, 0.03,
+  );
 }
 
 function isCartDrawerOpen() {
@@ -441,31 +570,45 @@ function stopGearWindupAudio() {
 }
 
 function startGearWindupAudio() {
-  if (
-    !gearWindupStartRequested
-    || !gearWindupAudioContext
-    || gearWindupAudioSource
-    || gearWindupStarting
-  ) return;
+  if (!canStartGearWindupAudio()) return;
   gearWindupStarting = true;
-  const resumeAudio = gearWindupAudioContext.state === 'suspended'
-    ? gearWindupAudioContext.resume()
-    : Promise.resolve();
-  resumeAudio.then(() => {
-    gearWindupStarting = false;
-    if (!gearWindupStartRequested || !gearWindupAudioBuffer || gearWindupAudioSource) return;
-    const source = gearWindupAudioContext.createBufferSource();
-    source.buffer = gearWindupAudioBuffer;
-    source.loop = true;
-    source.loopStart = 0;
-    source.loopEnd = gearWindupAudioBuffer.duration;
-    source.playbackRate.value = (chaosMode ? GEAR_WINDUP_CHAOS_RATE : 1) * draggedGearAudioRateFactor;
-    source.connect(gearWindupAudioGain);
-    source.start();
-    gearWindupAudioSource = source;
-  }).catch(() => {
-    gearWindupStarting = false;
-  });
+  resumeGearAudioContext().then(createGearWindupSource).catch(resetGearWindupStart);
+}
+
+function canStartGearWindupAudio() {
+  return gearWindupStartRequested && gearWindupAudioContext
+    && !gearWindupAudioSource && !gearWindupStarting;
+}
+
+function resumeGearAudioContext() {
+  return gearWindupAudioContext.state === 'suspended'
+    ? gearWindupAudioContext.resume() : Promise.resolve();
+}
+
+function createGearWindupSource() {
+  gearWindupStarting = false;
+  if (!gearWindupStartRequested || !gearWindupAudioBuffer || gearWindupAudioSource) return;
+  gearWindupAudioSource = buildGearWindupSource();
+  gearWindupAudioSource.start();
+}
+
+function buildGearWindupSource() {
+  const source = gearWindupAudioContext.createBufferSource();
+  source.buffer = gearWindupAudioBuffer;
+  source.loop = true;
+  source.loopStart = 0;
+  source.loopEnd = gearWindupAudioBuffer.duration;
+  source.playbackRate.value = currentGearWindupRate();
+  source.connect(gearWindupAudioGain);
+  return source;
+}
+
+function currentGearWindupRate() {
+  return (chaosMode ? GEAR_WINDUP_CHAOS_RATE : 1) * draggedGearAudioRateFactor;
+}
+
+function resetGearWindupStart() {
+  gearWindupStarting = false;
 }
 
 function getCurrentClockTickRate() {
@@ -486,32 +629,39 @@ function playInterfaceSound(name, allowWhileCartOpen = false) {
   const sound = interfaceSounds[name];
   if (!sound) return;
   sound.audio.currentTime = 0;
-  sound.audio.play().catch(() => {});
+  playAudioSafely(sound.audio).catch(() => {});
 }
 
+// Receptionist voice and dialogue flow
 function setupReceptionistVoice() {
   receptionistVoiceElement = document.querySelector('#receptionist-voice');
   if (!receptionistVoiceElement) return;
+  configureReceptionistVoice();
+  bindReceptionistVoiceResume();
+}
+
+function configureReceptionistVoice() {
   receptionistVoiceElement.preload = 'auto';
   receptionistVoiceElement.loop = true;
   receptionistVoiceElement.volume = 0.15;
-
-  const resumeVoiceFromGesture = () => {
-    if (receptionistDialogueIsTyping && shopAudioEnabled && (receptionistVoiceNeedsGesture || receptionistVoiceElement.paused)) {
-      setReceptionistSpeaking(true);
-    }
-  };
-  document.addEventListener('pointerdown', resumeVoiceFromGesture, true);
-  document.addEventListener('keydown', resumeVoiceFromGesture, true);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) setReceptionistSpeaking(false);
-    else if (receptionistDialogueIsTyping) setReceptionistSpeaking(true);
-  });
 }
 
-// Call this while the receptionist's dialogue is being typed, then pass false
-// when the line finishes. The voice bed is the same pitched shopkeeper voice
-// used by Wishify and stays silent until a dialogue line is added.
+function bindReceptionistVoiceResume() {
+  document.addEventListener('pointerdown', resumeVoiceFromGesture, true);
+  document.addEventListener('keydown', resumeVoiceFromGesture, true);
+  document.addEventListener('visibilitychange', syncVoiceWithVisibility);
+}
+
+function resumeVoiceFromGesture() {
+  if (!receptionistDialogueIsTyping || !shopAudioEnabled) return;
+  if (receptionistVoiceNeedsGesture || receptionistVoiceElement.paused) setReceptionistSpeaking(true);
+}
+
+function syncVoiceWithVisibility() {
+  if (document.hidden) setReceptionistSpeaking(false);
+  else if (receptionistDialogueIsTyping) setReceptionistSpeaking(true);
+}
+
 function setReceptionistSpeaking(isSpeaking) {
   if (!receptionistVoiceElement) return;
   if (!isSpeaking || !shopAudioEnabled) {
@@ -521,127 +671,187 @@ function setReceptionistSpeaking(isSpeaking) {
     return;
   }
   if (receptionistVoiceElement.paused) {
-    receptionistVoiceElement.play().then(() => {
-      receptionistVoiceNeedsGesture = false;
-    }).catch(() => {
-      receptionistVoiceNeedsGesture = true;
-    });
+    playAudioSafely(receptionistVoiceElement)
+      .then(() => { receptionistVoiceNeedsGesture = false; })
+      .catch(() => { receptionistVoiceNeedsGesture = true; });
   }
 }
 window.setReceptionistSpeaking = setReceptionistSpeaking;
 
+// Settings popup and draggable popup panels
 function setupHamburgerPopup() {
   const popup = document.querySelector('#hamburger-popup');
   const card = popup?.querySelector('.hamburger-popup-card');
-  const soundToggle = popup?.querySelector('[data-sound-toggle]');
-  if (!popup || !card || !soundToggle) return;
+  const toggle = popup?.querySelector('[data-sound-toggle]');
+  if (!popup || !card || !toggle) return;
+  const state = { enabled: true, hovered: false };
   setupHamburgerDragging(popup, card);
+  bindHamburgerPopupButtons(popup, card);
+  bindHamburgerSoundToggle(toggle, state);
+  updateHamburgerSound(toggle, state);
+}
 
-  let soundEnabled = true;
-  let soundHovered = false;
-  const soundImage = soundToggle.querySelector('.sound-toggle-image');
-  const updateSound = () => {
-    shopAudioEnabled = soundEnabled;
-    const action = soundEnabled ? 'off' : 'on';
-    soundToggle.textContent = `Sound ${action}`;
-    soundToggle.setAttribute('aria-label', `Sound ${action}`);
-    soundToggle.setAttribute('aria-pressed', String(soundEnabled));
-    if (soundImage) soundImage.src = `assets/sound-${action}${soundHovered ? '-hover' : ''}.svg`;
-    document.querySelectorAll('audio, video').forEach((media) => {
-      media.muted = !soundEnabled;
-    });
-    if (typeof getAudioContext === 'function' && typeof masterVolume === 'function') {
-      masterVolume(soundEnabled ? 1 : 0, 0.05);
-    }
-    syncClockTickingSound();
-  };
-
-  document.querySelectorAll('[data-menu], [data-recep-menu]').forEach((button) => {
-    button.addEventListener('click', () => {
-      if (popup.hidden) playInterfaceSound('open');
-      card.style.position = 'relative';
-      card.style.left = '';
-      card.style.top = '';
-      card.style.right = '';
-      card.style.transform = '';
-      popup.hidden = false;
-    });
-  });
+function bindHamburgerPopupButtons(popup, card) {
+  bindHamburgerOpenButtons(popup, card);
   popup.querySelectorAll('[data-hamburger-close]').forEach((button) => {
-    button.addEventListener('click', () => {
-      if (!popup.hidden) playInterfaceSound('close');
-      popup.hidden = true;
-    });
+    button.addEventListener('click', () => closeHamburgerPopup(popup));
   });
-  soundToggle.addEventListener('pointerenter', () => { soundHovered = true; updateSound(); });
-  soundToggle.addEventListener('pointerleave', () => { soundHovered = false; updateSound(); });
-  soundToggle.addEventListener('focus', () => { soundHovered = true; updateSound(); });
-  soundToggle.addEventListener('blur', () => { soundHovered = false; updateSound(); });
-  soundToggle.addEventListener('click', () => {
-    soundEnabled = !soundEnabled;
-    updateSound();
+  popup.querySelector('[data-landing-page]')?.addEventListener('click', resetExperienceFromMenu);
+}
+
+function bindHamburgerOpenButtons(popup, card) {
+  document.querySelectorAll('[data-menu], [data-recep-menu]').forEach((button) => {
+    button.addEventListener('click', () => openHamburgerPopup(popup, card));
   });
-  popup.querySelector('[data-landing-page]')?.addEventListener('click', () => {
-    if (!popup.hidden) playInterfaceSound('close');
-    popup.hidden = true;
-    showReception();
-  });
-  updateSound();
+}
+
+function openHamburgerPopup(popup, card) {
+  if (popup.hidden) playInterfaceSound('open');
+  resetHamburgerPosition(card);
+  popup.hidden = false;
+}
+
+function resetHamburgerPosition(card) {
+  card.style.position = 'relative';
+  card.style.left = '';
+  card.style.top = '';
+  card.style.right = '';
+  card.style.transform = '';
+}
+
+function closeHamburgerPopup(popup) {
+  if (!popup.hidden) playInterfaceSound('close');
+  popup.hidden = true;
+}
+
+function resetExperienceFromMenu() {
+  closeHamburgerPopup(document.querySelector('#hamburger-popup'));
+  showReception();
+}
+
+function bindHamburgerSoundToggle(toggle, state) {
+  toggle.addEventListener('pointerenter', () => setHamburgerHover(toggle, state, true));
+  toggle.addEventListener('pointerleave', () => setHamburgerHover(toggle, state, false));
+  toggle.addEventListener('focus', () => setHamburgerHover(toggle, state, true));
+  toggle.addEventListener('blur', () => setHamburgerHover(toggle, state, false));
+  toggle.addEventListener('click', () => toggleHamburgerSound(toggle, state));
+}
+
+function setHamburgerHover(toggle, state, hovered) {
+  state.hovered = hovered;
+  updateHamburgerSound(toggle, state);
+}
+
+function toggleHamburgerSound(toggle, state) {
+  state.enabled = !state.enabled;
+  updateHamburgerSound(toggle, state);
+}
+
+function updateHamburgerSound(toggle, state) {
+  shopAudioEnabled = state.enabled;
+  updateHamburgerSoundAppearance(toggle, state);
+  setMediaMuted(!state.enabled);
+  syncP5AudioVolume(state.enabled);
+  syncClockTickingSound();
+}
+
+function updateHamburgerSoundAppearance(toggle, state) {
+  const action = state.enabled ? 'off' : 'on';
+  toggle.textContent = `Sound ${action}`;
+  toggle.setAttribute('aria-label', `Sound ${action}`);
+  toggle.setAttribute('aria-pressed', String(state.enabled));
+  const image = toggle.querySelector('.sound-toggle-image');
+  if (image) image.src = `assets/sound-${action}${state.hovered ? '-hover' : ''}.svg`;
+}
+
+function setMediaMuted(muted) {
+  document.querySelectorAll('audio, video').forEach((media) => { media.muted = muted; });
+}
+
+function syncP5AudioVolume(enabled) {
+  if (typeof getAudioContext !== 'function' || typeof masterVolume !== 'function') return;
+  masterVolume(enabled ? 1 : 0, 0.05);
 }
 
 function setupHamburgerDragging(popup, card) {
   const handle = popup.querySelector('.hamburger-popup-header');
-  if (!handle) return;
+  setupPanelDragging(card, handle, '.hamburger-popup-close', 'cart');
+}
 
-  handle.addEventListener('pointerdown', (event) => {
-    if (event.target.closest('.hamburger-popup-close')) return;
-    const bounds = card.getBoundingClientRect();
-    cartDragState = {
-      pointerId: event.pointerId,
-      offsetX: event.clientX - bounds.left,
-      offsetY: event.clientY - bounds.top,
-    };
-    card.style.position = 'fixed';
-    card.style.left = `${bounds.left}px`;
-    card.style.top = `${bounds.top}px`;
-    card.style.right = 'auto';
-    card.style.transform = 'none';
-    handle.setPointerCapture?.(event.pointerId);
+function setupPanelDragging(panel, handle, closeSelector, stateType) {
+  if (!panel || !handle) return;
+  handle.addEventListener('pointerdown', (event) => beginPanelDrag(event, panel, handle, closeSelector, stateType));
+  handle.addEventListener('pointermove', (event) => movePanelDrag(event, panel, stateType));
+  handle.addEventListener('pointerup', (event) => finishPanelDrag(event, stateType));
+  handle.addEventListener('pointercancel', (event) => finishPanelDrag(event, stateType));
+}
+
+function beginPanelDrag(event, panel, handle, closeSelector, stateType) {
+  if (closeSelector && event.target.closest(closeSelector)) return;
+  const bounds = panel.getBoundingClientRect();
+  setPanelDragState(stateType, {
+    pointerId: event.pointerId,
+    offsetX: event.clientX - bounds.left,
+    offsetY: event.clientY - bounds.top,
   });
+  positionPanelForDrag(panel, bounds);
+  handle.setPointerCapture?.(event.pointerId);
+}
 
-  handle.addEventListener('pointermove', (event) => {
-    if (!cartDragState || cartDragState.pointerId !== event.pointerId) return;
-    const maxLeft = Math.max(0, window.innerWidth - card.offsetWidth);
-    const maxTop = Math.max(0, window.innerHeight - card.offsetHeight);
-    card.style.left = `${constrain(event.clientX - cartDragState.offsetX, 0, maxLeft)}px`;
-    card.style.top = `${constrain(event.clientY - cartDragState.offsetY, 0, maxTop)}px`;
-  });
+function positionPanelForDrag(panel, bounds) {
+  panel.style.position = 'fixed';
+  panel.style.left = `${bounds.left}px`;
+  panel.style.top = `${bounds.top}px`;
+  panel.style.right = 'auto';
+  panel.style.transform = 'none';
+}
 
-  const stopDragging = (event) => {
-    if (cartDragState?.pointerId === event.pointerId) cartDragState = null;
-  };
-  handle.addEventListener('pointerup', stopDragging);
-  handle.addEventListener('pointercancel', stopDragging);
+function movePanelDrag(event, panel, stateType) {
+  const state = getPanelDragState(stateType);
+  if (!state || state.pointerId !== event.pointerId) return;
+  const maxLeft = Math.max(0, window.innerWidth - panel.offsetWidth);
+  const maxTop = Math.max(0, window.innerHeight - panel.offsetHeight);
+  const left = constrain(event.clientX - state.offsetX, 0, maxLeft);
+  const top = constrain(event.clientY - state.offsetY, 0, maxTop);
+  panel.style.left = `${left}px`;
+  panel.style.top = `${top}px`;
+  panel.style.right = 'auto';
+}
+
+function finishPanelDrag(event, stateType) {
+  const state = getPanelDragState(stateType);
+  if (state?.pointerId === event.pointerId) setPanelDragState(stateType, null);
+}
+
+function getPanelDragState(stateType) {
+  return stateType === 'alert' ? consumptionAlertDragState : cartDragState;
+}
+
+function setPanelDragState(stateType, state) {
+  if (stateType === 'alert') consumptionAlertDragState = state;
+  else cartDragState = state;
 }
 
 function startReceptionEntrance() {
   const receptionist = document.querySelector('.recep-receptionist');
   if (!receptionist) return;
-  let finished = false;
-  const finishEntrance = () => {
-    if (finished) return;
-    finished = true;
-    receptionist.classList.add('has-arrived');
-    receptionist.classList.remove('is-arrived');
-    startReceptionDialogue();
+  const finish = () => finishReceptionEntrance(receptionist);
+  receptionist.addEventListener('animationend', handleReceptionEntranceEnd(finish), { once: true });
+  requestAnimationFrame(() => requestAnimationFrame(() => receptionist.classList.add('is-arrived')));
+  setTimeout(finish, 4200);
+}
+
+function handleReceptionEntranceEnd(finish) {
+  return (event) => {
+    if (event.animationName === 'receptionist-slide-in') finish();
   };
-  receptionist.addEventListener('animationend', (event) => {
-    if (event.animationName === 'receptionist-slide-in') finishEntrance();
-  }, { once: true });
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    receptionist.classList.add('is-arrived');
-  }));
-  setTimeout(finishEntrance, 4200);
+}
+
+function finishReceptionEntrance(receptionist) {
+  if (receptionist.classList.contains('has-arrived')) return;
+  receptionist.classList.add('has-arrived');
+  receptionist.classList.remove('is-arrived');
+  startReceptionDialogue();
 }
 
 const RECEPTION_WELCOME_MESSAGE = 'Welcome! I’ve seen you visit quite a few shops along the street and buy quite a bit. That must have cost a lot, huh?';
@@ -650,63 +860,78 @@ let receptionistDialogueToken = 0;
 
 function clearReceptionDialogue() {
   receptionistDialogueToken += 1;
-  clearTimeout(receptionSequenceTimer);
-  receptionSequenceTimer = null;
+  clearReceptionTimers();
   receptionistDialogueIsTyping = false;
-  clearTimeout(receptionChatTimer);
-  receptionChatTimer = null;
   setReceptionistSpeaking(false);
+  hideReceptionDialogue();
+}
+
+function clearReceptionTimers() {
+  clearTimeout(receptionSequenceTimer);
+  clearTimeout(receptionChatTimer);
+  receptionSequenceTimer = null;
+  receptionChatTimer = null;
+}
+
+function hideReceptionDialogue() {
   const dialogue = document.querySelector('#recep-dialogue');
   const text = document.querySelector('#recep-dialogue-text');
   const replies = document.querySelector('#recep-dialogue-replies');
   if (dialogue) dialogue.hidden = true;
-  if (text) {
-    text.removeAttribute('data-writing');
-    text.setAttribute('aria-busy', 'false');
-  }
+  resetReceptionDialogueText(text);
   if (replies) replies.replaceChildren();
 }
 
+function resetReceptionDialogueText(text) {
+  if (!text) return;
+  text.removeAttribute('data-writing');
+  text.setAttribute('aria-busy', 'false');
+}
+
 function typeReceptionDialogue(message, onComplete) {
-  clearTimeout(receptionChatTimer);
-  clearTimeout(receptionSequenceTimer);
-  receptionSequenceTimer = null;
+  clearReceptionTimers();
+  const state = prepareReceptionDialogue(message);
+  if (!state) return;
+  receptionistDialogueIsTyping = true;
+  setReceptionistSpeaking(true);
+  typeNextReceptionCharacter(state, onComplete);
+}
+
+function prepareReceptionDialogue(message) {
   const dialogue = document.querySelector('#recep-dialogue');
   const text = document.querySelector('#recep-dialogue-text');
   const replies = document.querySelector('#recep-dialogue-replies');
-  if (!dialogue || !text || !replies) return;
-
-  const token = ++receptionistDialogueToken;
+  if (!dialogue || !text || !replies) return null;
   dialogue.hidden = false;
   replies.replaceChildren();
   text.textContent = '';
   text.dataset.writing = '';
   text.setAttribute('aria-busy', 'true');
-  receptionistDialogueIsTyping = true;
-  setReceptionistSpeaking(true);
-  let index = 0;
-
-  const typeNextCharacter = () => {
-    if (token !== receptionistDialogueToken) return;
-    if (index >= message.length) {
-      text.removeAttribute('data-writing');
-      text.setAttribute('aria-busy', 'false');
-      receptionChatTimer = null;
-      receptionistDialogueIsTyping = false;
-      setReceptionistSpeaking(false);
-      onComplete?.();
-      return;
-    }
-
-    const character = message[index++];
-    text.textContent += character;
-    const punctuationPause = /[.!?…]/.test(character) ? 135 : /[,;]/.test(character) ? 75 : 0;
-    receptionChatTimer = setTimeout(typeNextCharacter, 25 + punctuationPause);
-  };
-
-  typeNextCharacter();
+  return { token: ++receptionistDialogueToken, message, text, index: 0 };
 }
 
+function typeNextReceptionCharacter(state, onComplete) {
+  if (state.token !== receptionistDialogueToken) return;
+  if (state.index >= state.message.length) return finishReceptionDialogue(state, onComplete);
+  const character = state.message[state.index++];
+  state.text.textContent += character;
+  scheduleReceptionCharacter(state, onComplete, character);
+}
+
+function scheduleReceptionCharacter(state, onComplete, character) {
+  const pause = /[.!?…]/.test(character) ? 135 : /[,;]/.test(character) ? 75 : 0;
+  receptionChatTimer = setTimeout(() => typeNextReceptionCharacter(state, onComplete), 25 + pause);
+}
+
+function finishReceptionDialogue(state, onComplete) {
+  resetReceptionDialogueText(state.text);
+  receptionChatTimer = null;
+  receptionistDialogueIsTyping = false;
+  setReceptionistSpeaking(false);
+  onComplete?.();
+}
+
+// Defer hover audio activation until after insertion so a stationary pointer does not trigger it.
 function addReceptionReply(label, action) {
   const replies = document.querySelector('#recep-dialogue-replies');
   if (!replies) return;
@@ -716,9 +941,6 @@ function addReceptionReply(label, action) {
   button.textContent = label;
   button.addEventListener('click', action);
   replies.append(button);
-  // Avoid treating the button's first appearance under a stationary pointer
-  // as a real hover. It can still play the hover sound after the pointer leaves
-  // and returns.
   requestAnimationFrame(() => {
     if (button.isConnected) button.dataset.uiHoverSound = '';
   });
@@ -747,23 +969,31 @@ function enterArtworkFromReception() {
 
 function showArtwork() {
   clearReceptionDialogue();
+  resetReceptionTimers();
   clockEpochMillis = millis();
-  clearInterval(receptionChatTimer);
-  clearInterval(receptionReplyTimer);
-  clearTimeout(receptionSequenceTimer);
-  receptionChatTimer = null;
-  receptionReplyTimer = null;
-  receptionSequenceTimer = null;
   const reception = document.querySelector('#recep-screen');
   const artwork = document.querySelector('#artwork-screen');
-  closeInfoPanel();
-  artwork?.append(document.querySelector('#info-panel'));
+  moveInfoPanelToArtwork(artwork);
   if (reception) reception.hidden = true;
   if (artwork) artwork.hidden = false;
   setViewMode('front');
   artworkBlueChatAdvanced = false;
   artworkMinutePointerStart = null;
   syncClockTickingSound();
+}
+
+function resetReceptionTimers() {
+  clearInterval(receptionChatTimer);
+  clearInterval(receptionReplyTimer);
+  clearTimeout(receptionSequenceTimer);
+  receptionChatTimer = null;
+  receptionReplyTimer = null;
+  receptionSequenceTimer = null;
+}
+
+function moveInfoPanelToArtwork(artwork) {
+  closeInfoPanel();
+  artwork?.append(document.querySelector('#info-panel'));
 }
 
 function showReception() {
@@ -786,25 +1016,22 @@ function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
 }
 
+// Main artwork frame and clock-face rendering
 function draw() {
   if (document.querySelector('#artwork-screen')?.hidden) return;
-
   drawStyleguideBackground();
-
   const layout = getClockLayout();
   clockRadius = layout.radius;
   const rotations = getHandRotations();
   checkHourSelection(rotations.hour);
-  const currentGearRotation = updateGearRotation(rotations);
-
-  if (viewMode !== 'back') {
-    drawFrontClock(layout.front.x, layout.front.y, clockRadius, rotations);
-  }
-  if (viewMode !== 'front') {
-    drawBackClock(layout.back.x, layout.back.y, clockRadius, currentGearRotation);
-  }
-
+  drawVisibleClockFaces(layout, rotations);
   drawFlyingGoods();
+}
+
+function drawVisibleClockFaces(layout, rotations) {
+  const gearRotation = updateGearRotation(rotations);
+  if (viewMode !== 'back') drawFrontClock(layout.front.x, layout.front.y, clockRadius, rotations);
+  if (viewMode !== 'front') drawBackClock(layout.back.x, layout.back.y, clockRadius, gearRotation);
 }
 
 function drawStyleguideBackground() {
@@ -815,9 +1042,7 @@ function drawStyleguideBackground() {
     return;
   }
   const gradient = drawingContext.createLinearGradient(0, backgroundTop, 0, height);
-  gradient.addColorStop(0, '#ffdc00');
-  gradient.addColorStop(0.42, '#fff3a8');
-  gradient.addColorStop(1, '#ffffff');
+  gradient.addColorStop(0, '#ffdc00'); gradient.addColorStop(0.42, '#fff3a8'); gradient.addColorStop(1, '#ffffff');
   drawingContext.save();
   drawingContext.fillStyle = gradient;
   drawingContext.fillRect(0, backgroundTop, width, height - backgroundTop);
@@ -852,47 +1077,60 @@ function productLabel(product) {
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
+// Cart content and purchase actions
 function updateCartDrawer() {
   const list = document.querySelector('#cart-items');
   const total = document.querySelector('#cart-total');
   if (!list || !total) return;
-
-  const grouped = new Map();
-  purchasedGoods.forEach((product) => {
-    grouped.set(product.asset, (grouped.get(product.asset) || 0) + 1);
-  });
-  list.innerHTML = grouped.size
-    ? Array.from(grouped.entries())
-      .map(([asset, quantity]) => {
-        const product = products.find((item) => item.asset === asset);
-        const image = product?.asset ? `goods/${product.asset}` : '';
-        const price = product?.price || 0;
-        return `<li class="cart-item-row" data-asset="${asset}">
-          <img src="${image}" alt="">
-          <div class="cart-item-details">
-            <strong>${productLabel(product || { asset })}</strong>
-            <span>${formatVnd(price)}</span>
-            <div class="cart-quantity" aria-label="Quantity for ${productLabel(product || { asset })}">
-              <button type="button" class="cart-quantity-control" data-ui-hover-sound data-cart-action="decrease" aria-label="Decrease quantity">−</button>
-              <span>${quantity}</span>
-              <button type="button" class="cart-quantity-control" data-ui-hover-sound data-cart-action="increase" aria-label="Increase quantity">+</button>
-            </div>
-          </div>
-        </li>`;
-      })
-      .join('')
-    : '';
+  const grouped = groupPurchasedGoods();
+  list.innerHTML = renderCartRows(grouped);
   total.textContent = String(cartCount);
-  const subtotal = Array.from(grouped.entries()).reduce((sum, [asset, quantity]) => {
+  updateCartTotals(grouped);
+  updateCartEmptyState(grouped.size);
+}
+
+function groupPurchasedGoods() {
+  return purchasedGoods.reduce((grouped, product) => {
+    grouped.set(product.asset, (grouped.get(product.asset) || 0) + 1);
+    return grouped;
+  }, new Map());
+}
+
+function renderCartRows(grouped) {
+  return Array.from(grouped.entries()).map(([asset, quantity]) => renderCartRow(asset, quantity)).join('');
+}
+
+function renderCartRow(asset, quantity) {
+  const product = products.find((item) => item.asset === asset);
+  const label = productLabel(product || { asset });
+  const image = product?.asset ? `goods/${product.asset}` : '';
+  return `<li class="cart-item-row" data-asset="${asset}">
+    <img src="${image}" alt=""><div class="cart-item-details">
+    <strong>${label}</strong><span>${formatVnd(product?.price || 0)}</span>
+    <div class="cart-quantity" aria-label="Quantity for ${label}">
+    <button type="button" class="cart-quantity-control" data-ui-hover-sound data-cart-action="decrease" aria-label="Decrease quantity">−</button>
+    <span>${quantity}</span>
+    <button type="button" class="cart-quantity-control" data-ui-hover-sound data-cart-action="increase" aria-label="Increase quantity">+</button>
+    </div></div></li>`;
+}
+
+function updateCartTotals(grouped) {
+  const subtotal = [...grouped.entries()].reduce((sum, [asset, quantity]) => {
     const product = products.find((item) => item.asset === asset);
     return sum + (product?.price || 0) * quantity;
   }, 0);
-  const subtotalElement = document.querySelector('#cart-subtotal');
-  const totalElement = document.querySelector('#cart-final-total');
-  if (subtotalElement) subtotalElement.textContent = formatVnd(subtotal);
-  if (totalElement) totalElement.textContent = formatVnd(subtotal);
+  setCartTotalText('#cart-subtotal', subtotal);
+  setCartTotalText('#cart-final-total', subtotal);
+}
+
+function setCartTotalText(selector, amount) {
+  const element = document.querySelector(selector);
+  if (element) element.textContent = formatVnd(amount);
+}
+
+function updateCartEmptyState(itemCount) {
   const emptyNote = document.querySelector('.cart-empty-note');
-  if (emptyNote) emptyNote.hidden = grouped.size > 0;
+  if (emptyNote) emptyNote.hidden = itemCount > 0;
 }
 
 function formatVnd(value) {
@@ -903,25 +1141,35 @@ function handleCartItemAction(event) {
   const button = event.target.closest('[data-cart-action]');
   const row = event.target.closest('[data-asset]');
   if (!button || !row) return;
-  const asset = row.dataset.asset;
-  const action = button.dataset.cartAction;
-  if (action === 'increase') {
-    const product = products.find((item) => item.asset === asset);
-    if (product) {
-      playCheckoutConfirmationSound();
-      purchasedGoods.push(product);
-    }
-  } else if (action === 'decrease') {
-    playCartRemovalSound();
-    const index = purchasedGoods.findIndex((product) => product.asset === asset);
-    if (index >= 0) purchasedGoods.splice(index, 1);
-  }
+  changeCartQuantity(row.dataset.asset, button.dataset.cartAction);
+  finishCartItemAction();
+}
+
+function changeCartQuantity(asset, action) {
+  if (action === 'increase') return addCartProduct(asset);
+  if (action === 'decrease') removeCartProduct(asset);
+}
+
+function addCartProduct(asset) {
+  const product = products.find((item) => item.asset === asset);
+  if (!product) return;
+  playCheckoutConfirmationSound();
+  purchasedGoods.push(product);
+}
+
+function removeCartProduct(asset) {
+  playCartRemovalSound();
+  const index = purchasedGoods.findIndex((product) => product.asset === asset);
+  if (index >= 0) purchasedGoods.splice(index, 1);
+}
+
+function finishCartItemAction() {
   cartCount = purchasedGoods.length;
   updateCartCount();
   updateCartDrawer();
   checkChaosCartThreshold();
-  const checkoutStatus = document.querySelector('#cart-checkout-status');
-  if (checkoutStatus) checkoutStatus.hidden = true;
+  const status = document.querySelector('#cart-checkout-status');
+  if (status) status.hidden = true;
 }
 
 function checkChaosCartThreshold() {
@@ -991,75 +1239,13 @@ function closeInfoPanel() {
 function setupInfoDragging() {
   const panel = document.querySelector('#info-panel');
   const handle = panel?.querySelector('[data-info-drag-handle]');
-  if (!panel || !handle) return;
-
-  handle.addEventListener('pointerdown', (event) => {
-    if (event.target.closest('[data-info-close]')) return;
-    const bounds = panel.getBoundingClientRect();
-    cartDragState = {
-      pointerId: event.pointerId,
-      offsetX: event.clientX - bounds.left,
-      offsetY: event.clientY - bounds.top,
-    };
-    panel.style.left = `${bounds.left}px`;
-    panel.style.top = `${bounds.top}px`;
-    panel.style.right = 'auto';
-    panel.style.transform = 'none';
-    handle.setPointerCapture?.(event.pointerId);
-  });
-
-  handle.addEventListener('pointermove', (event) => {
-    if (!cartDragState || cartDragState.pointerId !== event.pointerId) return;
-    const maxLeft = Math.max(0, window.innerWidth - panel.offsetWidth);
-    const maxTop = Math.max(0, window.innerHeight - panel.offsetHeight);
-    panel.style.left = `${constrain(event.clientX - cartDragState.offsetX, 0, maxLeft)}px`;
-    panel.style.top = `${constrain(event.clientY - cartDragState.offsetY, 0, maxTop)}px`;
-    panel.style.right = 'auto';
-  });
-
-  const stopDragging = (event) => {
-    if (cartDragState?.pointerId === event.pointerId) cartDragState = null;
-  };
-  handle.addEventListener('pointerup', stopDragging);
-  handle.addEventListener('pointercancel', stopDragging);
+  setupPanelDragging(panel, handle, '[data-info-close]', 'cart');
 }
 
 function setupCartDragging() {
-  const drawer = document.querySelector('#cart-drawer');
-  const handle = drawer?.querySelector('[data-cart-drag-handle]');
-  if (!drawer || !handle) return;
-
-  handle.addEventListener('pointerdown', (event) => {
-    if (event.target.closest('[data-cart-close]')) return;
-    const bounds = drawer.getBoundingClientRect();
-    cartDragState = {
-      pointerId: event.pointerId,
-      offsetX: event.clientX - bounds.left,
-      offsetY: event.clientY - bounds.top,
-    };
-    drawer.style.left = `${bounds.left}px`;
-    drawer.style.top = `${bounds.top}px`;
-    drawer.style.right = 'auto';
-    drawer.style.transform = 'none';
-    handle.setPointerCapture?.(event.pointerId);
-  });
-
-  handle.addEventListener('pointermove', (event) => {
-    if (!cartDragState || cartDragState.pointerId !== event.pointerId) return;
-    const maxLeft = Math.max(0, window.innerWidth - drawer.offsetWidth);
-    const maxTop = Math.max(0, window.innerHeight - drawer.offsetHeight);
-    const left = constrain(event.clientX - cartDragState.offsetX, 0, maxLeft);
-    const top = constrain(event.clientY - cartDragState.offsetY, 0, maxTop);
-    drawer.style.left = `${left}px`;
-    drawer.style.top = `${top}px`;
-    drawer.style.right = 'auto';
-  });
-
-  const stopDragging = (event) => {
-    if (cartDragState?.pointerId === event.pointerId) cartDragState = null;
-  };
-  handle.addEventListener('pointerup', stopDragging);
-  handle.addEventListener('pointercancel', stopDragging);
+  const panel = document.querySelector('#cart-drawer');
+  const handle = panel?.querySelector('[data-cart-drag-handle]');
+  setupPanelDragging(panel, handle, '[data-cart-close]', 'cart');
 }
 
 function drawFlyingGoods() {
@@ -1075,35 +1261,33 @@ function drawFlyingGoods() {
   });
 }
 
+// Complex math, primarily implemented with AI assistance: maps the responsive interface to a 12-column grid.
 function getClockLayout() {
+  return viewMode === 'split' ? getSplitClockLayout() : getSingleClockLayout();
+}
+
+function getSingleClockLayout() {
+  const radius = min(getColumnSpan(8) / 2, width * 0.30, height * 0.30);
+  const center = { x: width * 0.5, y: height * 0.5 };
+  return { radius, front: center, back: center };
+}
+
+function getSplitClockLayout() {
+  const radius = min(getColumnSpan(5) / 2, height * 0.30);
   const margin = Math.min(72, Math.max(24, width * 0.037));
-  const gutter = Math.min(24, Math.max(12, width * 0.0125));
-  const column = (width - 2 * margin - 11 * gutter) / 12;
-  const columnSpan = (count) => count * column + (count - 1) * gutter;
-  const halfCenter = margin + columnSpan(6) / 2;
-  const singleRadius = min(columnSpan(8) / 2, width * 0.30, height * 0.30);
-  if (viewMode === 'front') {
-    return {
-      radius: singleRadius,
-      front: { x: width * 0.5, y: height * 0.5 },
-      back: { x: width * 0.5, y: height * 0.5 },
-    };
-  }
-
-  if (viewMode === 'back') {
-    return {
-      radius: singleRadius,
-      front: { x: width * 0.5, y: height * 0.5 },
-      back: { x: width * 0.5, y: height * 0.5 },
-    };
-  }
-
-  const radius = min(columnSpan(5) / 2, height * 0.30);
+  const halfCenter = margin + getColumnSpan(6) / 2;
   return {
     radius,
     front: { x: halfCenter, y: height * 0.5 },
     back: { x: width - halfCenter, y: height * 0.5 },
   };
+}
+
+function getColumnSpan(count) {
+  const margin = Math.min(72, Math.max(24, width * 0.037));
+  const gutter = Math.min(24, Math.max(12, width * 0.0125));
+  const column = (width - 2 * margin - 11 * gutter) / 12;
+  return count * column + (count - 1) * gutter;
 }
 
 function setViewMode(nextMode) {
@@ -1119,47 +1303,64 @@ function setViewMode(nextMode) {
 }
 
 function resetProjectState({ playCartCloseSound = true } = {}) {
-  clockEpochMillis = millis();
+  resetCartAndGearState();
+  resetClockTimingState();
+  closeCartDrawer(playCartCloseSound);
+  hideConsumptionAlert();
+  consumptionAlertShown = false;
+  updateStopButton();
+}
+
+function resetCartAndGearState() {
   randomizeClockFace();
-  clockStars = [];
-  nextStarSpawnAt = 0;
   randomizeBaseGears();
   flyingGoods = [];
-  cartCount = 0;
   purchasedGoods = [];
-  updateCartCount();
-  updateCartDrawer();
-  const checkoutStatus = document.querySelector('#cart-checkout-status');
-  if (checkoutStatus) checkoutStatus.hidden = true;
+  cartCount = 0;
   extraGearSeeds = [];
   chaosGearSeeds = [];
   chaosWobbleSeeds = [];
+  updateCartCount();
+  updateCartDrawer();
+  hideCartCheckoutStatus();
+}
+
+function hideCartCheckoutStatus() {
+  const status = document.querySelector('#cart-checkout-status');
+  if (status) status.hidden = true;
+}
+
+function resetClockTimingState() {
+  clockEpochMillis = millis();
+  clockStars = [];
+  nextStarSpawnAt = 0;
   chaosMode = false;
-  draggingHand = null;
-  draggingGear = null;
   speedMultiplier = 1;
+  clockStopped = false;
   gearRotation = 0;
   lastGearDrive = null;
   lastHourSlot = null;
   hourAdvanceSteps = 0;
-  handDragLastPointerAngle = null;
-  handDragAccumulated = 0;
+  syncClockTickingSound();
+  resetHandState();
+}
+
+function resetHandState() {
+  draggingHand = null; draggingGear = null;
+  handDragLastPointerAngle = null; handDragAccumulated = 0;
   dragAudioLastEventAt = 0;
   draggedSecondAudioRateFactor = 1;
   draggedGearAudioRateFactor = 1;
   handDragStartRotations = { hour: 0, minute: 0, second: 0 };
-  syncClockTickingSound();
-  clockStopped = false;
   frozenRotations = { hour: 0, minute: 0 };
   secondRotationOffset = 0;
   chaosSecondOffset = 0;
   frozenSecondRotation = 0;
   frozenChaosProducts = [];
-  closeCartDrawer(playCartCloseSound);
-  hideConsumptionAlert();
-  consumptionAlertShown = false;
-  updateStopButton();
+  resetManualRotations();
+}
 
+function resetManualRotations() {
   ['hour', 'minute'].forEach((hand) => {
     manualRotations[hand] = null;
     rotationOffsets[hand] = 0;
@@ -1168,28 +1369,45 @@ function resetProjectState({ playCartCloseSound = true } = {}) {
 }
 
 function toggleClockStopped() {
-  if (!clockStopped) {
-    frozenRotations = getHandRotations();
-    frozenSecondRotation = getSecondRotation();
-    frozenChaosProducts = products.map((_, index) => getChaosProduct(index));
-    clockStopped = true;
-  } else {
-    const elapsedSeconds = getClockElapsedSeconds();
-    ['hour', 'minute'].forEach((hand) => {
-      const automaticBase = chaosMode
-        ? getChaosAutomaticRotation(hand, elapsedSeconds)
-        : getAutomaticRotation(hand, elapsedSeconds);
-      rotationOffsets[hand] += frozenRotations[hand] - automaticBase;
-    });
-    if (chaosMode) {
-      chaosSecondOffset = frozenSecondRotation
-        - SECOND_TURNS_PER_MINUTE * getChaosAutomaticRotation('minute', elapsedSeconds);
-    } else {
-      secondRotationOffset = frozenSecondRotation - elapsedSeconds * TWO_PI / SECOND_PERIOD_SECONDS;
-    }
-    clockStopped = false;
-  }
+  if (clockStopped) resumeClockHands();
+  else freezeClockHands();
   updateStopButton();
+}
+
+function freezeClockHands() {
+  frozenRotations = getHandRotations();
+  frozenSecondRotation = getSecondRotation();
+  frozenChaosProducts = products.map((_, index) => getChaosProduct(index));
+  clockStopped = true;
+}
+
+function resumeClockHands() {
+  const elapsed = getClockElapsedSeconds();
+  resumeManualRotations(elapsed);
+  resumeSecondHand(elapsed);
+  clockStopped = false;
+}
+
+function resumeManualRotations(elapsed) {
+  ['hour', 'minute'].forEach((hand) => {
+    const base = getAutomaticHandRotation(hand, elapsed);
+    rotationOffsets[hand] += frozenRotations[hand] - base;
+  });
+}
+
+function getAutomaticHandRotation(hand, elapsed) {
+  return chaosMode
+    ? getChaosAutomaticRotation(hand, elapsed)
+    : getAutomaticRotation(hand, elapsed);
+}
+
+function resumeSecondHand(elapsed) {
+  if (chaosMode) {
+    chaosSecondOffset = frozenSecondRotation
+      - SECOND_TURNS_PER_MINUTE * getChaosAutomaticRotation('minute', elapsed);
+  } else {
+    secondRotationOffset = frozenSecondRotation - elapsed * TWO_PI / SECOND_PERIOD_SECONDS;
+  }
 }
 
 function showConsumptionAlert(
@@ -1200,27 +1418,39 @@ function showConsumptionAlert(
   const alert = document.querySelector('#consumption-alert');
   const message = document.querySelector('#consumption-alert-message');
   if (!alert || !message) return;
+  showAlertPanel(alert, message, okAction, playOpenSound);
+  startConsumptionAlertTyping(message, alertMessage);
+}
 
+function showAlertPanel(alert, message, okAction, playOpenSound) {
   const wasHidden = alert.hidden;
   consumptionAlertShown = true;
-  alert.style.left = '50%';
-  alert.style.top = '50%';
-  alert.style.right = 'auto';
-  alert.style.transform = 'translate(-50%, -50%)';
+  centerPopup(alert);
   alert.dataset.okAction = okAction;
   alert.hidden = false;
   if (wasHidden && playOpenSound) playInterfaceSound('open');
   message.textContent = '';
-  let characterIndex = 0;
+}
+
+function centerPopup(panel) {
+  panel.style.left = '50%';
+  panel.style.top = '50%';
+  panel.style.right = 'auto';
+  panel.style.transform = 'translate(-50%, -50%)';
+}
+
+function startConsumptionAlertTyping(message, alertMessage) {
   clearInterval(consumptionAlertTimer);
+  let index = 0;
   consumptionAlertTimer = setInterval(() => {
-    message.textContent = alertMessage.slice(0, characterIndex);
-    characterIndex += 1;
-    if (characterIndex > alertMessage.length) {
-      clearInterval(consumptionAlertTimer);
-      consumptionAlertTimer = null;
-    }
+    message.textContent = alertMessage.slice(0, index++);
+    if (index > alertMessage.length) stopConsumptionAlertTyping();
   }, 28);
+}
+
+function stopConsumptionAlertTyping() {
+  clearInterval(consumptionAlertTimer);
+  consumptionAlertTimer = null;
 }
 
 function hideConsumptionAlert() {
@@ -1245,39 +1475,9 @@ function handleConsumptionAlertOk() {
 }
 
 function setupConsumptionAlertDragging() {
-  const alert = document.querySelector('#consumption-alert');
-  const handle = alert?.querySelector('[data-consumption-alert-drag-handle]');
-  if (!alert || !handle) return;
-
-  handle.addEventListener('pointerdown', (event) => {
-    if (event.target.closest('[data-consumption-alert-close]')) return;
-    const bounds = alert.getBoundingClientRect();
-    consumptionAlertDragState = {
-      pointerId: event.pointerId,
-      offsetX: event.clientX - bounds.left,
-      offsetY: event.clientY - bounds.top,
-    };
-    alert.style.left = `${bounds.left}px`;
-    alert.style.top = `${bounds.top}px`;
-    alert.style.right = 'auto';
-    alert.style.transform = 'none';
-    handle.setPointerCapture?.(event.pointerId);
-  });
-
-  handle.addEventListener('pointermove', (event) => {
-    if (!consumptionAlertDragState || consumptionAlertDragState.pointerId !== event.pointerId) return;
-    const maxLeft = Math.max(0, window.innerWidth - alert.offsetWidth);
-    const maxTop = Math.max(0, window.innerHeight - alert.offsetHeight);
-    alert.style.left = `${constrain(event.clientX - consumptionAlertDragState.offsetX, 0, maxLeft)}px`;
-    alert.style.top = `${constrain(event.clientY - consumptionAlertDragState.offsetY, 0, maxTop)}px`;
-    alert.style.right = 'auto';
-  });
-
-  const stopDragging = (event) => {
-    if (consumptionAlertDragState?.pointerId === event.pointerId) consumptionAlertDragState = null;
-  };
-  handle.addEventListener('pointerup', stopDragging);
-  handle.addEventListener('pointercancel', stopDragging);
+  const panel = document.querySelector('#consumption-alert');
+  const handle = panel?.querySelector('[data-consumption-alert-drag-handle]');
+  setupPanelDragging(panel, handle, '[data-consumption-alert-close]', 'alert');
 }
 
 function updateStopButton() {
@@ -1292,76 +1492,101 @@ function updateStopButton() {
 function drawFrontClock(cx, cy, r, rotations) {
   drawClockFaceSvg(cx, cy, r);
   drawClockStars(cx, cy, r);
-
   drawSelectionMarkers(cx, cy, r, rotations.hour);
-
-  for (let i = 0; i < CLOCK_HOURS; i++) {
-    const angle = -Math.PI / 2 + i * TWO_PI / CLOCK_HOURS;
-    const numericSlot = isNumericSlot(i);
-    const position = productPosition(cx, cy, r, angle, numericSlot ? 0.82 : GOODS_RADIUS_FACTOR);
-    const wobble = getChaosWobble(i);
-    if (numericSlot) {
-      drawClockNumber(position.x, position.y, r, i, wobble);
-    } else {
-      const product = clockGoods[i];
-      const goodsMotion = getChaosGoodsMotion(i, r);
-      drawProduct(
-        position.x + goodsMotion.x,
-        position.y + goodsMotion.y,
-        r * 0.18,
-        product,
-        goodsMotion.rotation,
-      );
-    }
-  }
-
+  drawClockGoods(cx, cy, r);
   drawHands(cx, cy, r, rotations.hour, rotations.minute, getSecondRotation());
+}
+
+function drawClockGoods(cx, cy, r) {
+  for (let index = 0; index < CLOCK_HOURS; index += 1) drawClockHour(cx, cy, r, index);
+}
+
+function drawClockHour(cx, cy, r, index) {
+  const angle = -Math.PI / 2 + index * TWO_PI / CLOCK_HOURS;
+  const numeric = isNumericSlot(index);
+  const position = productPosition(cx, cy, r, angle, numeric ? 0.82 : GOODS_RADIUS_FACTOR);
+  if (numeric) return drawClockNumber(position.x, position.y, r, index, getChaosWobble(index));
+  drawClockProduct(position, r, index);
+}
+
+function drawClockProduct(position, r, index) {
+  const motion = getChaosGoodsMotion(index, r);
+  drawProduct(position.x + motion.x, position.y + motion.y, r * 0.18, clockGoods[index], motion.rotation);
 }
 
 function drawClockStars(cx, cy, r) {
   const now = millis();
-  const activeStarImages = chaosMode ? chaosStarImages : starImages;
+  updateClockStarList(now);
+  drawClockStarImages(cx, cy, r, chaosMode ? chaosStarImages : starImages);
+}
+
+function updateClockStarList(now) {
   clockStars = clockStars.filter((star) => now - star.bornAt < star.lifetime);
   const maxStars = chaosMode ? 16 : 9;
-  if (now >= nextStarSpawnAt && clockStars.length < maxStars) {
-    const star = createClockStar(now);
-    if (star) clockStars.push(star);
-    nextStarSpawnAt = now + (chaosMode ? random(160, 300) : random(550, 950));
-  }
+  if (now < nextStarSpawnAt || clockStars.length >= maxStars) return;
+  const star = createClockStar(now);
+  if (star) clockStars.push(star);
+  nextStarSpawnAt = now + (chaosMode ? random(160, 300) : random(550, 950));
+}
 
+function drawClockStarImages(cx, cy, r, images) {
   push();
   imageMode(CENTER);
-  clockStars.forEach((star) => {
-    const imageAsset = activeStarImages[star.imageIndex];
-    if (!imageAsset?.width) return;
-    image(imageAsset, cx + star.x * r, cy + star.y * r, star.size * r, star.size * r);
-  });
+  clockStars.forEach((star) => drawClockStarImage(cx, cy, r, star, images));
   pop();
 }
 
+function drawClockStarImage(cx, cy, r, star, images) {
+  const imageAsset = images[star.imageIndex];
+  if (imageAsset?.width) image(imageAsset, cx + star.x * r, cy + star.y * r, star.size * r, star.size * r);
+}
+
+// Complex logic, primarily implemented with AI assistance: random star positions are checked against goods and other stars.
 function createClockStar(now) {
   const size = random(0.065, 0.14);
   const maxRadius = min(0.8, PINK_RING_RADIUS_FACTOR - size / 2 - 0.025);
+  const position = findClockStarPosition(size, maxRadius);
+  if (!position) return null;
+  return { ...position, size, imageIndex: chooseClockStarImage(), bornAt: now, lifetime: getClockStarLifetime() };
+}
+
+function findClockStarPosition(size, maxRadius) {
   for (let attempt = 0; attempt < 20; attempt += 1) {
-    const angle = random(TWO_PI);
-    const distance = random(0.2, maxRadius);
-    const x = cos(angle) * distance;
-    const y = sin(angle) * distance;
-    const nearHourSlot = Array.from({ length: CLOCK_HOURS }, (_, index) => index).some((index) => {
-      const slotAngle = -HALF_PI + index * TWO_PI / CLOCK_HOURS;
-      const slotRadius = isNumericSlot(index) ? 0.82 : GOODS_RADIUS_FACTOR;
-      return Math.hypot(x - cos(slotAngle) * slotRadius, y - sin(slotAngle) * slotRadius) < 0.15 + size / 2;
-    });
-    const nearStar = clockStars.some((star) =>
-      Math.hypot(x - star.x, y - star.y) < (size + star.size) / 2 + 0.035);
-    if (nearHourSlot || nearStar) continue;
-    const imageIndex = [0, 1, 1, 2, 2, 2][floor(random(6))];
-    return {
-      x, y, size, imageIndex, bornAt: now,
-      lifetime: chaosMode ? random(2300, 4000) : random(4000, 6500),
-    };
+    const position = randomClockStarPosition(maxRadius);
+    if (!isClockStarCrowded(position, size)) return position;
   }
   return null;
+}
+
+function randomClockStarPosition(maxRadius) {
+  const angle = random(TWO_PI);
+  const distance = random(0.2, maxRadius);
+  return { x: cos(angle) * distance, y: sin(angle) * distance };
+}
+
+function isClockStarCrowded(position, size) {
+  return isNearClockGoods(position, size) || isNearClockStars(position, size);
+}
+
+function isNearClockGoods(position, size) {
+  return Array.from({ length: CLOCK_HOURS }, (_, index) => index).some((index) => {
+    const angle = -HALF_PI + index * TWO_PI / CLOCK_HOURS;
+    const radius = isNumericSlot(index) ? 0.82 : GOODS_RADIUS_FACTOR;
+    return Math.hypot(position.x - cos(angle) * radius, position.y - sin(angle) * radius) < 0.15 + size / 2;
+  });
+}
+
+function isNearClockStars(position, size) {
+  return clockStars.some((star) => Math.hypot(position.x - star.x, position.y - star.y)
+    < (size + star.size) / 2 + 0.035);
+}
+
+function chooseClockStarImage() {
+  return [0, 1, 1, 2, 2, 2][floor(random(6))];
+}
+
+function getClockStarLifetime() {
+  return chaosMode ? random(2300, 4000) : random(4000, 6500);
 }
 
 function getChaosWobble(index) {
@@ -1430,6 +1655,7 @@ function drawBackClock(cx, cy, r, currentGearRotation) {
   drawGearSystem(cx, cy, r, currentGearRotation);
 }
 
+// Complex logic, primarily implemented with AI assistance: coordinates gear rotation with clock speed and chaos state.
 function updateGearRotation(rotations) {
   const drive = rotations.minute + rotations.hour * 0.35;
   if (lastGearDrive === null) {
@@ -1445,68 +1671,55 @@ function updateGearRotation(rotations) {
   return gearRotation;
 }
 
+// Reverse-face gear layout and rotation
 function drawGearSystem(cx, cy, r, systemRotation) {
-  baseGearSeeds.forEach((gear) => {
-    drawFittedGear(
-      cx + gear.x * r,
-      cy + gear.y * r,
-      r,
-      gear.size * r,
-      systemRotation * gear.direction,
-      gear.assetIndex,
-    );
-  });
+  drawGearSeeds(baseGearSeeds, (gear) => ({ x: gear.x, y: gear.y }), cx, cy, r, systemRotation);
+  drawGearSeeds(extraGearSeeds, getOrbitGearPosition, cx, cy, r, systemRotation);
+  drawGearSeeds(chaosGearSeeds, getOrbitGearPosition, cx, cy, r, systemRotation);
+}
 
-  extraGearSeeds.forEach((gear) => {
-    drawFittedGear(
-      cx + cos(gear.angle) * gear.distance * r,
-      cy + sin(gear.angle) * gear.distance * r,
-      r,
-      gear.size * r,
-      systemRotation * gear.direction,
-      gear.assetIndex,
-    );
-  });
+function drawGearSeeds(seeds, getPosition, cx, cy, r, systemRotation) {
+  seeds.forEach((gear) => drawGearSeed(gear, getPosition(gear), cx, cy, r, systemRotation));
+}
 
-  chaosGearSeeds.forEach((gear) => {
-    drawFittedGear(
-      cx + cos(gear.angle) * gear.distance * r,
-      cy + sin(gear.angle) * gear.distance * r,
-      r,
-      gear.size * r,
-      systemRotation * gear.direction,
-      gear.assetIndex,
-    );
-  });
+function getOrbitGearPosition(gear) {
+  return { x: cos(gear.angle) * gear.distance, y: sin(gear.angle) * gear.distance };
+}
+
+function drawGearSeed(gear, position, cx, cy, r, systemRotation) {
+  drawFittedGear(cx + position.x * r, cy + position.y * r, r, gear.size * r,
+    systemRotation * gear.direction, gear.assetIndex);
 }
 
 function drawFittedGear(cx, cy, r, size, rotation, assetIndex) {
   drawGearAsset(cx, cy, size, rotation, assetIndex);
 }
 
+// Complex math, primarily implemented with AI assistance: calculates safe radial limits for draggable gears.
 function maxGearCenterDistance(size, margin = 0) {
   return PINK_RING_RADIUS_FACTOR - size * 1.075 - margin;
 }
 
 function randomizeBaseGears() {
-  const positions = [
+  baseGearSeeds = getBaseGearPositions().map(createBaseGearSeed);
+}
+
+function getBaseGearPositions() {
+  return [
     [-0.58, -0.50], [-0.16, -0.58], [0.33, -0.47],
     [-0.52, -0.08], [-0.04, -0.16], [0.55, 0.02],
     [-0.48, 0.42], [0.04, 0.50], [0.49, 0.42],
   ];
+}
 
-  baseGearSeeds = positions.map(([x, y], index) => {
-    const size = random(0.18, 0.22);
-    const distance = Math.hypot(x, y);
-    const scale = Math.min(1, maxGearCenterDistance(size, GEAR_REST_MARGIN_FACTOR) / distance);
-    return {
-      x: x * scale,
-      y: y * scale,
-      size,
-      direction: index % 2 === 0 ? 1 : -1,
-      assetIndex: floor(random(gearAssets.length)),
-    };
-  });
+function createBaseGearSeed([x, y], index) {
+  const size = random(0.18, 0.22);
+  const scale = Math.min(1, maxGearCenterDistance(size, GEAR_REST_MARGIN_FACTOR) / Math.hypot(x, y));
+  return {
+    x: x * scale, y: y * scale, size,
+    direction: index % 2 === 0 ? 1 : -1,
+    assetIndex: floor(random(gearAssets.length)),
+  };
 }
 
 function drawGearAsset(cx, cy, size, rotation, assetIndex) {
@@ -1522,67 +1735,50 @@ function drawGearAsset(cx, cy, size, rotation, assetIndex) {
 }
 
 function drawGearByStyle(cx, cy, outerRadius, teeth, rotation, hexColour, style) {
-  if (style === 'ringCross') {
-    drawRingCrossGear(cx, cy, outerRadius, rotation, hexColour);
-    return;
-  }
-  if (style === 'squareCross') {
-    drawSquareCrossGear(cx, cy, outerRadius, rotation, hexColour);
-    return;
-  }
-  if (style === 'soft') {
-    drawSoftGear(cx, cy, outerRadius, teeth, rotation, hexColour);
-    return;
-  }
-  if (style === 'angular') {
-    drawAngularGear(cx, cy, outerRadius, teeth, rotation, hexColour);
-    return;
-  }
-  drawToothedGear(cx, cy, outerRadius, teeth, rotation, hexColour);
+  const render = gearStyleDrawers[style] || drawToothedGear;
+  render(cx, cy, outerRadius, teeth, rotation, hexColour);
 }
 
 function drawRingCrossGear(cx, cy, outerRadius, rotation, hexColour) {
   push();
   translate(cx, cy);
   rotate(rotation);
-  noStroke();
-  fill(hexColour);
+  noStroke(); fill(hexColour);
   circle(0, 0, outerRadius * 1.45);
-  for (let i = 0; i < 8; i++) {
+  drawRadialGearTeeth(outerRadius, 0.73, 0.2, 0.55);
+  drawGearHole(0, 0, outerRadius * 0.42);
+  pop();
+}
+
+function drawRadialGearTeeth(radius, offset, width, length) {
+  for (let index = 0; index < 8; index += 1) {
     push();
-    rotate(i * TWO_PI / 8);
+    rotate(index * TWO_PI / 8);
     rectMode(CENTER);
-    rect(0, -outerRadius * 0.73, outerRadius * 0.2, outerRadius * 0.55);
+    rect(0, -radius * offset, radius * width, radius * length);
     pop();
   }
+}
+
+function drawGearHole(cx, cy, diameter) {
   fill('#ffffff');
-  circle(0, 0, outerRadius * 0.42);
-  pop();
+  circle(cx, cy, diameter);
 }
 
 function drawSquareCrossGear(cx, cy, outerRadius, rotation, hexColour) {
   push();
   translate(cx, cy);
   rotate(rotation);
-  noStroke();
-  fill(hexColour);
-  for (let i = 0; i < 8; i++) {
-    push();
-    rotate(i * TWO_PI / 8);
-    rectMode(CENTER);
-    rect(0, -outerRadius * 0.62, outerRadius * 0.32, outerRadius * 0.88);
-    pop();
-  }
+  noStroke(); fill(hexColour);
+  drawRadialGearTeeth(outerRadius, 0.62, 0.32, 0.88);
   circle(0, 0, outerRadius * 1.25);
-  fill('#ffffff');
-  circle(0, 0, outerRadius * 0.48);
+  drawGearHole(0, 0, outerRadius * 0.48);
   pop();
 }
 
 function drawSoftGear(cx, cy, outerRadius, teeth, rotation, hexColour) {
   push();
-  noStroke();
-  fill(hexColour);
+  noStroke(); fill(hexColour);
   beginShape();
   for (let i = 0; i < teeth * 4; i++) {
     const angle = rotation + i * TWO_PI / (teeth * 4);
@@ -1598,8 +1794,7 @@ function drawSoftGear(cx, cy, outerRadius, teeth, rotation, hexColour) {
 function drawAngularGear(cx, cy, outerRadius, teeth, rotation, hexColour) {
   const points = teeth * 2;
   push();
-  noStroke();
-  fill(hexColour);
+  noStroke(); fill(hexColour);
   beginShape();
   for (let i = 0; i < points; i++) {
     const angle = rotation + i * TWO_PI / points;
@@ -1613,31 +1808,32 @@ function drawAngularGear(cx, cy, outerRadius, teeth, rotation, hexColour) {
 }
 
 function drawToothedGear(cx, cy, outerRadius, teeth, rotation, hexColour) {
-  const innerRadius = outerRadius * 0.78;
-  const points = teeth * 4;
-
   push();
-  noStroke();
-  fill(hexColour);
-  beginShape();
-  for (let i = 0; i < points; i++) {
-    const angle = rotation + i * TWO_PI / points;
-    const radius = i % 4 < 2 ? outerRadius : innerRadius;
-    vertex(cx + cos(angle) * radius, cy + sin(angle) * radius);
-  }
-  endShape(CLOSE);
-
-  fill('#ffffff');
-  circle(cx, cy, outerRadius * 0.48);
+  drawGearPolygon(cx, cy, outerRadius, teeth, rotation, hexColour);
+  drawGearHole(cx, cy, outerRadius * 0.48);
   fill(hexColour);
   circle(cx, cy, outerRadius * 0.18);
   pop();
 }
 
+function drawGearPolygon(cx, cy, outerRadius, teeth, rotation, hexColour) {
+  const innerRadius = outerRadius * 0.78;
+  const points = teeth * 4;
+  push();
+  noStroke(); fill(hexColour);
+  beginShape();
+  for (let index = 0; index < points; index += 1) {
+    const angle = rotation + index * TWO_PI / points;
+    const radius = index % 4 < 2 ? outerRadius : innerRadius;
+    vertex(cx + cos(angle) * radius, cy + sin(angle) * radius);
+  }
+  endShape(CLOSE);
+  pop();
+}
+
 function drawCentreColour(cx, cy, r, hexColour) {
   push();
-  noStroke();
-  fill(hexColour);
+  noStroke(); fill(hexColour);
   circle(cx, cy, r * 2.02);
   pop();
 }
@@ -1652,6 +1848,7 @@ function drawClockFaceSvg(cx, cy, r) {
   pop();
 }
 
+// Complex math, primarily implemented with AI assistance: uses angles and radius to place goods around the clock face.
 function productPosition(cx, cy, r, angle, radiusFactor = 0.82) {
   const goodsRadius = r * radiusFactor;
   return {
@@ -1661,49 +1858,48 @@ function productPosition(cx, cy, r, angle, radiusFactor = 0.82) {
 }
 
 function drawProduct(x, y, size, product, rotation = 0) {
-  if (!product || !product.image || !product.bounds) return;
+  if (!product?.image || !product.bounds) return;
+  const dimensions = getProductDrawDimensions(size, product.bounds);
+  renderProductImage(x, y, rotation, product, dimensions);
+}
 
-  const maxW = size * 1.9;
-  const maxH = size * 1.36;
-  const scale = min(maxW / product.bounds.w, maxH / product.bounds.h);
+function getProductDrawDimensions(size, bounds) {
+  const scale = min(size * 1.9 / bounds.w, size * 1.36 / bounds.h);
+  return { width: bounds.w * scale, height: bounds.h * scale };
+}
 
+function renderProductImage(x, y, rotation, product, dimensions) {
   push();
   imageMode(CENTER);
   translate(x, y);
   rotate(rotation);
-  image(
-    product.image,
-    0,
-    0,
-    product.bounds.w * scale,
-    product.bounds.h * scale,
-    product.bounds.x,
-    product.bounds.y,
-    product.bounds.w,
-    product.bounds.h,
-  );
+  image(product.image, 0, 0, dimensions.width, dimensions.height,
+    product.bounds.x, product.bounds.y, product.bounds.w, product.bounds.h);
   pop();
 }
 
+// Clock-hand motion and pointer interaction
 function getHandRotations() {
   if (clockStopped) return frozenRotations;
+  const elapsed = getClockElapsedSeconds();
+  return chaosMode ? getChaosHandRotations(elapsed) : getNormalHandRotations(elapsed);
+}
 
-  const elapsedSeconds = getClockElapsedSeconds();
-  if (chaosMode) {
-    return {
-      hour: manualRotations.hour ?? getChaosAutomaticRotation('hour', elapsedSeconds),
-      minute: manualRotations.minute ?? getChaosAutomaticRotation('minute', elapsedSeconds),
-    };
-  }
-
-  const hourBase = manualRotations.hour ?? getAutomaticRotation('hour', elapsedSeconds);
-  const minuteBase = manualRotations.minute ?? getAutomaticRotation('minute', elapsedSeconds);
+function getChaosHandRotations(elapsed) {
   return {
-    hour: hourBase,
-    minute: minuteBase,
+    hour: manualRotations.hour ?? getChaosAutomaticRotation('hour', elapsed),
+    minute: manualRotations.minute ?? getChaosAutomaticRotation('minute', elapsed),
   };
 }
 
+function getNormalHandRotations(elapsed) {
+  return {
+    hour: manualRotations.hour ?? getAutomaticRotation('hour', elapsed),
+    minute: manualRotations.minute ?? getAutomaticRotation('minute', elapsed),
+  };
+}
+
+// Complex math, primarily implemented with AI assistance: converts elapsed time and hand relationships into rotations.
 function getSecondRotation() {
   if (clockStopped) return frozenSecondRotation;
   if (manualRotations.second !== null) return manualRotations.second;
@@ -1748,55 +1944,49 @@ function getClockCenter() {
   };
 }
 
+// Complex math, primarily implemented with AI assistance: wraps angular differences for accurate hand hit-testing.
 function angularDistance(first, second) {
   let difference = (first - second + Math.PI) % TWO_PI;
   if (difference < 0) difference += TWO_PI;
   return Math.abs(difference - Math.PI);
 }
 
+// Complex math, primarily implemented with AI assistance: maps pointer coordinates to the nearest clock-hand angle.
 function handAtPointer(pointerX = mouseX, pointerY = mouseY) {
   if (viewMode === 'back' || clockStopped) return null;
+  const pointer = getHandPointerPosition(pointerX, pointerY);
+  return findNearestHandCandidate(pointer, getHandCandidates());
+}
 
+function getHandPointerPosition(x, y) {
   const center = getClockCenter();
-  const dx = pointerX - center.x;
-  const dy = pointerY - center.y;
-  const distance = Math.hypot(dx, dy);
-  const pointerAngle = Math.atan2(dy, dx);
-  const rotations = getHandRotations();
-  const candidates = [
-    {
-      name: 'hour',
-      angle: rotations.hour - HALF_PI,
-      length: clockRadius * HOUR_HAND_LENGTH_FACTOR,
-    },
-    {
-      name: 'minute',
-      angle: rotations.minute,
-      length: clockRadius * MINUTE_HAND_LENGTH_FACTOR,
-    },
-    {
-      name: 'second',
-      angle: getSecondRotation() - HALF_PI,
-      length: clockRadius * SECOND_HAND_LENGTH_FACTOR,
-    },
-  ];
+  return { distance: Math.hypot(x - center.x, y - center.y), angle: Math.atan2(y - center.y, x - center.x) };
+}
 
-  return candidates
-    .map((hand) => {
-      const difference = angularDistance(pointerAngle, hand.angle);
-      return {
-        ...hand,
-        along: distance * cos(difference),
-        across: distance * sin(difference),
-      };
-    })
-    .filter((hand) => (
-      distance > clockRadius * 0.1
-      && hand.along >= 0
-      && hand.along <= hand.length + clockRadius * 0.04
-      && hand.across <= max(7, clockRadius * 0.045)
-    ))
+function getHandCandidates() {
+  const rotations = getHandRotations();
+  return [
+    { name: 'hour', angle: rotations.hour - HALF_PI, length: clockRadius * HOUR_HAND_LENGTH_FACTOR },
+    { name: 'minute', angle: rotations.minute, length: clockRadius * MINUTE_HAND_LENGTH_FACTOR },
+    { name: 'second', angle: getSecondRotation() - HALF_PI, length: clockRadius * SECOND_HAND_LENGTH_FACTOR },
+  ];
+}
+
+function findNearestHandCandidate(pointer, candidates) {
+  return candidates.map((hand) => projectHandCandidate(pointer, hand))
+    .filter((hand) => isHandPointerHit(pointer, hand))
     .sort((first, second) => first.across - second.across || first.length - second.length)[0]?.name || null;
+}
+
+function projectHandCandidate(pointer, hand) {
+  const difference = angularDistance(pointer.angle, hand.angle);
+  return { ...hand, along: pointer.distance * cos(difference), across: pointer.distance * sin(difference) };
+}
+
+function isHandPointerHit(pointer, hand) {
+  return pointer.distance > clockRadius * 0.1 && hand.along >= 0
+    && hand.along <= hand.length + clockRadius * 0.04
+    && hand.across <= max(7, clockRadius * 0.045);
 }
 
 function updateCanvasCursor(pointerX, pointerY) {
@@ -1813,29 +2003,43 @@ function updateCanvasCursor(pointerX, pointerY) {
 
 function updateDraggedHand() {
   if (!draggingHand) return;
-
-  const center = getClockCenter();
-  const pointerAngle = Math.atan2(mouseY - center.y, mouseX - center.x);
+  const pointerAngle = getCurrentHandPointerAngle();
   const now = performance.now();
-  if (handDragLastPointerAngle !== null) {
-    let delta = pointerAngle - handDragLastPointerAngle;
-    if (delta > Math.PI) delta -= TWO_PI;
-    if (delta < -Math.PI) delta += TWO_PI;
-    handDragAccumulated += delta;
-
-    const elapsedSeconds = Math.max(0.008, Math.min(0.1, (now - dragAudioLastEventAt) / 1000));
-    const selectedHandRatio = HAND_DRAG_RATIOS[draggingHand];
-    const secondHandSpeed = Math.abs(delta) * HAND_DRAG_RATIOS.second / selectedHandRatio / elapsedSeconds;
-    const gearDriveSpeed = Math.abs(delta) * 3.35 / selectedHandRatio / elapsedSeconds;
-    const secondTarget = getDragAudioRateFactor(secondHandSpeed);
-    const gearTarget = getDragAudioRateFactor(gearDriveSpeed);
-    draggedSecondAudioRateFactor += (secondTarget - draggedSecondAudioRateFactor) * 0.48;
-    draggedGearAudioRateFactor += (gearTarget - draggedGearAudioRateFactor) * 0.48;
-    syncClockTickingSound();
-  }
+  if (handDragLastPointerAngle !== null) updateDragAudioSpeed(pointerAngle, now);
   handDragLastPointerAngle = pointerAngle;
   dragAudioLastEventAt = now;
+  applyHandDragRotations();
+}
 
+function getCurrentHandPointerAngle() {
+  const center = getClockCenter();
+  return Math.atan2(mouseY - center.y, mouseX - center.x);
+}
+
+function updateDragAudioSpeed(pointerAngle, now) {
+  const delta = getHandPointerDelta(pointerAngle);
+  handDragAccumulated += delta;
+  const elapsed = Math.max(0.008, Math.min(0.1, (now - dragAudioLastEventAt) / 1000));
+  updateDraggedAudioRates(delta, elapsed);
+}
+
+function getHandPointerDelta(pointerAngle) {
+  let delta = pointerAngle - handDragLastPointerAngle;
+  if (delta > Math.PI) delta -= TWO_PI;
+  if (delta < -Math.PI) delta += TWO_PI;
+  return delta;
+}
+
+function updateDraggedAudioRates(delta, elapsed) {
+  const ratio = HAND_DRAG_RATIOS[draggingHand];
+  const secondSpeed = Math.abs(delta) * HAND_DRAG_RATIOS.second / ratio / elapsed;
+  const gearSpeed = Math.abs(delta) * 3.35 / ratio / elapsed;
+  draggedSecondAudioRateFactor += (getDragAudioRateFactor(secondSpeed) - draggedSecondAudioRateFactor) * 0.48;
+  draggedGearAudioRateFactor += (getDragAudioRateFactor(gearSpeed) - draggedGearAudioRateFactor) * 0.48;
+  syncClockTickingSound();
+}
+
+function applyHandDragRotations() {
   ['hour', 'minute', 'second'].forEach((hand) => {
     manualRotations[hand] = handDragStartRotations[hand]
       + handDragAccumulated * HAND_DRAG_RATIOS[hand] / HAND_DRAG_RATIOS[draggingHand];
@@ -1843,34 +2047,45 @@ function updateDraggedHand() {
 }
 
 function resumeAutomaticHandsFromCurrentPosition() {
-  if (manualRotations.hour === null && manualRotations.minute === null && manualRotations.second === null) return;
-  if (clockStopped) {
-    frozenRotations = {
-      hour: manualRotations.hour ?? frozenRotations.hour,
-      minute: manualRotations.minute ?? frozenRotations.minute,
-    };
-    frozenSecondRotation = manualRotations.second ?? frozenSecondRotation;
-  } else {
-    const elapsedSeconds = getClockElapsedSeconds();
-    ['hour', 'minute'].forEach((hand) => {
-      if (manualRotations[hand] === null) return;
-      const automaticBase = chaosMode
-        ? getChaosAutomaticRotation(hand, elapsedSeconds)
-        : getAutomaticRotation(hand, elapsedSeconds);
-      rotationOffsets[hand] += manualRotations[hand] - automaticBase;
-    });
-    if (manualRotations.second !== null) {
-      if (chaosMode) {
-        chaosSecondOffset = manualRotations.second
-          - SECOND_TURNS_PER_MINUTE * getChaosAutomaticRotation('minute', elapsedSeconds);
-      } else {
-        secondRotationOffset = manualRotations.second - elapsedSeconds * TWO_PI / SECOND_PERIOD_SECONDS;
-      }
-    }
-  }
-  ['hour', 'minute', 'second'].forEach((hand) => {
-    manualRotations[hand] = null;
+  if (!hasManualHandPosition()) return;
+  if (clockStopped) preservePausedHandPositions();
+  else resumeManualHandOffsets();
+  clearManualHandPositions();
+}
+
+function hasManualHandPosition() {
+  return Object.values(manualRotations).some((rotation) => rotation !== null);
+}
+
+function preservePausedHandPositions() {
+  frozenRotations.hour = manualRotations.hour ?? frozenRotations.hour;
+  frozenRotations.minute = manualRotations.minute ?? frozenRotations.minute;
+  frozenSecondRotation = manualRotations.second ?? frozenSecondRotation;
+}
+
+function resumeManualHandOffsets() {
+  const elapsed = getClockElapsedSeconds();
+  resumeMovingHandOffsets(elapsed);
+  resumeSecondHandOffset(elapsed);
+}
+
+function resumeMovingHandOffsets(elapsed) {
+  ['hour', 'minute'].forEach((hand) => {
+    if (manualRotations[hand] === null) return;
+    rotationOffsets[hand] += manualRotations[hand] - getAutomaticHandRotation(hand, elapsed);
   });
+}
+
+function resumeSecondHandOffset(elapsed) {
+  if (manualRotations.second === null) return;
+  chaosSecondOffset = chaosMode
+    ? manualRotations.second - SECOND_TURNS_PER_MINUTE * getChaosAutomaticRotation('minute', elapsed)
+    : chaosSecondOffset;
+  if (!chaosMode) secondRotationOffset = manualRotations.second - elapsed * TWO_PI / SECOND_PERIOD_SECONDS;
+}
+
+function clearManualHandPositions() {
+  ['hour', 'minute', 'second'].forEach((hand) => { manualRotations[hand] = null; });
 }
 
 function checkHourSelection(hourRotation) {
@@ -1886,37 +2101,49 @@ function checkHourSelection(hourRotation) {
   triggerGoodSelectionAtIndex(hourSlot);
 }
 
+// Complex state logic, primarily implemented with AI assistance: applies cart, gear, and chaos transitions when a good is selected.
 function triggerGoodSelectionAtIndex(selectedIndex) {
-  const selectedProduct = clockGoods[selectedIndex];
-  if (!selectedProduct) return;
-  // A clock-hand selection plays the checkout sound unless the cart is open.
+  const product = clockGoods[selectedIndex];
+  if (!product) return;
+  playSelectionSound();
+  animateSelectedGood(product, selectedIndex);
+  addSelectedGoodToCart(product);
+  clockGoods[selectedIndex] = null;
+  resetClockFaceIfEmpty();
+}
+
+function playSelectionSound() {
   const artworkIsVisible = !document.querySelector('#artwork-screen')?.hidden;
   if (artworkIsVisible && !isCartDrawerOpen()) playCheckoutConfirmationSound();
+}
 
+function animateSelectedGood(product, index) {
   const center = getClockCenter();
-  const selectedAngle = -HALF_PI + selectedIndex * TWO_PI / CLOCK_HOURS;
-  const selectedPosition = productPosition(center.x, center.y, clockRadius, selectedAngle, GOODS_RADIUS_FACTOR);
+  const angle = -HALF_PI + index * TWO_PI / CLOCK_HOURS;
   flyingGoods.push({
-    product: selectedProduct,
-    start: selectedPosition,
-    target: getCartTarget(),
-    startedAt: millis(),
-    duration: 720,
-    size: clockRadius * 0.18,
+    product,
+    start: productPosition(center.x, center.y, clockRadius, angle, GOODS_RADIUS_FACTOR),
+    target: getCartTarget(), startedAt: millis(), duration: 720, size: clockRadius * 0.18,
   });
+}
 
+function addSelectedGoodToCart(product) {
   cartCount += 1;
-  purchasedGoods.push(selectedProduct);
+  purchasedGoods.push(product);
   updateCartCount();
   updateCartDrawer();
-  if (BASE_GEAR_COUNT + extraGearSeeds.length + chaosGearSeeds.length < MAX_GEAR_COUNT) {
-    extraGearSeeds.push(createExtraGearSeed(cartCount - 1));
-  }
+  addGearForSelectedGood();
   checkChaosCartThreshold();
-  clockGoods[selectedIndex] = null;
-  if (!clockGoods.some((product, index) => !isNumericSlot(index) && product)) {
-    resetClockFaceForNextRound();
-  }
+}
+
+function addGearForSelectedGood() {
+  if (BASE_GEAR_COUNT + extraGearSeeds.length + chaosGearSeeds.length >= MAX_GEAR_COUNT) return;
+  extraGearSeeds.push(createExtraGearSeed(cartCount - 1));
+}
+
+function resetClockFaceIfEmpty() {
+  const remainingGoods = clockGoods.some((product, index) => !isNumericSlot(index) && product);
+  if (!remainingGoods) resetClockFaceForNextRound();
 }
 
 function resetClockFaceForNextRound() {
@@ -1927,39 +2154,40 @@ function resetClockFaceForNextRound() {
   rotationOffsets.hour = 0;
 }
 
+// Complex state logic, primarily implemented with AI assistance: switches clock, gear, and sound behavior at the chaos threshold.
 function enterChaosMode() {
-  const currentRotations = getHandRotations();
-  const currentSecondRotation = getSecondRotation();
+  const rotations = getHandRotations();
+  const seconds = getSecondRotation();
   chaosMode = true;
   syncClockTickingSound();
   nextStarSpawnAt = 0;
-
   speedMultiplier = CHAOS_SPEED_MULTIPLIER;
-  const elapsedSeconds = getClockElapsedSeconds();
+  preserveClockPositionInChaos(rotations, seconds);
+  chaosWobbleSeeds = createChaosWobbleSeeds();
+  clearManualHandPositions();
+  addChaosGears();
+}
+
+function preserveClockPositionInChaos(rotations, seconds) {
+  const elapsed = getClockElapsedSeconds();
   ['hour', 'minute'].forEach((hand) => {
-    rotationOffsets[hand] += currentRotations[hand] - getChaosAutomaticRotation(hand, elapsedSeconds);
+    rotationOffsets[hand] += rotations[hand] - getChaosAutomaticRotation(hand, elapsed);
   });
-  chaosSecondOffset = currentSecondRotation
-    - SECOND_TURNS_PER_MINUTE * getChaosAutomaticRotation('minute', elapsedSeconds);
-  chaosWobbleSeeds = Array.from({ length: CLOCK_HOURS }, () => ({
-    amplitude: random(0.045, 0.14),
-    frequency: random(0.75, 1.65),
-    phase: random(TWO_PI),
-    holdFrames: floor(random(3, 8)),
-    canRotate: random() > 0.45,
+  chaosSecondOffset = seconds - SECOND_TURNS_PER_MINUTE * getChaosAutomaticRotation('minute', elapsed);
+}
+
+function createChaosWobbleSeeds() {
+  return Array.from({ length: CLOCK_HOURS }, () => ({
+    amplitude: random(0.045, 0.14), frequency: random(0.75, 1.65), phase: random(TWO_PI),
+    holdFrames: floor(random(3, 8)), canRotate: random() > 0.45,
     rotationAmount: random(0.06, 0.18),
   }));
-  manualRotations.hour = null;
-  manualRotations.minute = null;
-  manualRotations.second = null;
-  const availableChaosGears = Math.max(
-    0,
-    MAX_GEAR_COUNT - BASE_GEAR_COUNT - extraGearSeeds.length,
-  );
-  chaosGearSeeds = Array.from(
-    { length: Math.min(CHAOS_EXTRA_GEAR_COUNT, availableChaosGears) },
-    (_, index) => createChaosGearSeed(index),
-  );
+}
+
+function addChaosGears() {
+  const available = Math.max(0, MAX_GEAR_COUNT - BASE_GEAR_COUNT - extraGearSeeds.length);
+  const count = Math.min(CHAOS_EXTRA_GEAR_COUNT, available);
+  chaosGearSeeds = Array.from({ length: count }, (_, index) => createChaosGearSeed(index));
 }
 
 function resetClockGoods(removedAsset) {
@@ -2018,23 +2246,22 @@ function createChaosGearSeed(index) {
 
 function mousePressed() {
   draggingHand = handAtPointer();
-  if (!draggingHand) {
-    draggingGear = viewMode !== 'front' ? gearAtPointer() : null;
-    if (!draggingGear) return true;
-    const canvas = document.querySelector('canvas');
-    if (canvas) canvas.style.cursor = 'grabbing';
-    moveDraggedGear();
-    return false;
-  }
+  if (draggingHand) return beginHandDrag();
+  draggingGear = viewMode !== 'front' ? gearAtPointer() : null;
+  if (!draggingGear) return true;
+  beginGearDrag();
+  return false;
+}
 
-  const rotations = getHandRotations();
-  handDragStartRotations = {
-    hour: rotations.hour,
-    minute: rotations.minute,
-    second: getSecondRotation(),
-  };
-  const center = getClockCenter();
-  handDragLastPointerAngle = Math.atan2(mouseY - center.y, mouseX - center.x);
+function beginGearDrag() {
+  const canvas = document.querySelector('canvas');
+  if (canvas) canvas.style.cursor = 'grabbing';
+  moveDraggedGear();
+}
+
+function beginHandDrag() {
+  handDragStartRotations = { ...getHandRotations(), second: getSecondRotation() };
+  handDragLastPointerAngle = getCurrentHandPointerAngle();
   handDragAccumulated = 0;
   dragAudioLastEventAt = performance.now();
   draggedSecondAudioRateFactor = 1;
@@ -2063,10 +2290,8 @@ function mouseReleased() {
     updateDraggedHand();
     resumeAutomaticHandsFromCurrentPosition();
   }
-  draggingHand = null;
-  draggingGear = null;
-  handDragLastPointerAngle = null;
-  handDragAccumulated = 0;
+  draggingHand = null; draggingGear = null;
+  handDragLastPointerAngle = null; handDragAccumulated = 0;
   handDragStartRotations = { hour: 0, minute: 0, second: 0 };
   draggedSecondAudioRateFactor = 1;
   draggedGearAudioRateFactor = 1;
@@ -2077,50 +2302,61 @@ function mouseReleased() {
 
 function gearAtPointer(pointerX = mouseX, pointerY = mouseY) {
   const center = getClockLayout().back;
-  const normalizedX = (pointerX - center.x) / clockRadius;
-  const normalizedY = (pointerY - center.y) / clockRadius;
-  const candidates = [
+  const point = { x: (pointerX - center.x) / clockRadius, y: (pointerY - center.y) / clockRadius };
+  return findGearAtPoint(point, getGearHitCandidates());
+}
+
+function getGearHitCandidates() {
+  return [
     ...baseGearSeeds.map((gear) => ({ gear, type: 'base' })),
     ...extraGearSeeds.map((gear) => ({ gear, type: 'extra' })),
     ...chaosGearSeeds.map((gear) => ({ gear, type: 'chaos' })),
   ];
+}
 
+function findGearAtPoint(point, candidates) {
   for (let index = candidates.length - 1; index >= 0; index -= 1) {
-    const candidate = candidates[index];
-    const gear = candidate.gear;
-    const gearX = candidate.type === 'base'
-      ? gear.x
-      : cos(gear.angle) * gear.distance;
-    const gearY = candidate.type === 'base'
-      ? gear.y
-      : sin(gear.angle) * gear.distance;
-    const hitRadius = max(0.08, gear.size * 1.2);
-    if (dist(normalizedX, normalizedY, gearX, gearY) <= hitRadius) {
-      return candidate;
-    }
+    if (isGearHit(point, candidates[index])) return candidates[index];
   }
   return null;
 }
 
+function isGearHit(point, candidate) {
+  const position = getGearPosition(candidate);
+  return dist(point.x, point.y, position.x, position.y) <= max(0.08, candidate.gear.size * 1.2);
+}
+
+// Complex math, primarily implemented with AI assistance: computes constrained gear positions and drag targets.
+function getGearPosition(candidate) {
+  const gear = candidate.gear;
+  return candidate.type === 'base'
+    ? { x: gear.x, y: gear.y }
+    : { x: cos(gear.angle) * gear.distance, y: sin(gear.angle) * gear.distance };
+}
+
 function moveDraggedGear() {
   if (!draggingGear) return;
-  const center = getClockLayout().back;
-  const normalizedX = (mouseX - center.x) / clockRadius;
-  const normalizedY = (mouseY - center.y) / clockRadius;
-  const gear = draggingGear.gear;
-  const maxDistance = maxGearCenterDistance(gear.size);
-  const distance = min(maxDistance, max(0.12, Math.hypot(normalizedX, normalizedY)));
-  const angle = Math.atan2(normalizedY, normalizedX);
+  const point = getNormalizedBackPointer();
+  if (draggingGear.type === 'base') moveBaseGear(point, draggingGear.gear);
+  else moveOrbitGear(point, draggingGear.gear);
+}
 
-  if (draggingGear.type === 'base') {
-    const baseDistance = min(maxDistance, Math.hypot(normalizedX, normalizedY));
-    const baseScale = baseDistance > 0 ? baseDistance / Math.hypot(normalizedX, normalizedY) : 0;
-    gear.x = normalizedX * baseScale;
-    gear.y = normalizedY * baseScale;
-  } else {
-    gear.angle = angle;
-    gear.distance = distance;
-  }
+function getNormalizedBackPointer() {
+  const center = getClockLayout().back;
+  return { x: (mouseX - center.x) / clockRadius, y: (mouseY - center.y) / clockRadius };
+}
+
+function moveBaseGear(point, gear) {
+  const length = Math.hypot(point.x, point.y);
+  const distance = min(maxGearCenterDistance(gear.size), length);
+  const scale = length > 0 ? distance / length : 0;
+  gear.x = point.x * scale;
+  gear.y = point.y * scale;
+}
+
+function moveOrbitGear(point, gear) {
+  gear.angle = Math.atan2(point.y, point.x);
+  gear.distance = min(maxGearCenterDistance(gear.size), max(0.12, Math.hypot(point.x, point.y)));
 }
 
 function touchStarted() {
@@ -2151,39 +2387,51 @@ function drawSelectionMarkers(cx, cy, r, hourRotation) {
 }
 
 function drawSelectionMarker(cx, cy, size, hexColour) {
-  const spikeCount = 18;
-  const outerRadius = size * 0.5;
-  const innerRadius = size * 0.32;
-
   push();
-  noStroke();
-  fill(hexColour);
-  beginShape();
-  for (let i = 0; i < spikeCount * 2; i++) {
-    const angle = -HALF_PI + i * TWO_PI / (spikeCount * 2);
-    const radius = i % 2 === 0 ? outerRadius : innerRadius;
-    vertex(cx + cos(angle) * radius, cy + sin(angle) * radius);
-  }
-  endShape(CLOSE);
+  noStroke(); fill(hexColour);
+  drawSelectionMarkerShape(cx, cy, size);
   pop();
 }
 
-function drawHands(cx, cy, r, hourRotation, minuteRotation, secondRotation) {
-  const hourAsset = chaosMode ? chaosHourHandElement : hourHandElement;
-  const minuteAsset = chaosMode ? chaosMinuteHandElement : minuteHandElement;
-  const secondAsset = chaosMode ? chaosSecondHandElement : secondHandElement;
-  const pivotAsset = chaosMode ? chaosHandPivotElement : handPivotElement;
-  drawSvgHand(hourAsset, cx, cy, 2.00027, 85.0417, 52.5709, 2.00026,
-    r * HOUR_HAND_LENGTH_FACTOR, hourRotation, -HALF_PI);
-  drawSvgHand(minuteAsset, cx, cy, 53.9396, 133.763, 1.50038, 1.50042,
-    r * MINUTE_HAND_LENGTH_FACTOR, minuteRotation, 0);
-  drawSvgHand(secondAsset, cx, cy, 44.9, 122.36514, 140.258, 1.00007,
-    r * SECOND_HAND_LENGTH_FACTOR, secondRotation, -HALF_PI);
+function drawSelectionMarkerShape(cx, cy, size) {
+  const spikes = 18;
+  const outerRadius = size * 0.5;
+  const innerRadius = size * 0.32;
+  beginShape();
+  for (let i = 0; i < spikes * 2; i += 1) drawSelectionSpike(cx, cy, i, spikes, outerRadius, innerRadius);
+  endShape(CLOSE);
+}
 
-  const pivotSize = r * (15 / 373);
-  if (pivotAsset?.complete && pivotAsset.naturalWidth) {
-    drawingContext.drawImage(pivotAsset, cx - pivotSize / 2, cy - pivotSize / 2, pivotSize, pivotSize);
-  }
+function drawSelectionSpike(cx, cy, index, spikes, outerRadius, innerRadius) {
+  const angle = -HALF_PI + index * TWO_PI / (spikes * 2);
+  const radius = index % 2 === 0 ? outerRadius : innerRadius;
+  vertex(cx + cos(angle) * radius, cy + sin(angle) * radius);
+}
+
+function drawHands(cx, cy, r, hourRotation, minuteRotation, secondRotation) {
+  const assets = getClockHandAssets();
+  drawClockHandSet(assets, cx, cy, r, hourRotation, minuteRotation, secondRotation);
+  drawClockPivot(assets.pivot, cx, cy, r);
+}
+
+function getClockHandAssets() {
+  return chaosMode
+    ? { hour: chaosHourHandElement, minute: chaosMinuteHandElement,
+      second: chaosSecondHandElement, pivot: chaosHandPivotElement }
+    : { hour: hourHandElement, minute: minuteHandElement,
+      second: secondHandElement, pivot: handPivotElement };
+}
+
+function drawClockHandSet(assets, cx, cy, r, hour, minute, second) {
+  drawSvgHand(assets.hour, cx, cy, 2.00027, 85.0417, 52.5709, 2.00026, r * HOUR_HAND_LENGTH_FACTOR, hour, -HALF_PI);
+  drawSvgHand(assets.minute, cx, cy, 53.9396, 133.763, 1.50038, 1.50042, r * MINUTE_HAND_LENGTH_FACTOR, minute, 0);
+  drawSvgHand(assets.second, cx, cy, 44.9, 122.36514, 140.258, 1.00007, r * SECOND_HAND_LENGTH_FACTOR, second, -HALF_PI);
+}
+
+function drawClockPivot(pivot, cx, cy, r) {
+  if (!pivot?.complete || !pivot.naturalWidth) return;
+  const size = r * (15 / 373);
+  drawingContext.drawImage(pivot, cx - size / 2, cy - size / 2, size, size);
 }
 
 function drawSvgHand(element, cx, cy, pivotX, pivotY, tipX, tipY, tipLength, rotation, baseAngle) {
@@ -2199,41 +2447,39 @@ function drawSvgHand(element, cx, cy, pivotX, pivotY, tipX, tipY, tipLength, rot
   drawingContext.restore();
 }
 
+// Asset geometry used to fit goods inside the clock face
+// Complex image analysis, primarily implemented with AI assistance: finds visible SVG/image extents from alpha-channel pixels.
 function getImageBounds(img) {
-  if (!img || !img.width || !img.height) return null;
-
+  if (!img?.width || !img?.height) return null;
   img.loadPixels();
-  let minX = img.width;
-  let minY = img.height;
-  let maxX = -1;
-  let maxY = -1;
+  const bounds = findOpaquePixelBounds(img);
+  return bounds ? padImageBounds(bounds, img) : fullImageBounds(img);
+}
 
-  for (let y = 0; y < img.height; y++) {
-    for (let x = 0; x < img.width; x++) {
-      const alpha = img.pixels[(y * img.width + x) * 4 + 3];
-      if (alpha > 12) {
-        minX = min(minX, x);
-        minY = min(minY, y);
-        maxX = max(maxX, x);
-        maxY = max(maxY, y);
-      }
-    }
+function findOpaquePixelBounds(img) {
+  const bounds = { minX: img.width, minY: img.height, maxX: -1, maxY: -1 };
+  for (let y = 0; y < img.height; y += 1) scanImageRow(img, y, bounds);
+  return bounds.maxX < 0 ? null : bounds;
+}
+
+function scanImageRow(img, y, bounds) {
+  for (let x = 0; x < img.width; x += 1) {
+    if (img.pixels[(y * img.width + x) * 4 + 3] <= 12) continue;
+    bounds.minX = min(bounds.minX, x);
+    bounds.minY = min(bounds.minY, y);
+    bounds.maxX = max(bounds.maxX, x);
+    bounds.maxY = max(bounds.maxY, y);
   }
+}
 
-  if (maxX < 0) {
-    return { x: 0, y: 0, w: img.width, h: img.height };
-  }
+function padImageBounds(bounds, img) {
+  const x = max(0, bounds.minX - 3);
+  const y = max(0, bounds.minY - 3);
+  const right = min(img.width - 1, bounds.maxX + 3);
+  const bottom = min(img.height - 1, bounds.maxY + 3);
+  return { x, y, w: right - x + 1, h: bottom - y + 1 };
+}
 
-  const padding = 3;
-  const x = max(0, minX - padding);
-  const y = max(0, minY - padding);
-  const right = min(img.width - 1, maxX + padding);
-  const bottom = min(img.height - 1, maxY + padding);
-
-  return {
-    x,
-    y,
-    w: right - x + 1,
-    h: bottom - y + 1,
-  };
+function fullImageBounds(img) {
+  return { x: 0, y: 0, w: img.width, h: img.height };
 }
