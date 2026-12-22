@@ -16,7 +16,7 @@ Every sound the shop plays is a WAV file in this folder. Each one has an **edite
 | No silence at the start or end | Trimmed at −60 dBFS. Digital silence (below −80 dBFS) is at most 3.4 ms at the start and 16.6 ms at the end, and only inside the fades. |
 | Appropriate dynamics | No extra compression was added. Crest factor 7–24 dB and short-term loudness range 10–29 dB, as in the sources. |
 
-The game plays each file at the level it was mixed at before normalising: `effects.js` holds a small gain trim for each file. In-game levels changed by at most 0.01 dB.
+The game plays each file at the level it was mixed at before normalising: `sketch.js` holds a small gain trim for each file. In-game levels changed by at most 0.01 dB.
 
 ## Interface sounds and background music
 

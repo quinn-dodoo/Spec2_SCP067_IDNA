@@ -10,22 +10,22 @@ This is a static site. It uses the team's shared fonts and the local MediaPipe f
 
 ## Code
 
-`index.html` loads the scripts in this order. Each one keeps its state inside a single module, and the work is done by small named functions, generally under 15 lines.
+All of WISHIFY's code is in [sketch.js](sketch.js), which `index.html` loads. The file runs in twelve parts, in this order. Each part keeps its state inside a single module, and the work is done by small named functions, generally under 15 lines.
 
-| File | What it does |
+| Part | What it does |
 | --- | --- |
-| `effects.js` | Wish colours and motifs, all sound playback, music and the shopkeeper's voice |
-| `particles.js` | The perfume spray and the pieces that follow the pointer |
-| `desire.js` | The charms that orbit the hands and the bloom when a wish is granted |
-| `portrait.js` | The desire portrait printed on the receipt |
-| `generative.js` | The temple's generative paths and web, and the pop-up offers |
-| `factory.js` | The blessing factory that copies the character |
-| `ritual.js` | The temple canvas: transition, sky, shrine, casting, melt and bursts |
-| `reflection.js` | The receipt, its hidden costs and the promise |
-| `overload.js` | The overload timer and lowering both hands to finish |
-| `prayer.js` | The camera, hand tracking, the golden orb and the free refill |
-| `boutique.js` | The shop: bottles, dialogue, menu and the opening |
-| `ui-sounds.js` | Interface sounds for every button |
+| 1 | Wish colours and motifs, all sound playback, music and the shopkeeper's voice (`wishEffects`) |
+| 2 | The perfume spray and the pieces that follow the pointer (`wishSpray`) |
+| 3 | The charms that orbit the hands and the bloom when a wish is granted (`desire`) |
+| 4 | The desire portrait printed on the receipt (`wishPrint`) |
+| 5 | The temple's generative paths and web, and the pop-up offers (`createRitualArt`, `notificationRush`) |
+| 6 | The blessing factory that copies the character (`createFactory`) |
+| 7 | The temple canvas: transition, sky, shrine, casting, melt and bursts (`ritual`) |
+| 8 | The receipt, its hidden costs and the promise (`createReflection`) |
+| 9 | The overload timer and lowering both hands to finish (`createOverload`) |
+| 10 | The camera, hand tracking, the golden orb and the free refill (`prayer`) |
+| 11 | The shop: bottles, dialogue, menu and the opening |
+| 12 | Interface sounds for every button |
 
 The stage is 16:9 and fills the window; its layout follows the IDNA grid at 1920 × 1080. Animation runs with `requestAnimationFrame`.
 
