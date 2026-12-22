@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="artwork.css">
   <link rel="stylesheet" href="reception/reception.css">
   <link rel="stylesheet" href="reception/info.css">
+  <link rel="stylesheet" href="../../shared/ui.css?v=20261222">
   <script>
     // A double-click preview cannot fetch the optional en-US.json over file://.
     // Supply the same empty overrides to the bundled p5 build's locale cache.
@@ -48,14 +49,14 @@
       <img src="assets/menu.svg" alt="" draggable="false">
     </button>
   </header>
-  <nav id="menu" class="tray" popover aria-label="Shop menu">
-    <button type="button" id="sound-switch" aria-pressed="true" aria-label="Sound">Sound on</button>
-    <button type="button" id="choose-products">Choose product images</button>
+  <nav id="menu" class="tray idna-menu" popover aria-label="Shop menu">
+    <button class="idna-pill" type="button" id="sound-switch" aria-pressed="true" aria-label="Sound">Sound on</button>
+    <button class="idna-pill" type="button" id="choose-products">Choose product images</button>
     <input id="product-files" type="file" accept="image/*" multiple hidden>
     <p id="product-status" role="status"></p>
-    <button id="replay" type="button">Replay conversation</button>
-    <button class="watch" type="button">Watch TV</button>
-    <button class="to-reception" type="button">Back to reception</button>
+    <button class="idna-pill" id="replay" type="button">Replay conversation</button>
+    <button class="watch idna-pill" type="button">Watch TV</button>
+    <button class="to-reception idna-pill" type="button">Back to reception</button>
   </nav>
 
   <main id="reception" aria-label="Reception">
@@ -136,9 +137,7 @@
     <header class="project-header">
       <h1 id="project-title">Rainbow Electronics</h1>
       <form method="dialog">
-        <button class="panel-close" type="submit" aria-label="Close information" autofocus>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3.5"/></svg>
-        </button>
+        <button class="panel-close idna-close" type="submit" aria-label="Close information" autofocus>x</button>
       </form>
     </header>
     <div class="project-content" tabindex="0">

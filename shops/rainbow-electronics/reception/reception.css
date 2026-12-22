@@ -96,6 +96,9 @@ body:not([data-scene="reception"]) :is(.watch, #replay) { display: none; }
   font: 1rem/1.35 var(--body);
 }
 .tray p { margin: .5rem 0; }
+#menu.idna-menu { width: min(426px, 92vw); padding: 24px; }
+#menu.idna-menu:popover-open { gap: 16px; }
+#menu .idna-pill { --idna-pill-size: clamp(18px, 1.45vw, 24px); white-space: normal; }
 .tray:popover-open { display: grid; gap: .5rem; }
 .tray button {
   font: 400 1.25rem/1.12 var(--display);
