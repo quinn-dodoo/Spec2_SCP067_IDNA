@@ -1,10 +1,10 @@
 // ====== CONFIGURATION ======
+// These values control tile sizes, spacing, vessel growth, colors, and pointer response.
 // Bias towards smaller tiles: 1 = even distribution; >1 = more small tiles and a few large ones. Higher values create more small tiles.
 const SIZE_POWER = 1.6;
 
 const POP_DURATION = 250;       // Animation duration in milliseconds for tile pop-in and line drawing (0 = appear instantly)
 const MIN_GAP = 20;              // Minimum spacing between tiles (smaller values create a tighter layout)
-const STROKE_W = 1;
 
 // ====== VEIN LAYOUT ======
 const NET_CELLS_MIN = 2;          // Number of cell bodies
@@ -23,7 +23,6 @@ const NET_GAP_MIN = 10;           // Randomized spacing between tiles along each
 const NET_GAP_MAX = 50;
 const GENERATED_IMAGE_RATIO = 0.7;
 const SOMA_GROW_MS = 2500;         // Duration of the cell body expansion animation in milliseconds
-const BURST_DURATION = 4300;       // radial spark burst grows more slowly than the soma
 const NET_AXON_W = 11;          // Main vessel width
 const NET_DENDRITE_W = 6.5;     // Branch width
 const NET_TWIG_W = 2.1;        // Small capillary width
@@ -41,22 +40,29 @@ let backgroundImage = null;
 let dnaBackgroundImage = null;
 let receptionistMainImage = null;
 let boxchatMainImage = null;
-let backButtonImage = null;
+let buttonGlossImage = null;
+let buttonGlossHoverImage = null;
 let mainpageReceptionistMotion = 'hidden';
 let mainpageReceptionistMotionStartedAt = 0;
 let mainpageGreetingStartedAt = 0;
 let mainpageReceptionistTalking = false;
 let mainpageCurrentMessage = '';
+let mainpageCurrentMessageDuration = 3500;
+let mainpageAwaitingOkay = false;
 let mainpageChatStayUntil = 0;
 let mainpageGenerationFinished = false;
+let mainpagePostGenerationGreetingPending = false;
+let lastCursorCircleAt = 0;
+let lastCursorCircleX = -Infinity;
+let lastCursorCircleY = -Infinity;
 let bubbleImages = [];
+let userPortraitImage = null;
 const LINE_COLOR = '#123bff';
 const SHIRT_COLOR = '#f000a8';
 
 // ====== ARTBOARD IMAGES ======
 const ARTBOARD_IDS = [1, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20];
 const ARTBOARD_PATHS = ARTBOARD_IDS.map((id) => `assets/test-2/Artboard${id}.png`);
-const IMAGE_PATHS = ARTBOARD_PATHS;
 const SHIRT_SHARE = 0.4;
 
 const IMG_PADDING = 2;         // Use smaller padding for smaller tiles (0 = image touches the tile edges)
@@ -91,45 +97,155 @@ const MUSIC_WORDS = [
   'Punk Rock', 'Glam Rock', 'Soft Girl', 'E-Girl', 'Ethereal', 'Minimalist', 'Quiet Grunge',
   'Street Goth', 'Romantic', 'Modern Classic', 'Preppy Chic', 'Art Nouveau', 'Kawaii', 'DIY',
 ];
-const backgroundAudio = new Audio('sounds/background-sound3.wav');
+// Mainpage sounds share one saved Sound on/off preference with the other pages.
+const backgroundAudio = new Audio('sounds/ambience-music.wav');
 backgroundAudio.preload = 'auto';
 backgroundAudio.loop = true;
-backgroundAudio.volume = 0.2;
+backgroundAudio.volume = 0.1;
 const mainpageHostBarkingAudio = new Audio('sounds/host-barking.wav');
 mainpageHostBarkingAudio.preload = 'auto';
 mainpageHostBarkingAudio.loop = true;
 mainpageHostBarkingAudio.volume = 1;
-const receptionistArrivalAudio = new Audio('sounds/background-sound2.wav');
+const receptionistArrivalAudio = new Audio('sounds/sparkle-sound.wav');
 receptionistArrivalAudio.preload = 'auto';
 receptionistArrivalAudio.loop = false;
 receptionistArrivalAudio.volume = 0.2;
 const MAINPAGE_GREETING = 'Alright! I’m generating your identity now from the pieces you chose.';
-const MAINPAGE_COMPLETION_PROMPT = 'Are you happy with your identity? Press G to generate another one, or click an empty spot to add a new circle and vein!';
 const MAINPAGE_GREETING_DURATION = 3500;
+const MAINPAGE_POST_GENERATION_MESSAGE = 'There’s so much you can do with your identity! Explore the veins, add or remove circles, and save it to your gallery. Feel free to make it your own.';
+const MAINPAGE_POST_GENERATION_DURATION = 5200;
 const MAINPAGE_SILENCE_BEFORE_EXIT = 500;
-const MAINPAGE_COMPLETION_CHAT_HOLD = 3000;
-const MAINPAGE_BACK_BUTTON = { x: 1678, y: 870, w: 185, h: 122 };
-const basicAudio = new Audio('sounds/basic-sound.wav');
+const MAINPAGE_BACK_BUTTON = { x: 1570, y: 886, w: 260, h: 76, label: 'Back to reception' };
+const MAINPAGE_ACTION_BUTTONS = [
+  { x: 700, y: 886, w: 250, h: 76, label: 'Generate again', action: 'generate' },
+  { x: 970, y: 886, w: 280, h: 76, label: 'Add your identity', action: 'identity' },
+  { x: 1270, y: 886, w: 280, h: 76, label: 'Save to gallery', action: 'save' },
+];
+const basicAudio = new Audio('sounds/generated-sound.wav');
 basicAudio.preload = 'auto';
 basicAudio.volume = 0.3;
 const bubblePopAudio = new Audio('sounds/bubble.wav');
 bubblePopAudio.preload = 'auto';
 bubblePopAudio.volume = 0.8;
+const mainpageMarqueeCanvas = document.getElementById('mainpage-marquee-canvas');
+const mainpageMarqueeContext = mainpageMarqueeCanvas.getContext('2d');
+const mainpageGreetingOkay = document.getElementById('mainpage-greeting-okay');
+const identitySaveModal = document.getElementById('identity-save-modal');
+const identitySaveForm = document.getElementById('identity-save-form');
+const identityVisitorName = document.getElementById('identity-visitor-name');
+const identitySaveStatus = document.getElementById('identity-save-status');
+const identitySaveSubmit = identitySaveForm.querySelector('.identity-save-submit');
+const mainpageAudio = [backgroundAudio, mainpageHostBarkingAudio, receptionistArrivalAudio, basicAudio, bubblePopAudio];
+let mainpageSoundEnabled = localStorage.getItem('reselfSoundEnabled') !== 'false';
+mainpageAudio.forEach((audio) => { audio.muted = !mainpageSoundEnabled; });
+const mainpageMenu = document.getElementById('mainpage-menu');
+const mainpageMenuButton = document.querySelector('.mainpage-menu-button');
+const mainpageSoundToggle = document.getElementById('mainpage-menu-sound-toggle');
+
+// Hide the menu and update the button's accessible expanded state.
+// Menu event handlers below support mouse, keyboard Escape, and the shared sound preference.
+function closeMainpageMenu() {
+  mainpageMenu.hidden = true;
+  mainpageMenuButton.setAttribute('aria-expanded', 'false');
+}
+
+// Prepare the name form for a new save and put keyboard focus in the name field.
+function openIdentitySavePanel() {
+  identitySaveStatus.textContent = '';
+  identitySaveSubmit.disabled = false;
+  identitySaveModal.hidden = false;
+  identityVisitorName.focus({ preventScroll: true });
+}
+
+// Close the save form without navigating away from the identity.
+function closeIdentitySavePanel() {
+  identitySaveModal.hidden = true;
+}
+
+document.getElementById('identity-save-close').addEventListener('click', closeIdentitySavePanel);
+document.getElementById('identity-save-cancel').addEventListener('click', closeIdentitySavePanel);
+identitySaveModal.addEventListener('click', (event) => {
+  if (event.target === identitySaveModal) closeIdentitySavePanel();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !identitySaveModal.hidden) closeIdentitySavePanel();
+});
+// Validate the visitor name, show a saving state, and report storage errors in the form.
+identitySaveForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const visitorName = identityVisitorName.value.trim();
+  if (!visitorName) {
+    identityVisitorName.focus();
+    return;
+  }
+  identitySaveStatus.textContent = 'Saving your identity…';
+  identitySaveSubmit.disabled = true;
+  // Let the browser paint the saving state before rendering and encoding the full artwork.
+  await new Promise((resolve) => window.setTimeout(resolve, 0));
+  try {
+    await saveIdentityAndOpenGallery(visitorName);
+  } catch (error) {
+    console.error('Could not save identity to gallery:', error);
+    identitySaveStatus.textContent = error instanceof Error && error.message
+      ? error.message
+      : 'Could not save your identity. Please try again.';
+    identitySaveSubmit.disabled = false;
+  }
+});
+
+// Place the HTML Okay button over its intended location on the scaled p5 canvas.
+function positionMainpageGreetingOkay() {
+  const canvas = document.querySelector('canvas:not(.user-face-guide):not(#mainpage-marquee-canvas)');
+  if (!canvas) return;
+  const bounds = canvas.getBoundingClientRect();
+  const scale = bounds.width / 1920;
+  mainpageGreetingOkay.style.left = `${bounds.left + 1680 * scale}px`;
+  mainpageGreetingOkay.style.top = `${bounds.top + 868 * scale}px`;
+  mainpageGreetingOkay.style.width = `${120 * scale}px`;
+  mainpageGreetingOkay.style.height = `${56 * scale}px`;
+}
+
+// The visitor confirms the initial greeting before the first identity generation starts.
+mainpageGreetingOkay.addEventListener('click', () => {
+  mainpageGreetingOkay.hidden = true;
+  mainpageGreetingOkay.classList.remove('is-visible');
+  mainpageAwaitingOkay = false;
+  beginMainpageGeneration();
+});
+
+mainpageMenuButton.addEventListener('click', () => {
+  mainpageMenu.hidden = false;
+  mainpageMenuButton.setAttribute('aria-expanded', 'true');
+  mainpageSoundToggle.focus({ preventScroll: true });
+});
+mainpageMenu.addEventListener('click', (event) => {
+  if (event.target === mainpageMenu) closeMainpageMenu();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !mainpageMenu.hidden) closeMainpageMenu();
+});
+mainpageSoundToggle.textContent = mainpageSoundEnabled ? 'Sound on' : 'Sound off';
+mainpageSoundToggle.setAttribute('aria-pressed', String(mainpageSoundEnabled));
+mainpageSoundToggle.addEventListener('click', () => {
+  mainpageSoundEnabled = !mainpageSoundEnabled;
+  localStorage.setItem('reselfSoundEnabled', String(mainpageSoundEnabled));
+  mainpageAudio.forEach((audio) => { audio.muted = !mainpageSoundEnabled; });
+  mainpageSoundToggle.textContent = mainpageSoundEnabled ? 'Sound on' : 'Sound off';
+  mainpageSoundToggle.setAttribute('aria-pressed', String(mainpageSoundEnabled));
+});
+document.getElementById('mainpage-menu-new-player').addEventListener('click', () => {
+  window.location.href = 'index.html';
+});
+document.getElementById('mainpage-menu-back-street').addEventListener('click', () => {
+  window.location.href = 'https://quinn-dodoo.github.io/Spec2_SCP067_IDNA/landing/index.html#x=1308.90&camera=414.31';
+});
 let basicSoundTimer = null;
 let basicFadeTimer = null;
 let basicSoundStopped = false;
-let popAudioContext = null;
-let pendingPriceTagPop = false;
-function regenerateFromTag() {
-  unlockPopAudio();
-  backgroundAudio.currentTime = 0;
-  backgroundAudio.play().catch((error) => console.warn('Unable to start background audio:', error));
-  startBasicSound();
-  restart();
-}
 
 const TURN = Math.PI * 2;
 
+// Convert a six-digit hex color to an rgba string with the requested opacity.
 function rgba(hex, a) {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
@@ -139,6 +255,7 @@ let shirtPool = [];
 let tuiDeck = [];
 let shirtDeck = [];
 let squares = [];     // { x, y, size, img, color, born, links }
+let lastHoveredTileForSound = null;
 let layout = [];
 let autoSpawned = 0;
 let startTime = 0;
@@ -153,26 +270,10 @@ let veinList = [];    // Completed veins used by the moving particles
 let flows = [];       // Moving light particles
 let settled = 0;      // Number of tiles whose animations are complete and have been drawn to the buffer
 let lineLayer = null; // Off-screen buffer for all completed tile connection lines
-let sqLayer = null;
-let priceTag = null;
-let priceTagInfo = null;
 let veinsCompleteAt = 0;
-const PRICE_TAG_EARLY_MS = 3000;
-
-// ====== MARQUEE TEXT (scrolling words on the red bars) ======
-const MARQUEE_BAR_H = 28;               // bar height in px
-const MARQUEE_SPEED = 70;               // scroll speed in px per second
-const MARQUEE_FONT_SIZE = 16;           // text size inside the bar
-const MARQUEE_TEXT_COLOR = '#ffffff';   // white text on the red bar
-const MARQUEE_SEPARATOR = '   •   ';    // what sits between two phrases
-// Top bar scrolls to the LEFT, bottom bar scrolls to the RIGHT.
-// Edit these lists to change what the bars say (keep them uppercase for a "store sign" look).
-const MARQUEE_TOP_WORDS = [
-  'LOOKING BASIC? YOU HAVE A SOLUTION', 'GENERATE NOW, BUY NOW', 'MORE THINGS, MORE HAPPINESS', 'ALWAYS TRENDY! YOU DONT WANT TO BE LEFT OUT! ', 'ADD TO CART', 'SALE 70% OFF',
-];
-
+// Match the fixed HTML top bar to the visible position and scale of the p5 canvas.
 function positionMainpageTopbar() {
-  const canvas = document.querySelector('canvas');
+  const canvas = document.querySelector('canvas:not(.user-face-guide):not(#mainpage-marquee-canvas)');
   const topbar = document.getElementById('mainpage-topbar');
   if (!topbar || !canvas) return;
   const bounds = canvas.getBoundingClientRect();
@@ -180,17 +281,15 @@ function positionMainpageTopbar() {
   topbar.style.left = `${bounds.left}px`;
   topbar.style.top = `${bounds.top}px`;
   topbar.style.width = `${bounds.width}px`;
-  topbar.style.height = `${48 * scale}px`;
+  topbar.style.height = `${72 * scale}px`;
 }
-const MARQUEE_BOTTOM_WORDS = [
-  'IDENTITY', 'FREE SHIPPING', 'OVERCONSUMPTION', 'LIMITED STOCK', 'CHECK OUT', 'SHOP YOUR SELF',
-];
-
+// Pick a whole number from a through b, including both endpoints.
 function randInt(a, b) {
   return Math.floor(random(a, b + 1));
 }
 
 // ====== OVERLAP-CHECKING GRID (shared by paths and cell bodies) ======
+// Build a spatial grid that quickly checks whether a new image tile would overlap others.
 function makePacker(maxSize) {
   const GRID = maxSize + MIN_GAP;
   const grid = new Map();
@@ -279,6 +378,7 @@ function fillPart(packer, part, partIndex, pass) {
 }
 
 // ====== NERVE / VEIN NETWORK ======
+// Normalize an angle so steering always uses its shortest turn.
 function wrapAngle(a) {
   while (a > Math.PI) a -= TURN;
   while (a < -Math.PI) a += TURN;
@@ -286,6 +386,7 @@ function wrapAngle(a) {
 }
 
 // Each soma gets a softly lopsided, multi-lobed boundary instead of a circle.
+// Make a 96-point uneven outline so each cell body has an organic shape.
 function makeSomaContour(r) {
   const phase = random(TURN);
   const phase2 = random(TURN);
@@ -303,6 +404,7 @@ function makeSomaContour(r) {
   });
 }
 
+// Read the cell outline radius at an angle, interpolating between sampled points.
 function somaRadiusAt(so, angle) {
   const turn = ((angle % TURN) + TURN) % TURN;
   const index = (turn / TURN) * so.contour.length;
@@ -314,6 +416,7 @@ function somaRadiusAt(so, angle) {
   return r0 + (r1 - r0) * f;
 }
 
+// Use polygon ray-casting to decide if a tile corner lies inside a cell body.
 function pointInSoma(so, x, y) {
   const px = x - so.x;
   const py = y - so.y;
@@ -341,6 +444,7 @@ function pointInSoma(so, x, y) {
  * to guide vessels towards other cell structures and create connections.
  */
 
+// Walk forward in small steps, adding natural wiggle and optional target steering.
 function growFiber(x, y, heading, length, o) {
   const step = 6;
   const pts = [[x, y]];
@@ -368,6 +472,7 @@ function growFiber(x, y, heading, length, o) {
 }
 
 // Add a cluster of spikes at the strand tip, similar to the growth cones in the visual reference.
+// Measure a strand, cache its bounds and duration, and add it to the network list.
 function addStrand(pts, p) {
   if (pts.length < 4) return null;
   const cum = [0];
@@ -400,6 +505,7 @@ Shiffman, D. (2016) Coding Challenge #14: Fractal Trees – Recursive. The Codin
  * vein-like network rather than a traditional fractal tree.
  */
 
+// Recursively fork thinner vessels from a parent until the configured branch depth.
 function growBranches(parent, depth) {
   if (depth > NET_BRANCH_DEPTH) return;
   // Major vessels fork into a few branches; later generations become finer and denser.
@@ -425,6 +531,7 @@ function growBranches(parent, depth) {
 }
 
 // Place tiles along a strand like an irregular bead chain; shrink a tile if it overlaps another.
+// Place image tiles along a vessel while keeping them inside bounds and apart.
 function fillStrand(packer, st, idx) {
   const { pts, cum, total } = st;
   let pos = random(6, 22);
@@ -463,6 +570,7 @@ function fillStrand(packer, st, idx) {
   }
 }
 
+// Generate the cell bodies, branches, connecting mesh, and timed positions for image tiles.
 function buildNetworkLayout() {
   strands = [];
   somas = [];
@@ -487,29 +595,12 @@ function buildNetworkLayout() {
     const contour = makeSomaContour(r);
     const spikes = [];
     const ns = Math.round(r * random(0.28, 0.48));
-    const ph = random(TURN);
     for (let i = 0; i < ns; i++) {
       const a = (i / ns) * TURN + random(-0.03, 0.03);
       spikes.push({ a, r1: somaRadiusAt({ r, contour }, a) * random(1.04, 1.16), c: random(SPIKE_COLORS) });
     }
-    const burstRays = Array.from({ length: randInt(10, 20) }, () => {
-      const angle = random(TURN);
-      return {
-        angle,
-        length: random(220, 680),
-        width: random(1.1, 1.8),
-        delay: random(0, 0.34),
-        color: random([SHIRT_COLOR, LINE_COLOR]),
-        beads: Array.from({ length: randInt(2, 6) }, () => ({
-          at: random(0.12, 0.96),
-          size: random(7, 18),
-          color: random([SHIRT_COLOR, LINE_COLOR]),
-        })),
-        tipSize: random(7, 17),
-      };
-    });
     somas.push({
-      x, y, r, contour, spikes, burstRays,
+      x, y, r, contour, spikes,
       ca: random(COLOR_PALETTE),
       cb: random(VEIN_ACCENTS),
       start: random(0, 900),
@@ -618,6 +709,7 @@ function buildNetworkLayout() {
 }
 
 // Attach each callout to a tile on a vessel, following that vessel's direction.
+// Attach changing fashion/style words to visible strands with thin connector lines.
 function buildVeinLabels() {
   const targets = layout.filter((q) => q.strand >= 0 && strands[q.strand]
     && strands[q.strand].w0 >= MIN_VISIBLE_STRAND_WIDTH);
@@ -658,6 +750,7 @@ function buildVeinLabels() {
 }
 
 // Gradient-filled vessel shape without an outline. Returns the growing tip.
+// Paint a tapered gradient vessel only as far as animation progress k has grown.
 function drawRibbon(ctx, path, k, w0, w1, c0, cm, c1, alpha, shadowBlur = 30) {
   const { pts, cum, total } = path;
   const target = total * k;
@@ -716,6 +809,7 @@ function drawRibbon(ctx, path, k, w0, w1, c0, cm, c1, alpha, shadowBlur = 30) {
   return { x: b[0], y: b[1], a: Math.atan2(b[1] - a[1], b[0] - a[0]) };
 }
 
+// Draw one strand and show a small colored tip until it has fully grown.
 function drawStrand(ctx, st, k, shadowBlur = 30) {
   const tip = drawRibbon(ctx, st, k, st.w0, st.w1, st.ca, st.cm, st.cb, 0.88, shadowBlur);
   if (!tip) return;
@@ -730,6 +824,7 @@ function drawStrand(ctx, st, k, shadowBlur = 30) {
 }
 
 // Draw the complete network: cell bodies (soft fill and spiked outline), completed strands (buffer), then growing strands.
+// Draw cell bodies first, then animated vessels; completed vessels are cached for speed.
 function drawNet(ctx, elapsed, repel = false) {
   for (const so of somas) {
     const k = constrain((elapsed - so.start) / SOMA_GROW_MS, 0, 1);
@@ -787,66 +882,7 @@ function drawNet(ctx, elapsed, repel = false) {
   if (!repel) image(netLayer, 0, 0, width, height);
 }
 
-function drawSparkBursts(ctx, elapsed) {
-  ctx.save();
-  ctx.lineCap = 'butt';
-  ctx.lineJoin = 'miter';
-
-  for (const soma of somas) {
-    const burstTime = elapsed - soma.start - SOMA_GROW_MS;
-    if (burstTime < 0) continue;
-    const overallProgress = constrain(burstTime / BURST_DURATION, 0, 1);
-    for (const ray of soma.burstRays) {
-      const rayProgress = constrain((overallProgress - ray.delay) / (1 - ray.delay), 0, 1);
-      if (rayProgress <= 0) continue;
-      const endDistance = ray.length * rayProgress;
-      const endX = soma.x + Math.cos(ray.angle) * endDistance;
-      const endY = soma.y + Math.sin(ray.angle) * endDistance;
-      ctx.strokeStyle = ray.color;
-      ctx.lineWidth = ray.width;
-      ctx.beginPath();
-      ctx.moveTo(soma.x, soma.y);
-      ctx.lineTo(endX, endY);
-      ctx.stroke();
-
-      for (const bead of ray.beads) {
-        if (rayProgress < bead.at) continue;
-        const beadDistance = ray.length * bead.at;
-        const beadX = soma.x + Math.cos(ray.angle) * beadDistance;
-        const beadY = soma.y + Math.sin(ray.angle) * beadDistance;
-        ctx.fillStyle = '#ffffff';
-        ctx.strokeStyle = bead.color;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(beadX, beadY, bead.size / 2, 0, TURN);
-        ctx.fill();
-        ctx.stroke();
-      }
-
-      if (rayProgress > 0.72) {
-        ctx.fillStyle = '#ffffff';
-        ctx.strokeStyle = ray.color;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.arc(endX, endY, ray.tipSize / 2, 0, TURN);
-        ctx.fill();
-        ctx.stroke();
-      }
-    }
-
-    if (overallProgress > 0.7) {
-      ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = LINE_COLOR;
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.arc(soma.x, soma.y, 6, 0, TURN);
-      ctx.fill();
-      ctx.stroke();
-    }
-  }
-  ctx.restore();
-}
-
+// Change each label's word over time and draw its small connecting line and box.
 function drawMusicLabels(ctx, elapsed) {
   for (const label of musicLabels) {
     if (elapsed >= label.nextChange) {
@@ -903,6 +939,7 @@ function drawMusicLabels(ctx, elapsed) {
 }
 
 // Load one image (compatible with both p5.js 1.x and 2.x).
+// Wrap p5's image loader in a Promise so setup can wait for all media together.
 function loadImg(path) {
   return new Promise((resolve, reject) => {
     const result = loadImage(path, resolve, reject);
@@ -910,19 +947,27 @@ function loadImg(path) {
   });
 }
 
+// p5 startup: create the canvas/buffers, load media, prepare image decks, and start the greeting.
 async function setup() {
+  pixelDensity(1);
   createCanvas(1920, 1080);
   await document.fonts.load('48px brittisans');
   positionMainpageTopbar();
-  window.addEventListener('resize', positionMainpageTopbar);
+  positionMainpageGreetingOkay();
+  window.addEventListener('resize', () => {
+    positionMainpageTopbar();
+    positionMainpageGreetingOkay();
+  });
+  animateMainpageMarquee();
 
-  const [artboardImgs, loadedBackground, loadedDnaBackground, loadedReceptionist, loadedBoxchat, loadedBackButton, loadedBubbles] = await Promise.all([
+  const [artboardImgs, loadedBackground, loadedDnaBackground, loadedReceptionist, loadedBoxchat, loadedButtonGloss, loadedButtonGlossHover, loadedBubbles] = await Promise.all([
     Promise.all(ARTBOARD_PATHS.map(loadImg)),
     loadImg('assets/test-2/bg-mainpage.png'),
     loadImg('assets/test-2/bg-dna.png'),
     loadImg('assets/test-2/receptionist-mainpage.png'),
     loadImg('assets/test-2/boxchat-mainpage.png'),
-    loadImg('assets/test-2/back-button.png'),
+    loadImg('assets/reference-ui/gloss.png'),
+    loadImg('assets/reference-ui/gloss-hover.png'),
     Promise.all([
       loadImg('assets/test-2/bubble1.png'),
       loadImg('assets/test-2/bubble2.png'),
@@ -932,13 +977,13 @@ async function setup() {
   dnaBackgroundImage = loadedDnaBackground;
   receptionistMainImage = loadedReceptionist;
   boxchatMainImage = loadedBoxchat;
-  backButtonImage = loadedBackButton;
+  buttonGlossImage = loadedButtonGloss;
+  buttonGlossHoverImage = loadedButtonGlossHover;
   bubbleImages = loadedBubbles;
   tuiPool = artboardImgs.map((img) => ({ img, color: random(COLOR_PALETTE), kind: 'tui' }));
   shirtPool = artboardImgs.map((img) => ({ img, color: random(COLOR_PALETTE), kind: 'shirt' }));
 
   lineLayer = createGraphics(width, height);
-  sqLayer = createGraphics(width, height);
   netLayer = createGraphics(width, height);
 
   mainpageReceptionistMotion = 'rising';
@@ -949,25 +994,80 @@ async function setup() {
   window.setTimeout(startMainpageReceptionistGreeting, 1000);
 }
 
+// Paint the bottom text strip at its current offset, then schedule its next frame.
+function animateMainpageMarquee(time = 0) {
+  const ctx = mainpageMarqueeContext;
+  const y = 0;
+  const height = 28;
+  const width = mainpageMarqueeCanvas.width;
+  const text = 'IN HERE, WE CAN CHANGE YOUR IDENTITY BASED ON THE ITEMS YOU CHOOSE.   '.repeat(4);
+  ctx.clearRect(0, 0, width, mainpageMarqueeCanvas.height);
+  ctx.fillStyle = '#7600ed';
+  ctx.fillRect(0, y, width, height);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(8, y, width - 16, height);
+  ctx.clip();
+  ctx.font = '18px brittisans, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#fff';
+  const unitWidth = ctx.measureText(text).width;
+  const shift = ((time / 1000) * 72) % unitWidth;
+  for (let x = 8 - unitWidth + shift; x < width; x += unitWidth) {
+    ctx.fillText(text, x, y + height / 2);
+  }
+  ctx.restore();
+  requestAnimationFrame(animateMainpageMarquee);
+}
+
+// Show the short arrival line and wait for Okay before generating the first network.
 function startMainpageReceptionistGreeting() {
   mainpageReceptionistTalking = true;
   mainpageGreetingStartedAt = millis();
   mainpageCurrentMessage = MAINPAGE_GREETING;
+  mainpageCurrentMessageDuration = MAINPAGE_GREETING_DURATION;
   mainpageHostBarkingAudio.currentTime = 0;
   mainpageHostBarkingAudio.play().catch((error) => console.warn('Unable to play host barking audio:', error));
   window.setTimeout(() => {
     mainpageHostBarkingAudio.pause();
     mainpageHostBarkingAudio.currentTime = 0;
     mainpageReceptionistTalking = false;
-    window.setTimeout(() => {
-      beginMainpageGeneration();
-    }, MAINPAGE_SILENCE_BEFORE_EXIT);
+    mainpageAwaitingOkay = true;
+    positionMainpageGreetingOkay();
+    mainpageGreetingOkay.hidden = false;
+    requestAnimationFrame(() => mainpageGreetingOkay.classList.add('is-visible'));
   }, MAINPAGE_GREETING_DURATION);
 }
 
+// Show the receptionist's follow-up tips once the current network has finished growing.
+function startMainpagePostGenerationGreeting() {
+  if (!mainpagePostGenerationGreetingPending || mainpageReceptionistTalking) return;
+  mainpagePostGenerationGreetingPending = false;
+  mainpageReceptionistTalking = true;
+  mainpageGreetingStartedAt = millis();
+  mainpageCurrentMessage = MAINPAGE_POST_GENERATION_MESSAGE;
+  mainpageCurrentMessageDuration = MAINPAGE_POST_GENERATION_DURATION;
+  mainpageHostBarkingAudio.currentTime = 0;
+  mainpageHostBarkingAudio.play().catch((error) => console.warn('Unable to play host barking audio:', error));
+  window.setTimeout(() => {
+    mainpageHostBarkingAudio.pause();
+    mainpageHostBarkingAudio.currentTime = 0;
+    mainpageReceptionistTalking = false;
+  }, MAINPAGE_POST_GENERATION_DURATION);
+}
+
+// Hide the controls and receptionist, then reset and start a fresh random arrangement.
 function beginMainpageGeneration() {
+  mainpageGreetingOkay.hidden = true;
+  mainpageGreetingOkay.classList.remove('is-visible');
+  mainpageAwaitingOkay = false;
   ready = false;
   mainpageGenerationFinished = false;
+  mainpagePostGenerationGreetingPending = false;
+  lastCursorCircleAt = 0;
+  lastCursorCircleX = -Infinity;
+  lastCursorCircleY = -Infinity;
   mainpageReceptionistTalking = false;
   mainpageChatStayUntil = 0;
   mainpageCurrentMessage = '';
@@ -980,20 +1080,116 @@ function beginMainpageGeneration() {
   }, 900);
 }
 
-function startMainpageCompletionPrompt() {
-  mainpageReceptionistTalking = true;
-  mainpageGreetingStartedAt = millis();
-  mainpageCurrentMessage = MAINPAGE_COMPLETION_PROMPT;
-  mainpageHostBarkingAudio.currentTime = 0;
-  mainpageHostBarkingAudio.play().catch((error) => console.warn('Unable to play host barking audio:', error));
-  window.setTimeout(() => {
-    mainpageHostBarkingAudio.pause();
-    mainpageHostBarkingAudio.currentTime = 0;
-    mainpageReceptionistTalking = false;
-    mainpageChatStayUntil = millis() + MAINPAGE_COMPLETION_CHAT_HOLD;
-  }, MAINPAGE_GREETING_DURATION);
+// Export the transparent identity image, save it and its metadata, then navigate to Gallery.
+async function saveIdentityAndOpenGallery(visitorName) {
+  const artwork = createIdentityArtwork();
+  if (!artwork?.canvas) throw new Error('Your identity artwork is not ready yet. Please wait a moment and try again.');
+  // Keep the full 1920 x 1080 artboard. The canvas is transparent, so only
+  // the generated DNA identity is saved, with no page or panel background.
+  let savedIdentities = [];
+  try {
+    savedIdentities = JSON.parse(localStorage.getItem('reselfSavedGalleryIdentities') || '[]');
+    if (!Array.isArray(savedIdentities)) savedIdentities = [];
+    savedIdentities = savedIdentities.filter((saved) => saved?.format === 'dna-veins-full-artboard-v2' && (saved.image || saved.imageRef));
+    savedIdentities.forEach((saved) => { saved.placementPending = false; });
+  } catch {
+    savedIdentities = [];
+  }
+  for (const saved of savedIdentities) {
+    if (!saved.id) saved.id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    if (typeof saved.image !== 'string') continue;
+    const imageRef = saved.imageRef || saved.id;
+    await window.ReselfIdentityStorage.putImage(imageRef, saved.image);
+    saved.imageRef = imageRef;
+    Object.defineProperty(saved, 'image', {
+      value: saved.image,
+      writable: true,
+      configurable: true,
+      enumerable: false,
+    });
+  }
+  const identity = {
+    id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
+    format: 'dna-veins-full-artboard-v2',
+    name: visitorName.slice(0, 40),
+    savedAt: new Date().toISOString(),
+    placementPending: true,
+  };
+  identity.imageRef = identity.id;
+  savedIdentities.push(identity);
+  const webpSupported = artwork.canvas.toDataURL('image/webp', .8).startsWith('data:image/webp');
+  const qualitySteps = webpSupported ? [.9, .78, .65, .5, .35] : [null];
+  let imageSaved = false;
+  let lastStorageError;
+  for (const quality of qualitySteps) {
+    const image = quality === null
+      ? artwork.canvas.toDataURL('image/png')
+      : artwork.canvas.toDataURL('image/webp', quality);
+    try {
+      await window.ReselfIdentityStorage.putImage(identity.id, image);
+      imageSaved = true;
+      break;
+    } catch (error) {
+      lastStorageError = error;
+      if (error?.name !== 'QuotaExceededError' && error?.name !== 'NS_ERROR_DOM_QUOTA_REACHED') throw error;
+    }
+  }
+  if (!imageSaved) {
+    if (lastStorageError) throw new Error('Your browser could not store this artwork. Free some device storage and try again.');
+    throw new Error('Your artwork could not be stored. Please try again.');
+  }
+  try {
+      localStorage.setItem('reselfSavedGalleryIdentities', JSON.stringify(savedIdentities));
+  } catch (error) {
+    throw new Error('The artwork was stored, but the gallery details could not be saved. Please try again.');
+  }
+  window.location.href = 'gallery.html';
 }
 
+// Rebuild the current identity on transparency so page backgrounds are not saved with it.
+function createIdentityArtwork() {
+  if (!netLayer || !lineLayer) return null;
+  const artwork = createGraphics(1920, 1080);
+  artwork.pixelDensity(1);
+  artwork.clear();
+  const ctx = artwork.drawingContext;
+
+  // Rebuild the complete identity on transparency, without the DNA page background.
+  ctx.save();
+  for (const soma of somas) {
+    const cellGradient = ctx.createRadialGradient(
+      soma.x - soma.r * .25, soma.y - soma.r * .3, soma.r * .06,
+      soma.x, soma.y, soma.r * 1.15,
+    );
+    cellGradient.addColorStop(0, rgba('#f000a8', .9));
+    cellGradient.addColorStop(.58, rgba('#e83be0', .82));
+    cellGradient.addColorStop(1, rgba('#7600ed', .7));
+    ctx.fillStyle = cellGradient;
+    ctx.beginPath();
+    soma.contour.forEach(([px, py], index) => {
+      const x = soma.x + px;
+      const y = soma.y + py;
+      if (index === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  ctx.drawImage(netLayer.canvas, 0, 0, 1920, 1080);
+  ctx.drawImage(lineLayer.canvas, 0, 0, 1920, 1080);
+  drawFlow(ctx, false);
+  drawMusicLabels(ctx, millis() - startTime);
+  artwork.push();
+  for (const tile of squares) {
+    if (!tile.dismissed) drawSq(artwork, tile, 1, { x: 0, y: 0 });
+  }
+  artwork.pop();
+  return artwork;
+}
+
+// Start looping ambience and retry once after a gesture when the browser blocks autoplay.
 function startBackgroundTrack() {
   backgroundAudio.currentTime = 0;
   backgroundAudio.play().catch(() => {
@@ -1001,6 +1197,7 @@ function startBackgroundTrack() {
   });
 }
 
+// Restart the generation sound after a short delay and cancel any old fade timers.
 function startBasicSound() {
   clearTimeout(basicSoundTimer);
   clearInterval(basicFadeTimer);
@@ -1013,6 +1210,7 @@ function startBasicSound() {
 }
 
 // Stop the basic sound when the vein animation is complete.
+// Fade the generation sound out smoothly when the network animation is complete.
 function stopBasicSound() {
   clearTimeout(basicSoundTimer);
   if (!basicAudio.paused) {
@@ -1035,67 +1233,21 @@ function stopBasicSound() {
   basicSoundStopped = true;
 }
 
-function unlockPopAudio() {
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextClass) return;
-  if (!popAudioContext) popAudioContext = new AudioContextClass();
-  if (popAudioContext.state === 'suspended') {
-    popAudioContext.resume().then(() => {
-      if (pendingPriceTagPop && popAudioContext.state === 'running') {
-        pendingPriceTagPop = false;
-        playPopSound();
-      }
-    }).catch(() => {});
-  }
-}
-
-function playPriceTagPopSound() {
-  if (!popAudioContext || popAudioContext.state !== 'running') {
-    pendingPriceTagPop = true;
-    return;
-  }
-  playPopSound();
-}
-
-function playPopSound() {
-  unlockPopAudio();
-  if (!popAudioContext || popAudioContext.state !== 'running') return;
-
-  const now = popAudioContext.currentTime;
-  const frequency = random([392, 440, 523, 587, 659, 784]) * random(0.98, 1.02);
-  const oscillator = popAudioContext.createOscillator();
-  const envelope = popAudioContext.createGain();
-  oscillator.type = 'triangle';
-  oscillator.frequency.setValueAtTime(frequency, now);
-  oscillator.frequency.exponentialRampToValueAtTime(frequency * 0.55, now + 0.16);
-  envelope.gain.setValueAtTime(0.0001, now);
-  envelope.gain.exponentialRampToValueAtTime(0.1, now + 0.008);
-  envelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-  oscillator.connect(envelope);
-  envelope.connect(popAudioContext.destination);
-  oscillator.onended = () => {
-    oscillator.disconnect();
-    envelope.disconnect();
-  };
-  oscillator.start(now);
-  oscillator.stop(now + 0.19);
-}
-
+// Clone the bubble audio so several newly added tiles can make sounds together.
 function playBubbleSound() {
   const audio = bubblePopAudio.cloneNode();
   audio.volume = bubblePopAudio.volume;
   audio.play().catch(() => {});
 }
 
-window.addEventListener('pointerdown', unlockPopAudio);
-window.addEventListener('keydown', unlockPopAudio);
-
 // Ease-out cubic animation progress for one tile: 0 -> 1.
+// Convert a tile's age into a smooth eased value from 0 to 1.
 function progress(s, elapsed) {
   const t = POP_DURATION > 0 ? constrain((elapsed - s.born) / POP_DURATION, 0, 1) : 1;
   return 1 - Math.pow(1 - t, 3);
 }
 
+// p5 frame loop: update generation state, pointer effects, tiles, veins, speech, and controls.
 function draw() {
   if (backgroundImage) image(backgroundImage, 0, 0, width, height);
   else background(BG_COLOR);
@@ -1113,9 +1265,23 @@ function draw() {
   if (!basicSoundStopped && elapsed >= veinsCompleteAt) stopBasicSound();
   if (!mainpageGenerationFinished && elapsed >= veinsCompleteAt) {
     mainpageGenerationFinished = true;
+    mainpagePostGenerationGreetingPending = true;
     mainpageReceptionistMotion = 'rising';
     mainpageReceptionistMotionStartedAt = millis();
-    window.setTimeout(startMainpageCompletionPrompt, 900);
+  }
+
+  if (mainpageGenerationFinished && mouseX >= DNA_AREA.x && mouseX <= DNA_AREA.x + DNA_AREA.w
+    && mouseY >= DNA_AREA.y && mouseY <= DNA_AREA.y + DNA_AREA.h) {
+    const cursorMoved = Math.hypot(mouseX - lastCursorCircleX, mouseY - lastCursorCircleY) >= 18;
+    if (cursorMoved && millis() - lastCursorCircleAt >= 170) {
+      const size = random(42, 72);
+      const x = constrain(mouseX - size / 2, DNA_AREA.x + 4, DNA_AREA.x + DNA_AREA.w - size - 4);
+      const y = constrain(mouseY - size / 2, DNA_AREA.y + 4, DNA_AREA.y + DNA_AREA.h - size - 4);
+      addSquare(x, y, size, elapsed);
+      lastCursorCircleAt = millis();
+      lastCursorCircleX = mouseX;
+      lastCursorCircleY = mouseY;
+    }
   }
 
   // Automatically add tiles (multiple tiles may be added per frame when the layout is dense).
@@ -1174,6 +1340,18 @@ function draw() {
       break;
     }
   }
+  const pointerOnBackButton = areMainpageControlsVisible()
+    && mouseX >= MAINPAGE_BACK_BUTTON.x && mouseX <= MAINPAGE_BACK_BUTTON.x + MAINPAGE_BACK_BUTTON.w
+    && mouseY >= MAINPAGE_BACK_BUTTON.y && mouseY <= MAINPAGE_BACK_BUTTON.y + MAINPAGE_BACK_BUTTON.h;
+  const hoveredActionButton = areMainpageControlsVisible()
+    ? MAINPAGE_ACTION_BUTTONS.find((button) => mouseX >= button.x && mouseX <= button.x + button.w
+      && mouseY >= button.y && mouseY <= button.y + button.h)
+    : null;
+  const hoveredUiTarget = pointerOnBackButton ? MAINPAGE_BACK_BUTTON : hoveredActionButton || hoveredTile;
+  if (hoveredUiTarget !== lastHoveredTileForSound) {
+    if (hoveredUiTarget) window.playUiHoverSound?.();
+    lastHoveredTileForSound = hoveredUiTarget;
+  }
   for (const tile of squares) {
     if (tile.dismissed) continue;
     tile.hoverScale ??= 1;
@@ -1189,26 +1367,56 @@ function draw() {
 
   ctx.restore();
   drawMainReceptionist();
+  if (mainpageReceptionistMotion === 'standing') startMainpagePostGenerationGreeting();
   drawMainpageReceptionistChat();
   if (areMainpageControlsVisible()) drawMainpageButtons();
 }
 
+// Controls appear only after generation and the receptionist's message are finished.
 function areMainpageControlsVisible() {
   return ready && mainpageGenerationFinished
     && mainpageReceptionistMotion === 'standing' && !mainpageReceptionistTalking
     && millis() >= mainpageChatStayUntil;
 }
 
+// Paint the three identity actions and the separate Back to reception button.
 function drawMainpageButtons() {
-  image(backButtonImage, MAINPAGE_BACK_BUTTON.x, MAINPAGE_BACK_BUTTON.y,
-    MAINPAGE_BACK_BUTTON.w, MAINPAGE_BACK_BUTTON.h);
+  const ctx = drawingContext;
+  for (const button of MAINPAGE_ACTION_BUTTONS) {
+    const hovered = mouseX >= button.x && mouseX <= button.x + button.w
+      && mouseY >= button.y && mouseY <= button.y + button.h;
+    ctx.save();
+    image(hovered ? buttonGlossHoverImage : buttonGlossImage,
+      button.x, button.y, button.w, button.h);
+    ctx.fillStyle = hovered ? '#b7e44a' : '#0e2af5';
+    ctx.font = '24px commonsans-regular, brittisans, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(button.label, button.x + button.w / 2, button.y + button.h / 2 + 2);
+    ctx.restore();
+  }
   const overBack = mouseX >= MAINPAGE_BACK_BUTTON.x
     && mouseX <= MAINPAGE_BACK_BUTTON.x + MAINPAGE_BACK_BUTTON.w
     && mouseY >= MAINPAGE_BACK_BUTTON.y
     && mouseY <= MAINPAGE_BACK_BUTTON.y + MAINPAGE_BACK_BUTTON.h;
-  cursor(overBack ? 'pointer' : 'default');
+  image(overBack ? buttonGlossHoverImage : buttonGlossImage,
+    MAINPAGE_BACK_BUTTON.x, MAINPAGE_BACK_BUTTON.y,
+    MAINPAGE_BACK_BUTTON.w, MAINPAGE_BACK_BUTTON.h);
+  ctx.save();
+  ctx.fillStyle = overBack ? '#b7e44a' : '#0e2af5';
+  ctx.font = '20px commonsans-regular, brittisans, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(MAINPAGE_BACK_BUTTON.label,
+    MAINPAGE_BACK_BUTTON.x + MAINPAGE_BACK_BUTTON.w / 2,
+    MAINPAGE_BACK_BUTTON.y + MAINPAGE_BACK_BUTTON.h / 2 + 2);
+  ctx.restore();
+  const overAction = MAINPAGE_ACTION_BUTTONS.some((button) => mouseX >= button.x
+    && mouseX <= button.x + button.w && mouseY >= button.y && mouseY <= button.y + button.h);
+  cursor(overBack || overAction ? 'pointer' : 'default');
 }
 
+// Animate the receptionist entering/leaving and give it a subtle talking/idle tilt.
 function drawMainReceptionist() {
   if (!receptionistMainImage) return;
   const imageWidth = 430;
@@ -1231,7 +1439,7 @@ function drawMainReceptionist() {
   const pivotY = 1080;
   const talkElapsed = mainpageReceptionistTalking ? millis() - mainpageGreetingStartedAt : 0;
   const talkFade = mainpageReceptionistTalking
-    ? Math.max(0, Math.min(1, talkElapsed / 450, (MAINPAGE_GREETING_DURATION - talkElapsed) / 450))
+    ? Math.max(0, Math.min(1, talkElapsed / 450, (mainpageCurrentMessageDuration - talkElapsed) / 450))
     : 0;
   const talkTilt = Math.sin(talkElapsed / 360) * 0.028 * talkFade;
   const idleTilt = Math.sin(millis() / 850) * 0.008;
@@ -1242,106 +1450,44 @@ function drawMainReceptionist() {
   pop();
 }
 
+// Draw the speech-bubble artwork and reveal the current message word by word.
 function drawMainpageReceptionistChat() {
-  const completionChatHolding = mainpageCurrentMessage === MAINPAGE_COMPLETION_PROMPT
-    && millis() < mainpageChatStayUntil;
-  if ((!mainpageReceptionistTalking && !completionChatHolding) || !boxchatMainImage) return;
+  if ((!mainpageReceptionistTalking && !mainpageAwaitingOkay) || !boxchatMainImage) return;
   const ctx = drawingContext;
   const elapsed = millis() - mainpageGreetingStartedAt;
-  const typeInterval = mainpageCurrentMessage === MAINPAGE_COMPLETION_PROMPT ? 20 : 30;
   const visibleText = mainpageCurrentMessage.slice(0,
-    Math.min(mainpageCurrentMessage.length, Math.floor(elapsed / typeInterval)));
-  image(boxchatMainImage, 490, 842);
+    Math.min(mainpageCurrentMessage.length, Math.floor(elapsed / 30)));
+  image(boxchatMainImage, 520, 854, 1320, 165);
 
   ctx.save();
-  ctx.font = '40px brittisans, sans-serif';
-  ctx.fillStyle = '#ffffff';
+  ctx.font = '34px brittisans, sans-serif';
+  ctx.fillStyle = '#7500ff';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  const maxWidth = 1250;
-  const lineHeight = 49;
+  const maxWidth = 1170;
+  const lineHeight = 40;
   let line = '';
-  let lineY = 862;
+  let lineY = 890;
   for (const word of visibleText.split(' ')) {
     const candidate = line ? `${line} ${word}` : word;
     if (line && ctx.measureText(candidate).width > maxWidth) {
-      ctx.fillText(line, 565, lineY);
+      ctx.fillText(line, 580, lineY);
       line = word;
       lineY += lineHeight;
     } else {
       line = candidate;
     }
   }
-  if (line) ctx.fillText(line, 565, lineY);
+  if (line) ctx.fillText(line, 580, lineY);
   ctx.restore();
 }
 
-// Draw one scrolling line of text inside a bar. direction: -1 = moves left, +1 = moves right
-function drawMarqueeText(ctx, words, barY, direction, clipX = 0) {
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(clipX, barY, width - clipX, MARQUEE_BAR_H); // clip to its bar segment
-  ctx.clip();
-
-  ctx.font = `400 ${MARQUEE_FONT_SIZE}px "brittisans", sans-serif`;
-  ctx.fillStyle = MARQUEE_TEXT_COLOR;
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-
-  // one "unit" = all phrases joined together; we repeat this unit to fill the whole bar
-  const unit = words.join(MARQUEE_SEPARATOR) + MARQUEE_SEPARATOR;
-  const unitWidth = ctx.measureText(unit).width;
-  if (unitWidth > 0) {
-    // how far the text has moved; % unitWidth makes it loop seamlessly
-    const shift = ((millis() / 1000) * MARQUEE_SPEED) % unitWidth;
-    const startX = direction < 0 ? clipX - shift : clipX - unitWidth + shift;
-    for (let x = startX; x < width; x += unitWidth) {
-      ctx.fillText(unit, x, barY + MARQUEE_BAR_H / 2 + 1);
-    }
-  }
-  ctx.restore();
-}
-
-function drawMarqueeBars() {
-  const barHeight = MARQUEE_BAR_H;
-  const ctx = drawingContext;
-  ctx.save();
-  ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = '#7600ed';
-  ctx.fillRect(0, 0, width, barHeight);                   // purple top bar
-  ctx.fillStyle = SHIRT_COLOR;
-  ctx.fillRect(0, height - barHeight, width, barHeight);  // bottom bar
-  ctx.strokeStyle = SHIRT_COLOR;
-  ctx.lineWidth = 3;
-  ctx.strokeRect(1.5, 1.5, width - 3, height - 3);        // outer frame
-  ctx.restore();
-
-  // text goes on top of the bars
-  drawMarqueeText(ctx, MARQUEE_TOP_WORDS, 0, -1);
-  drawMarqueeText(ctx, MARQUEE_BOTTOM_WORDS, height - barHeight, 1);            // bottom: scrolls right
-}
-
-function generatePriceTag() {
-  priceTag = {
-    homeX: 48, homeY: 278, x: 48, y: -590, w: 410, h: 530,
-    vx: 0, vy: 0, dropVy: 0, dropStarted: false, dropSettled: false,
-    dragging: false, offsetX: 0, offsetY: 0, lastX: 48, lastY: -590,
-  };
-  priceTagInfo = {
-    ...randomPriceTagDetails(),
-    price: randInt(780, 4280),
-    nextPriceIncreaseAt: randInt(500, 1400),
-    nextDetailsChangeAt: randInt(1000, 2000),
-  };
-  priceTagInfo.percentAnimations = priceTagInfo.percentages.map((value) => makeLetterAnimation(`${value}%`));
-  priceTagInfo.styleAnimations = priceTagInfo.styles.map((value) => makeLetterAnimation(value));
-}
-
+// Create the current/target text state for one animated network label.
 function makeLetterAnimation(text) {
   return { current: text, target: text, order: [], nextAt: random(0, 800) };
 }
 
+// Set a new label word and randomize which letters change first.
 function setLetterAnimationTarget(animation, target, elapsed) {
   animation.target = target;
   const length = Math.max(animation.current.length, target.length);
@@ -1350,6 +1496,7 @@ function setLetterAnimationTarget(animation, target, elapsed) {
   animation.nextAt = elapsed + random(40, 220);
 }
 
+// Change one scheduled character when its per-letter timer has elapsed.
 function advanceLetterAnimation(animation, elapsed) {
   if (animation.order.length === 0 || elapsed < animation.nextAt) return;
   const index = animation.order.shift();
@@ -1359,150 +1506,8 @@ function advanceLetterAnimation(animation, elapsed) {
   animation.nextAt = elapsed + random(40, 220);
 }
 
-function randomPriceTagDetails() {
-  const weights = Array.from({ length: 5 }, () => randInt(6, 40));
-  const totalWeight = weights.reduce((sum, n) => sum + n, 0);
-  const percentages = weights.map((n) => Math.floor((n / totalWeight) * 100));
-  percentages[0] += 100 - percentages.reduce((sum, n) => sum + n, 0);
-  return {
-    percentages,
-    styles: shuffle([...MUSIC_WORDS]).slice(0, 5),
-  };
-}
-
-function updatePriceTag(elapsed) {
-  if (priceTag.dragging) return;
-  if (!priceTag.dropStarted) {
-    if (elapsed < Math.max(0, veinsCompleteAt - PRICE_TAG_EARLY_MS)) return;
-    priceTag.dropStarted = true;
-    playPriceTagPopSound();
-  }
-  if (!priceTag.dropSettled) {
-    const dt = Math.min(2, (deltaTime || 16) / 16);
-    priceTag.dropVy += 0.72 * dt;
-    priceTag.y += priceTag.dropVy * dt;
-    if (priceTag.y >= priceTag.homeY) {
-      priceTag.y = priceTag.homeY;
-      priceTag.dropVy *= -0.46;
-      if (Math.abs(priceTag.dropVy) < 2) {
-        priceTag.dropVy = 0;
-        priceTag.dropSettled = true;
-      }
-    }
-    return;
-  }
-  const dt = Math.min(32, deltaTime || 16) / 16;
-  priceTag.vx = (priceTag.vx + (priceTag.homeX - priceTag.x) * 0.075 * dt) * Math.pow(0.78, dt);
-  priceTag.vy = (priceTag.vy + (priceTag.homeY - priceTag.y) * 0.075 * dt) * Math.pow(0.78, dt);
-  priceTag.x = constrain(priceTag.x + priceTag.vx * dt, 18, width - priceTag.w - 18);
-  priceTag.y = constrain(priceTag.y + priceTag.vy * dt, 18, height - priceTag.h - 18);
-}
-
-function drawPriceTag(elapsed) {
-  if (!priceTag || !priceTagInfo) return;
-  while (elapsed >= priceTagInfo.nextDetailsChangeAt) {
-    Object.assign(priceTagInfo, randomPriceTagDetails());
-    for (let i = 0; i < priceTagInfo.percentages.length; i++) {
-      setLetterAnimationTarget(priceTagInfo.percentAnimations[i], `${priceTagInfo.percentages[i]}%`, elapsed);
-      setLetterAnimationTarget(priceTagInfo.styleAnimations[i], priceTagInfo.styles[i], elapsed);
-    }
-    priceTagInfo.nextDetailsChangeAt += randInt(1000, 2000);
-  }
-  priceTagInfo.percentAnimations.forEach((animation) => advanceLetterAnimation(animation, elapsed));
-  priceTagInfo.styleAnimations.forEach((animation) => advanceLetterAnimation(animation, elapsed));
-  while (elapsed >= priceTagInfo.nextPriceIncreaseAt) {
-    priceTagInfo.price += randInt(10, 100);
-    priceTagInfo.nextPriceIncreaseAt += randInt(400, 1200);
-  }
-  updatePriceTag(elapsed);
-  if (!priceTag.dropStarted) return;
-  const { x, y, w, h } = priceTag;
-  const leftAnchor = x + 32;
-  const rightAnchor = x + w - 32;
-  const overGenerate = mouseX >= x && mouseX <= x + w && mouseY >= y + 64 && mouseY <= y + 100;
-
-  push();
-  noFill();
-  strokeWeight(4);
-  stroke(SHIRT_COLOR);
-  bezier(priceTag.homeX + 32, 0, priceTag.homeX + 32, y * 0.45, leftAnchor, y * 0.72, leftAnchor, y + 18);
-  bezier(priceTag.homeX + w - 32, 0, priceTag.homeX + w - 32, y * 0.45, rightAnchor, y * 0.72, rightAnchor, y + 18);
-  stroke(LINE_COLOR);
-  strokeWeight(2);
-  bezier(priceTag.homeX + 40, 0, priceTag.homeX + 40, y * 0.45, leftAnchor + 5, y * 0.72, leftAnchor + 5, y + 18);
-  bezier(priceTag.homeX + w - 40, 0, priceTag.homeX + w - 40, y * 0.45, rightAnchor - 5, y * 0.72, rightAnchor - 5, y + 18);
-
-  rectMode(CORNER);
-  stroke(SHIRT_COLOR);
-  strokeWeight(2);
-  fill('#ffffff');
-  rect(x, y, w, h);
-  noFill();
-  stroke(LINE_COLOR);
-  strokeWeight(1);
-  rect(x + 5, y + 5, w - 10, h - 10);
-
-  if (overGenerate) {
-    noStroke();
-    fill('#000000');
-    rect(x + 1, y + 64, w - 2, 38);
-  }
-
-  noStroke();
-  fill(SHIRT_COLOR);
-  rect(x + 1, y + 1, w - 2, 58);
-  textFont('brittisans');
-  textAlign(CENTER, CENTER);
-  textSize(40);
-  fill(LINE_COLOR);
-  text('VEIDENTITY', x + w / 2 + 2, y + 31 + 2);
-  fill('#ffffff');
-  text('VEIDENTITY', x + w / 2, y + 31);
-
-  textSize(25);
-  fill(overGenerate ? '#ffffff' : LINE_COLOR);
-  text('GENERATE CONSUMER IDENTITY', x + w / 2, y + 83);
-  stroke(overGenerate ? '#ffffff' : LINE_COLOR);
-  strokeWeight(1.5);
-  line(x + 1, y + 96, x + w - 1, y + 96);
-
-  noStroke();
-  textAlign(LEFT, CENTER);
-  textSize(24);
-  fill(SHIRT_COLOR);
-  text('Blood Cells', x + 28, y + 145);
-  text('Style', x + 228, y + 145);
-  textSize(22);
-  fill('#111111');
-  for (let i = 0; i < priceTagInfo.styles.length; i++) {
-    const rowY = y + 185 + i * 39;
-    text(priceTagInfo.percentAnimations[i].current, x + 34, rowY);
-    const style = priceTagInfo.styleAnimations[i].current;
-    textSize(Math.min(22, (w - 246) * 22 / textWidth(style)));
-    text(style, x + 228, rowY);
-    textSize(22);
-  }
-
-  fill(SHIRT_COLOR);
-  rect(x + 1, y + h - 50, w - 2, 49);
-  textAlign(LEFT, CENTER);
-  textSize(34);
-  fill('#ffffff');
-  text('Total:', x + 14, y + h - 25);
-  textAlign(RIGHT, CENTER);
-  text(`$ ${priceTagInfo.price.toLocaleString('en-US')}`, x + w - 14, y + h - 25);
-
-  noFill();
-  stroke(SHIRT_COLOR);
-  strokeWeight(2);
-  circle(leftAnchor, y + 18, 24);
-  circle(rightAnchor, y + 18, 24);
-  pop();
-
-  cursor(overGenerate ? 'pointer' : 'default');
-}
-
 // Draw one tile’s connecting lines onto the canvas context up to progress k.
+// Calculate a bounded displacement away from the pointer for one network point.
 function getVeinRepulsionOffset(x, y) {
   if (mouseX < DNA_AREA.x || mouseX > DNA_AREA.x + DNA_AREA.w
     || mouseY < DNA_AREA.y || mouseY > DNA_AREA.y + DNA_AREA.h) return { x: 0, y: 0 };
@@ -1521,6 +1526,7 @@ function getVeinRepulsionOffset(x, y) {
   return { x: (dx / distance) * strength, y: (dy / distance) * strength };
 }
 
+// Enable the repulsion effect only when the pointer is near a visible network element.
 function isPointerNearNetwork() {
   if (mouseX < DNA_AREA.x || mouseX > DNA_AREA.x + DNA_AREA.w
     || mouseY < DNA_AREA.y || mouseY > DNA_AREA.y + DNA_AREA.h) return false;
@@ -1533,6 +1539,7 @@ function isPointerNearNetwork() {
     mouseY - (tile.y + tile.size / 2)) <= radius);
 }
 
+// Draw all connecting veins for one tile, with the same pointer offset as the network.
 function drawLinks(ctx, s, k, repel = false) {
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
@@ -1549,6 +1556,7 @@ function drawLinks(ctx, s, k, repel = false) {
 }
 
 // Animate glowing particles along the veins to represent blood flow.
+// Advance and draw small glowing particles along completed vessels.
 function drawFlow(ctx, repel = false) {
   if (FLOW_COUNT <= 0 || veinList.length === 0) return;
   const dt = Math.min(50, deltaTime || 16);
@@ -1588,6 +1596,7 @@ function drawFlow(ctx, repel = false) {
 }
 
 // Draw one square tile and its image onto g (the main canvas or a p5.Graphics layer).
+// Draw a floating image tile, including its bubble/glow and any portrait color filter.
 function drawSq(g, s, scl, offset = { x: 0, y: 0 }) {
   const phase = s.x * 0.013 + s.y * 0.017;
   const time = millis() / 1000;
@@ -1608,14 +1617,19 @@ function drawSq(g, s, scl, offset = { x: 0, y: 0 }) {
 
   const ctx = g.drawingContext;
   ctx.save();
-  ctx.shadowColor = 'rgba(255, 255, 255, 0.95)';
+  const portraitEffect = s.portraitEffect;
+  ctx.shadowColor = portraitEffect?.glow || 'rgba(255, 255, 255, 0.95)';
   ctx.shadowBlur = Math.max(30, s.size * 0.75);
+  if (portraitEffect) {
+    ctx.filter = `hue-rotate(${portraitEffect.hue}deg) saturate(${portraitEffect.saturation}) contrast(${portraitEffect.contrast})`;
+  }
   drawImageInSquare(g, s.img, s.size);
   ctx.restore();
   g.pop();
 }
 
 // Bake a completed tile's connecting lines into the line buffer.
+// Cache a finished tile's links in the off-screen canvas and flow list.
 function bake(s) {
   const c = lineLayer.drawingContext;
   c.save();
@@ -1627,6 +1641,7 @@ function bake(s) {
 }
 
 // Draw the image inside the square from (0, 0) to (size, size), preserving its aspect ratio.
+// Fit one source image inside a square without stretching its proportions.
 function drawImageInSquare(g, img, size) {
   const box = size - IMG_PADDING * 2;
 
@@ -1644,6 +1659,7 @@ function drawImageInSquare(g, img, size) {
 }
 
 // Build an organic vein path between two tile centers.
+// Build a gently wavy connector and store cumulative path lengths for animation.
 function makePath(ax, ay, bx, by) {
   const dx = bx - ax;
   const dy = by - ay;
@@ -1674,6 +1690,7 @@ function makePath(ax, ay, bx, by) {
 }
 
 // Select an image: use SHIRT_SHARE as the probability of choosing a shirt; otherwise, choose a bag.
+// Pick the next artboard from a shuffled deck, using the configured deck probability.
 function nextImage() {
   const useShirt = shirtPool.length > 0 && (tuiPool.length === 0 || random() < SHIRT_SHARE);
   if (useShirt) {
@@ -1685,11 +1702,13 @@ function nextImage() {
 }
 
 // Generate a random tile size, biased towards smaller tiles by SIZE_POWER.
+// Choose a tile size with the configured bias toward smaller squares.
 function randomSize() {
   return Math.round(sizeMin + (sizeMax - sizeMin) * Math.pow(random(), SIZE_POWER));
 }
 
 // Insert an item into a list sorted by ascending distance d, keeping only the k smallest values.
+// Keep the k closest candidates sorted, inserting a new candidate without sorting everything.
 function pushBest(arr, item, k) {
   if (arr.length === k && item.d >= arr[k - 1].d) return;
   arr.push(item);
@@ -1702,6 +1721,7 @@ function pushBest(arr, item, k) {
 }
 
 // Add a tile at (x, y), using the top-left corner and the given size, then connect it to other tiles.
+// Create one tile, link it to nearby/older tiles, pick its image, and play its pop sound.
 function addSquare(x, y, size, born) {
   const cx = x + size / 2;
   const cy = y + size / 2;
@@ -1740,6 +1760,7 @@ function addSquare(x, y, size, born) {
     (item.kind === 'shirt' ? shirtDeck : tuiDeck).push(item);
     item = other;
   }
+  if (userPortraitImage) item = { ...item, img: userPortraitImage, kind: 'portrait' };
 
   const links = parents.map((pi) => {
     const p = squares[pi];
@@ -1756,12 +1777,36 @@ function addSquare(x, y, size, born) {
   playBubbleSound();
 }
 
+// Camera module entry point: replace active tile images with the captured circular portrait.
+window.replaceVeinCirclesWithPortrait = async (imageDataUrl) => {
+  if (!ready || !lineLayer) return false;
+  userPortraitImage = await loadImg(imageDataUrl);
+  const portraitLooks = [
+    { hue: 0, saturation: 2.2, contrast: 1.18, glow: 'rgba(255, 0, 186, 0.95)' },
+    { hue: 72, saturation: 2.5, contrast: 1.24, glow: 'rgba(171, 230, 15, 0.95)' },
+    { hue: 145, saturation: 2.1, contrast: 1.3, glow: 'rgba(0, 74, 255, 0.95)' },
+    { hue: 220, saturation: 2.8, contrast: 1.2, glow: 'rgba(117, 0, 255, 0.95)' },
+    { hue: 300, saturation: 2.4, contrast: 1.28, glow: 'rgba(255, 206, 0, 0.95)' },
+  ];
+  let portraitIndex = 0;
+  for (const square of squares) {
+    if (!square.dismissed) {
+      square.img = userPortraitImage;
+      square.portraitEffect = portraitLooks[portraitIndex % portraitLooks.length];
+      portraitIndex++;
+    }
+  }
+  return true;
+};
+
+// Add the next tile at its precomputed location and generation time.
 function spawnAuto(born) {
   const L = layout[autoSpawned];
   addSquare(L.x, L.y, L.size, born);
   autoSpawned++;
 }
 
+// Clear the old network/buffers and build a new randomized layout.
 function restart() {
   if (!ready) return;
   squares = [];
@@ -1771,7 +1816,6 @@ function restart() {
   autoSpawned = 0;
   settled = 0;
   lineLayer.clear();
-  sqLayer.clear();
   netLayer.clear();
   veinList = [];
   flows = [];
@@ -1785,7 +1829,24 @@ function restart() {
   startTime = millis();
 }
 
+// Route canvas clicks to buttons first, then to remove/add network tiles.
 function mousePressed() {
+  if (areMainpageControlsVisible()) {
+    const actionButton = MAINPAGE_ACTION_BUTTONS.find((button) => mouseX >= button.x
+      && mouseX <= button.x + button.w && mouseY >= button.y && mouseY <= button.y + button.h);
+    if (actionButton?.action === 'generate') {
+      beginMainpageGeneration();
+      return false;
+    }
+    if (actionButton?.action === 'identity') {
+      window.dispatchEvent(new Event('open-user-face-modal'));
+      return false;
+    }
+    if (actionButton?.action === 'save') {
+      openIdentitySavePanel();
+      return false;
+    }
+  }
   if (areMainpageControlsVisible() && mouseX >= MAINPAGE_BACK_BUTTON.x
     && mouseX <= MAINPAGE_BACK_BUTTON.x + MAINPAGE_BACK_BUTTON.w
     && mouseY >= MAINPAGE_BACK_BUTTON.y
@@ -1825,9 +1886,9 @@ function mousePressed() {
 }
 
 // Press the spacebar to clear everything and restart with a new layout.
+// G starts another generated arrangement; Space resets the current layout.
 function keyPressed() {
   if ((key === 'g' || key === 'G') && areMainpageControlsVisible()) {
-    unlockPopAudio();
     beginMainpageGeneration();
     return false;
   }

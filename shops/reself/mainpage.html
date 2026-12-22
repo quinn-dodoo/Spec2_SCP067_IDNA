@@ -3,18 +3,74 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vein Network</title>
+  <title>Generated Area</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/info-dialog.css">
   <link rel="stylesheet" href="https://use.typekit.net/ezk3pgz.css">
   <script src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
 </head>
 <body>
   <header id="mainpage-topbar" class="mainpage-topbar" aria-label="IDNA navigation">
-    <a class="mainpage-logo-link" href="https://quinn-dodoo.github.io/Spec2_SCP067_IDNA/landing/index.html" target="_blank" rel="noopener noreferrer" aria-label="Open the IDNA site">
-      <img src="assets/test-2/group-logo.png" alt="IDNA">
+    <a class="reception-logo-link" href="https://quinn-dodoo.github.io/Spec2_SCP067_IDNA/landing/index.html" target="_blank" rel="noopener noreferrer" aria-label="Open the IDNA site">
+      <img src="assets/test-2/logo-group.svg" alt="IDNA">
     </a>
-    <img class="mainpage-idna-buttons" src="assets/test-2/button-idna.png" alt="Menu, search, and information">
+    <div class="reception-actions">
+      <button class="topbar-icon-button site-info-trigger" type="button" aria-label="About this experience" aria-haspopup="dialog" aria-controls="site-info-dialog">
+        <img class="mainpage-info-button" src="assets/test-2/i-button.png" alt="">
+      </button>
+      <button class="topbar-icon-button mainpage-menu-button" type="button" aria-label="Menu" aria-haspopup="dialog" aria-controls="mainpage-menu" aria-expanded="false">
+        <img src="assets/test-2/hamburger-button.png" alt="">
+      </button>
+    </div>
   </header>
+  <div id="mainpage-menu" class="mainpage-menu reception-menu" hidden>
+    <section class="reception-menu-panel" role="dialog" aria-modal="true" aria-labelledby="mainpage-menu-title">
+      <h2 id="mainpage-menu-title" class="visually-hidden">Menu</h2>
+      <button id="mainpage-menu-back-street" class="reception-menu-option" type="button">Back to the street</button>
+      <button id="mainpage-menu-sound-toggle" class="reception-menu-option" type="button" aria-pressed="true">Sound on</button>
+      <button id="mainpage-menu-new-player" class="reception-menu-option" type="button">New player</button>
+    </section>
+  </div>
+  <canvas id="mainpage-marquee-canvas" width="1920" height="28" aria-hidden="true"></canvas>
+  <button id="mainpage-greeting-okay" class="mainpage-greeting-okay" type="button" hidden>Okay!</button>
+  <div id="identity-save-modal" class="identity-save-modal" hidden>
+    <form id="identity-save-form" class="identity-save-panel" aria-labelledby="identity-save-title">
+      <button id="identity-save-close" class="identity-save-close" type="button" aria-label="Close save panel">×</button>
+      <p class="identity-save-kicker">Add your name</p>
+      <h2 id="identity-save-title">Save your identity</h2>
+      <label for="identity-visitor-name">Visitor name</label>
+      <input id="identity-visitor-name" name="visitorName" type="text" maxlength="40" autocomplete="name" required placeholder="Your name">
+      <div class="identity-save-actions">
+        <button class="identity-save-cancel" id="identity-save-cancel" type="button">Cancel</button>
+        <button class="identity-save-submit" type="submit">Save to gallery</button>
+      </div>
+    </form>
+  </div>
+  <section class="user-face-modal" id="user-face-modal" aria-labelledby="user-face-title" aria-modal="true" role="dialog" hidden>
+    <div class="user-face-card">
+      <button class="user-face-close" id="user-face-close" type="button" aria-label="Close camera">×</button>
+      <div class="user-face-copy">
+        <p class="user-face-kicker">Make it yours</p>
+        <h1 id="user-face-title">Make the vein circles yours</h1>
+        <p class="user-face-status" id="user-face-status">Start the camera, capture your face, and replace every circle in the network with your portrait.</p>
+      </div>
+      <div class="user-face-stage" id="user-face-stage">
+        <video class="user-face-video" id="user-face-video" autoplay muted playsinline></video>
+        <canvas class="user-face-guide" id="user-face-guide" aria-hidden="true"></canvas>
+        <img class="user-face-result" id="user-face-result" alt="Your cropped face preview" hidden>
+        <div class="user-face-placeholder" id="user-face-placeholder">Your camera preview appears here</div>
+      </div>
+      <p class="user-face-privacy">Camera starts only when you choose. Face tracking and cropping happen in your browser; no photo is uploaded. MediaPipe may send usage metrics.</p>
+      <div class="user-face-controls">
+        <button class="user-face-button user-face-start" id="user-face-start" type="button">Start camera</button>
+        <button class="user-face-button user-face-capture" id="user-face-capture" type="button" disabled>Capture face</button>
+        <button class="user-face-button user-face-add" id="user-face-add" type="button" disabled>Replace all circles</button>
+      </div>
+    </div>
+  </section>
+  <script src="ui-sounds.js"></script>
+  <script src="info-dialog.js"></script>
   <script src="sketch.js"></script>
+  <script type="module" src="user-face.js"></script>
 </body>
 </html>
