@@ -55,16 +55,18 @@ function createReflection(room) {
     portrait.title="Enlarge your desire portrait";
     portrait.disabled=true;
     wishPrint.print(canvas,record,pledge);
-    canvas.toBlob(blob=>{
-      if(version!==revision)return;
-      imageUrl=blob?URL.createObjectURL(blob):canvas.toDataURL("image/png");
-      const image=zoom.querySelector("img");image.src=imageUrl;image.alt=alt;
-      portrait.disabled=false;
-      for(const link of downloads){
-        link.download="WISHIFY-"+record.wish.toUpperCase()+"-"+record.seed.toString(16).padStart(8,"0")+".png";
-        link.href=imageUrl;link.removeAttribute("aria-disabled");link.textContent="Save PNG";
-      }
-    },"image/png");
+    canvas.toBlob(blob=>publishPrint(blob,version,alt),"image/png");
+  }
+  // A newer print (version) replaces this one; otherwise enable the enlarged view and Save PNG.
+  function publishPrint(blob,version,alt){
+    if(version!==revision)return;
+    imageUrl=blob?URL.createObjectURL(blob):canvas.toDataURL("image/png");
+    const image=zoom.querySelector("img");image.src=imageUrl;image.alt=alt;
+    portrait.disabled=false;
+    for(const link of downloads){
+      link.download="WISHIFY-"+record.wish.toUpperCase()+"-"+record.seed.toString(16).padStart(8,"0")+".png";
+      link.href=imageUrl;link.removeAttribute("aria-disabled");link.textContent="Save PNG";
+    }
   }
   function showPortrait(on){
     ticket.hidden=on;portrait.hidden=!on;
@@ -84,28 +86,38 @@ function createReflection(room) {
     heading.textContent=title;
     story.textContent=description;
     question.textContent=prompt;question.hidden=!prompt;
-    buttons.replaceChildren(...choices.map(([label,fn],i)=>{
-      const b=node("button",label,"pill "+(i?"pill-violet":"pill-gloss"));
-      b.type="button";b.addEventListener("click",fn);return b;
-    }));
+    buttons.replaceChildren(...choices.map(choiceButton));
     back.hidden=!previous;back.onclick=previous||null;
     if(!page.hidden)heading.focus({preventScroll:true});
   }
+  function choiceButton([label,fn],i){
+    const b=node("button",label,"pill "+(i?"pill-violet":"pill-gloss"));
+    b.type="button";b.addEventListener("click",fn);return b;
+  }
   function receipt(){
-    const {blessings,upgrades,count,closed,duration,tookRefill,wish}=record;
+    const {blessings,tookRefill,wish}=record;
+    orderSummary();
+    serial.textContent="WISHIFY  /  "+wish.toUpperCase()+"  /  "+String(blessings).padStart(4,"0");
+    renderPrint();
+    start(1,"When will more be enough?",receiptStory(),"What kept you here?",[
+      ["The feeling",()=>turn(0)],[tookRefill?"The free offer":"Another wish",()=>turn(1)],["Curiosity",()=>turn(2)]
+    ]);
+  }
+  function orderSummary(){
+    const {blessings,upgrades,count,duration}=record;
     const summary=node("dl","","tally-lines");
     const rows=[["Your requests",2],["Added automatically",blessings-2],["Blessings produced",blessings],["Extra upgrades",upgrades],["Pop-ups shown",count],["Time in overload",Math.floor(duration/60)+":"+String(duration%60).padStart(2,"0")]];
     for(const [label,n] of rows)summary.append(node("dt",label),node("dd",n));
     paper.replaceChildren(node("h3","Order summary"),summary);
-    serial.textContent="WISHIFY  /  "+wish.toUpperCase()+"  /  "+String(blessings).padStart(4,"0");
+  }
+  // Tell the visitor what they did: hands or pointer, refill, extra blessings, closed pop-ups.
+  function receiptStory(){
+    const {blessings,closed,tookRefill,wish}=record;
     const gesture=record.tracks.slice(1).some(p=>p.length>1)?"Your hands shaped the petals on this receipt. ":record.tracks[0].length>1?"Your movements shaped the petals on this receipt. ":"";
     const invitation=tookRefill?"You said yes to one free refill.":"You came back for a second wish.";
     const result=" I added "+(blessings-2)+" more blessings without asking.";
     const feedback=closed?" You closed "+closed+(closed===1?" pop-up":" pop-ups")+" and triggered "+3*closed+" more.":"";
-    renderPrint();
-    start(1,"When will more be enough?",wishPrint.reflections[wish]+" "+gesture+invitation+result+feedback,"What kept you here?",[
-      ["The feeling",()=>turn(0)],[tookRefill?"The free offer":"Another wish",()=>turn(1)],["Curiosity",()=>turn(2)]
-    ]);
+    return wishPrint.reflections[wish]+" "+gesture+invitation+result+feedback;
   }
   function turn(index) {
     if(page.dataset.step==="3")renderPrint();
@@ -113,38 +125,42 @@ function createReflection(room) {
     reason=index;
     const {wish,tookRefill}=record;
     const [need,first,second]=wishes[wish];
+    hiddenCosts();
+    serial.textContent="WISHIFY  /  "+wish.toUpperCase()+"  /  REVERSE";
+    start(2,["Can you bottle that feeling?",tookRefill?"Who pays for “free”?":"What comes with “more”?","What did the offer hide?"][reason],
+      turnLead(need,tookRefill),"For "+need+", what could you try instead?",[[first,()=>keep(first)],[second,()=>keep(second)]],receipt);
+  }
+  // The back of the paper: one line per cost; tapping a line shows its source.
+  function hiddenCosts(){
     const labels=node("div","","cost-lines");
     const detail=node("p","","cost-detail");
     detail.setAttribute("aria-live","polite");
-    function explain(i){
-      layer=i;
-      Array.from(labels.children).forEach((b,j)=>b.setAttribute("aria-pressed",String(j===i)));
-      detail.textContent=costs[i][2];
-      const source=node("a",costs[i][3],"source");
-      source.href=costs[i][4];source.target="_blank";source.rel="noopener noreferrer";
-      detail.append(source);
-    }
+    const explain=i=>explainCost(labels,detail,i);
     for(const [i,[name,material]] of costs.entries()){
       const row=node("button","");row.type="button";
       row.append(node("span",name),node("strong",material));
       row.addEventListener("click",()=>explain(i));labels.append(row);
     }
     paper.replaceChildren(node("h3","Hidden costs"),node("p","Tap a line to follow a real bottle.","paper-tip"),labels,detail);
-    serial.textContent="WISHIFY  /  "+wish.toUpperCase()+"  /  REVERSE";
     explain(layer);
-    const lead=[
+  }
+  function explainCost(labels,detail,i){
+    layer=i;
+    Array.from(labels.children).forEach((b,j)=>b.setAttribute("aria-pressed",String(j===i)));
+    detail.textContent=costs[i][2];
+    const source=node("a",costs[i][3],"source");
+    source.href=costs[i][4];source.target="_blank";source.rel="noopener noreferrer";
+    detail.append(source);
+  }
+  function turnLead(need,tookRefill){
+    return [
       "You came for "+need+". I kept offering copies of the same bottle. Would another one give you what you came for?",
       tookRefill?"A zero on the price tag made it easy to say yes. The materials, packaging and delivery still had a cost.":"I made buying again easier than pausing. Each new bottle still needs materials, packaging and delivery.",
       "You wanted to see what would happen next. I turned that curiosity into an order. In a shop, you can explore without checking out."
     ][reason];
-    start(2,["Can you bottle that feeling?",tookRefill?"Who pays for “free”?":"What comes with “more”?","What did the offer hide?"][reason],
-      lead,"For "+need+", what could you try instead?",[[first,()=>keep(first)],[second,()=>keep(second)]],receipt);
   }
   function keep(action){
-    const [need,,,tile]=wishes[record.wish];
-    const icon=node("span","");wishEffects.setMotif(icon,tile);
-    icon.classList.add("paper-motif");icon.setAttribute("aria-hidden","true");
-    paper.replaceChildren(node("h3","A wish to keep"),icon,node("p","Next time I want "+need+", I’ll…","paper-plan"),node("strong",action,"paper-action"),node("span","NO PURCHASE NEEDED","free-stamp"));
+    promisePaper(action);
     serial.textContent="WISHIFY  /  "+record.wish.toUpperCase()+"  /  KEEP";
     start(3,"Before asking for more, ask yourself what you truly need.",
       "Every unnecessary purchase requires resources and can generate waste. Your portrait now carries your promise.",
@@ -154,6 +170,13 @@ function createReflection(room) {
     const goal=node("a","SDG 12.8");
     goal.href="https://sdgs.un.org/goals/goal12";goal.target="_blank";goal.rel="noopener noreferrer";
     page.querySelector(".chapter").replaceChildren("03 / 03     ",goal);
+  }
+  // The tear-off: the visitor's chosen action and a no-purchase stamp.
+  function promisePaper(action){
+    const [need,,,tile]=wishes[record.wish];
+    const icon=node("span","");wishEffects.setMotif(icon,tile);
+    icon.classList.add("paper-motif");icon.setAttribute("aria-hidden","true");
+    paper.replaceChildren(node("h3","A wish to keep"),icon,node("p","Next time I want "+need+", I’ll…","paper-plan"),node("strong",action,"paper-action"),node("span","NO PURCHASE NEEDED","free-stamp"));
   }
   return {
     show(details){record=details;reason=null;layer=0;page.hidden=false;receipt();},

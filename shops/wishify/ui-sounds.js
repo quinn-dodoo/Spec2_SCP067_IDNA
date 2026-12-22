@@ -16,27 +16,31 @@
 
   const unavailable = el => el.disabled || el.getAttribute("aria-disabled") === "true" || !!el.closest("[inert]");
 
-  document.addEventListener("pointerover", event => {
+  function onHover(event) {
     if (event.pointerType !== "mouse" || !mouse.matches) return;
     const el = event.target.closest?.(hoverable);
     if (!el || el.contains(event.relatedTarget) || el.matches(ownSound) || unavailable(el)) return;
     fx.ui("hover");
-  });
+  }
 
   // Runs after each button's own handler, so panel state is already updated.
-  document.addEventListener("click", event => {
+  function onClick(event) {
     const el = event.target.closest?.(pressable);
     if (!el || el.matches(ownSound)) return;
     if (el.id === "purchase") return fx.ui(document.querySelector("#entry")?.open ? "open" : "click");
     if (el.id === "close-info") return; // the guide's close event below covers it
-    if (unavailable(el)) return;
-    if (el.matches(closes)) return fx.ui("close");
-    if (el.matches(opens)) return fx.ui("open");
-    if (el.matches(toggles)) return fx.ui(el.getAttribute("aria-expanded") === "true" ? "open" : "close");
-    if (el.matches(confirms)) return fx.ui("confirm");
-    fx.ui("click");
-  });
+    if (!unavailable(el)) fx.ui(pressSound(el));
+  }
 
+  function pressSound(el) {
+    if (el.matches(closes)) return "close";
+    if (el.matches(opens)) return "open";
+    if (el.matches(toggles)) return el.getAttribute("aria-expanded") === "true" ? "open" : "close";
+    return el.matches(confirms) ? "confirm" : "click";
+  }
+
+  document.addEventListener("pointerover", onHover);
+  document.addEventListener("click", onClick);
   // Esc, the close button and a click outside all close the guide.
   document.querySelector("#wish-info")?.addEventListener("close", () => fx.ui("close"));
   // Leaving the claim panel with Esc goes back to the shop.

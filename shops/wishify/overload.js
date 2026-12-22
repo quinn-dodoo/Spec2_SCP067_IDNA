@@ -49,47 +49,56 @@ function createOverload(room,finish) {
   });
   function track(hands,time){
     if(!active||!camera)return;
-    // Match nearby palms and copy coordinates, since trackers reuse landmark objects.
-    const palms=hands.map(h=>({
-      x:h[9].x,y:h[9].y,
-      // A wrist can stay put while the fingers wave.
-      fx:(h[8].x+h[12].x+h[16].x)/3,fy:(h[8].y+h[12].y+h[16].y)/3
-    }));
-    const distance=p=>Math.min(...previous.map(q=>Math.max(
+    const palms=hands.map(palmOf);
+    const motion=palms.length?Math.max(...palms.map(palmMotion)):0;
+    if(motion>.032||palms.length!==previous.length)touch();
+    if(loweredBoth(palms,motion,time)||leftThroughBottom(hands,palms,time)){finish("lowered");return;}
+    if(time-lastSample>=145||palms.length!==previous.length){
+      lastSample=time;previous=palms;
+    }
+    if(preview)showHandState(palms);
+  }
+  // Copy coordinates, since trackers reuse landmark objects. A wrist can stay put while the fingers wave.
+  function palmOf(h){
+    return {x:h[9].x,y:h[9].y,fx:(h[8].x+h[12].x+h[16].x)/3,fy:(h[8].y+h[12].y+h[16].y)/3};
+  }
+  // Compare against the nearest earlier palm instead of MediaPipe's array order.
+  function palmMotion(p){
+    return Math.min(...previous.map(q=>Math.max(
       Math.hypot(p.x-q.x,p.y-q.y),.58*Math.hypot(p.fx-q.fx,p.fy-q.fy)
     )));
-    const motion=palms.length?Math.max(...palms.map(distance)):0;
-    const dt=time-lastSample;
-    if(motion>.032||palms.length!==previous.length){
-      touch();
-    }
-    // Both palms must settle low or leave through the bottom edge together.
+  }
+  // Both palms must settle low or leave through the bottom edge together.
+  function loweredBoth(palms,motion,time){
     const both=palms.length===2;
     const y=both?Math.min(...palms.map(p=>p.y)):0;
     if(both&&y<.66)raised=true;
-    const down=raised&&both&&y>=.775;
-    if(down&&motion<.036){
+    if(raised&&both&&y>=.775&&motion<.036){
       if(!lowAt)lowAt=time;
-      if(time-lowAt>=780){finish("lowered");return;}
-    }else lowAt=0;
-    if(both){
-      const central=palms.every(p=>p.x>.06&&p.x<.94);
-      const movingSideways=palms.some(p=>previous.length&&previous.every(q=>Math.abs(q.x-p.x)>.055));
-      if(raised&&central&&!movingSideways&&y>.77&&hands.every(h=>h[0].y>.91)) {
-        if(!edgeStarted)edgeStarted=time;
-        if(time-edgeStarted>=95)edgeAt=time;
-      }else edgeStarted=edgeAt=0;
-    }else if(palms.length&&(palms[0].y<.71||time-edgeAt>360))edgeStarted=edgeAt=0;
-    else if(!palms.length&&edgeAt&&time-edgeAt>700) {
-      finish("lowered");return;
+      return time-lowAt>=780;
     }
-    if(dt>=145||palms.length!==previous.length){
-      lastSample=time;previous=palms;
-    }
-    if(preview) {
-      const state=lowAt?"Both hands low":palms.length===0?"Show both hands":palms.length===1?"1 hand visible":"2 hands visible";
-      say(guide,state+"  ·  Wave to play, lower both to finish");
-    }
+    lowAt=0;
+    return false;
+  }
+  function leftThroughBottom(hands,palms,time){
+    if(palms.length===2)watchEdge(hands,palms,time);
+    else if(palms.length&&(palms[0].y<.71||time-edgeAt>360))edgeStarted=edgeAt=0;
+    else if(!palms.length&&edgeAt&&time-edgeAt>700)return true;
+    return false;
+  }
+  // Two low, central palms with wrists at the edge, not moving sideways, start the exit.
+  function watchEdge(hands,palms,time){
+    const y=Math.min(...palms.map(p=>p.y));
+    const central=palms.every(p=>p.x>.06&&p.x<.94);
+    const movingSideways=palms.some(p=>previous.length&&previous.every(q=>Math.abs(q.x-p.x)>.055));
+    if(raised&&central&&!movingSideways&&y>.77&&hands.every(h=>h[0].y>.91)) {
+      if(!edgeStarted)edgeStarted=time;
+      if(time-edgeStarted>=95)edgeAt=time;
+    }else edgeStarted=edgeAt=0;
+  }
+  function showHandState(palms){
+    const state=lowAt?"Both hands low":palms.length===0?"Show both hands":palms.length===1?"1 hand visible":"2 hands visible";
+    say(guide,state+"  ·  Wave to play, lower both to finish");
   }
   function disconnect(){
     camera=false;raised=false;previous=[];lastSample=lowAt=edgeAt=edgeStarted=0;

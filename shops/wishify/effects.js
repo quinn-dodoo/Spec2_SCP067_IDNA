@@ -46,25 +46,29 @@ const wishEffects = (() => {
     const layer = document.createElement("span");
     layer.className = "collage";
     layer.setAttribute("aria-hidden", "true");
-    const { pieces } = themes[name];
-    pieces.forEach((piece, i) => {
-      const [x, y, size, turn] = slots[i];
-      const item = scatter(layer, large ? x * 2.7 : x, large ? y * 1.53 : y,
-        large ? size * 2.12 : size, turn, i, i < 2 ? "emblem tease" : "emblem");
-      setMotif(item.firstChild, piece);
-    });
+    themes[name].pieces.forEach((piece, i) => emblem(layer, piece, i, large));
     // The glints sit outside the printed name.
-    for (let i = 0; i < 23; i++) {
-      const angle = 2 * Math.PI * (i + Math.random() * .55) / 23;
-      const radius = 6 + Math.random() * 6.2;
-      const x = Math.cos(angle) * radius * (large ? 3.5 : 1);
-      const y = (Math.sin(angle) * radius * .76 - 1.8) * (large ? 1.75 : 1);
-      const size = (.42 + Math.random() * 1.35) * (large ? 1.82 : 1);
-      const type = i % 3 === 0 ? "glint" : "fleck";
-      scatter(layer, x, y, size, Math.round(angle * 180 / Math.PI), i,
-        "dust " + type + (i % 6 === 0 ? " tease" : ""));
-    }
+    for (let i = 0; i < 23; i++) glint(layer, i, large);
     return layer;
+  }
+
+  function emblem(layer, piece, i, large) {
+    const [x, y, size, turn] = slots[i];
+    const item = scatter(layer, large ? x * 2.7 : x, large ? y * 1.53 : y,
+      large ? size * 2.12 : size, turn, i, i < 2 ? "emblem tease" : "emblem");
+    setMotif(item.firstChild, piece);
+  }
+
+  // One glint or fleck on a ring around the bottle, slightly random each visit.
+  function glint(layer, i, large) {
+    const angle = 2 * Math.PI * (i + Math.random() * .55) / 23;
+    const radius = 6 + Math.random() * 6.2;
+    const x = Math.cos(angle) * radius * (large ? 3.5 : 1);
+    const y = (Math.sin(angle) * radius * .76 - 1.8) * (large ? 1.75 : 1);
+    const size = (.42 + Math.random() * 1.35) * (large ? 1.82 : 1);
+    const type = i % 3 === 0 ? "glint" : "fleck";
+    scatter(layer, x, y, size, Math.round(angle * 180 / Math.PI), i,
+      "dust " + type + (i % 6 === 0 ? " tease" : ""));
   }
 
   // Per-wish WAVs were rendered from the original synth and play at 0.2.
@@ -184,6 +188,31 @@ const wishEffects = (() => {
     return cache.get(path);
   }
 
+  // Route a buffer through its own gain into the master bus.
+  function connect(ctx, buffer, level, options = {}) {
+    const node = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    node.buffer = buffer;
+    Object.assign(node, options);
+    gain.gain.value = level;
+    node.connect(gain).connect(master);
+    return { node, gain };
+  }
+
+  function loopOver(loop) {
+    return { loop: true, loopStart: loop.start, loopEnd: loop.end };
+  }
+
+  // Remember a playing source so silence() can stop it.
+  function track(node) {
+    live.add(node);
+    node.onended = () => live.delete(node);
+  }
+
+  function stopLater(node, ms) {
+    setTimeout(() => { try { node.stop(); } catch { /* It already ended. */ } }, ms);
+  }
+
   function play(path, volume, rate = 1, always = false) {
     if (!enabled && !always) return;
     const ctx = context();
@@ -192,15 +221,10 @@ const wishEffects = (() => {
     load(path).then(buffer => {
       // A sound that arrives late would no longer match the moment.
       if (!buffer || (!enabled && !always) || audio !== ctx || performance.now() - asked > 350) return;
-      const source = ctx.createBufferSource();
-      const gain = ctx.createGain();
-      source.buffer = buffer;
-      source.playbackRate.value = rate;
-      gain.gain.value = volume * (trims[path] ?? 1);
-      source.connect(gain).connect(master);
-      live.add(source);
-      source.onended = () => live.delete(source);
-      source.start();
+      const { node } = connect(ctx, buffer, volume * (trims[path] ?? 1));
+      node.playbackRate.value = rate;
+      track(node);
+      node.start();
     });
   }
 
@@ -253,38 +277,33 @@ const wishEffects = (() => {
     return musicLevel * musicDuck * (trims[musicFile] ?? 1);
   }
   function syncMusic(fade = 1.2) {
-    const want = musicWanted && enabled && !document.hidden && !!audio;
-    if (!want) {
-      if (musicSource && audio) {
-        const source = musicSource, gain = musicGain, span = musicLoop.end - musicLoop.start;
-        musicOffset = (musicOffset + audio.currentTime - musicStarted) % span;
-        gain.gain.cancelScheduledValues(audio.currentTime);
-        gain.gain.setTargetAtTime(0, audio.currentTime, fade / 4);
-        setTimeout(() => { try { source.stop(); } catch { /* It already ended. */ } }, fade * 1000 + 200);
-      }
-      musicSource = musicGain = null;
-      return;
-    }
-    if (musicSource) {
+    if (!(musicWanted && enabled && !document.hidden && !!audio)) return fadeOutMusic(fade);
+    if (!musicSource) return startMusic(audio);
+    musicGain.gain.cancelScheduledValues(audio.currentTime);
+    musicGain.gain.setTargetAtTime(musicTarget(), audio.currentTime, .35);
+  }
+
+  // Remember where the loop was, so the music resumes from the same bar.
+  function fadeOutMusic(fade) {
+    if (musicSource && audio) {
+      const span = musicLoop.end - musicLoop.start;
+      musicOffset = (musicOffset + audio.currentTime - musicStarted) % span;
       musicGain.gain.cancelScheduledValues(audio.currentTime);
-      musicGain.gain.setTargetAtTime(musicTarget(), audio.currentTime, .35);
-      return;
+      musicGain.gain.setTargetAtTime(0, audio.currentTime, fade / 4);
+      stopLater(musicSource, fade * 1000 + 200);
     }
-    const ctx = audio;
+    musicSource = musicGain = null;
+  }
+
+  function startMusic(ctx) {
     load(musicFile).then(buffer => {
       if (!buffer || musicSource || audio !== ctx || !(musicWanted && enabled && !document.hidden)) return;
-      const source = ctx.createBufferSource();
-      const gain = ctx.createGain();
-      source.buffer = buffer;
-      source.loop = true;
-      source.loopStart = musicLoop.start;
-      source.loopEnd = musicLoop.end;
+      const { node, gain } = connect(ctx, buffer, 0, loopOver(musicLoop));
       gain.gain.setValueAtTime(0, ctx.currentTime);
       gain.gain.linearRampToValueAtTime(musicTarget(), ctx.currentTime + .35);
-      source.connect(gain).connect(master);
-      source.start(0, musicLoop.start + musicOffset);
+      node.start(0, musicLoop.start + musicOffset);
       musicStarted = ctx.currentTime;
-      musicSource = source;
+      musicSource = node;
       musicGain = gain;
     });
   }
@@ -300,20 +319,19 @@ const wishEffects = (() => {
     const ctx = context();
     if (!ctx || !enabled) return;
     const asked = performance.now();
-    const ready = Promise.race([ctx.state === "running" ? Promise.resolve() : ctx.resume().catch(() => {}),
-      new Promise(done => setTimeout(done, 400))]);
-    Promise.all([load(windFile), ready]).then(([buffer]) => {
+    Promise.all([load(windFile), soundAllowed(ctx)]).then(([buffer]) => {
       const late = (performance.now() - asked) / 1000;
       if (!buffer || !enabled || audio !== ctx || ctx.state !== "running" || late > 1.5) return;
-      const source = ctx.createBufferSource();
-      const gain = ctx.createGain();
-      source.buffer = buffer;
-      gain.gain.value = windLevel;
-      source.connect(gain).connect(master);
-      live.add(source);
-      source.onended = () => live.delete(source);
-      source.start(0, late);
+      const { node } = connect(ctx, buffer, windLevel);
+      track(node);
+      node.start(0, late);
     });
+  }
+
+  // Settles once the context runs, or after 400 ms if the browser still blocks sound.
+  function soundAllowed(ctx) {
+    const resumed = ctx.state === "running" ? Promise.resolve() : ctx.resume().catch(() => {});
+    return Promise.race([resumed, new Promise(done => setTimeout(done, 400))]);
   }
 
   // Fetch music and wind on load; the music starts as soon as sound is allowed.
@@ -330,35 +348,31 @@ const wishEffects = (() => {
     voiceWanted = on && enabled;
     const duck = voiceWanted ? .62 : 1;
     if (duck !== musicDuck) { musicDuck = duck; if (musicSource) syncMusic(); }
-    if (!voiceWanted) {
-      if (voiceSource && audio) {
-        const source = voiceSource, gain = voiceGain;
-        gain.gain.setTargetAtTime(0, audio.currentTime, .04);
-        setTimeout(() => { try { source.stop(); } catch { /* It already ended. */ } }, 250);
-      }
-      voiceSource = voiceGain = null;
-      return;
-    }
+    if (!voiceWanted) return stopVoice();
     if (voiceSource) return;
     const ctx = context();
-    if (!ctx) return;
+    if (ctx) startVoice(ctx);
+  }
+
+  function stopVoice() {
+    if (voiceSource && audio) {
+      voiceGain.gain.setTargetAtTime(0, audio.currentTime, .04);
+      stopLater(voiceSource, 250);
+    }
+    voiceSource = voiceGain = null;
+  }
+
+  // The file fades in and out; the loop runs on the seamless body between.
+  function startVoice(ctx) {
     load(voiceFile).then(buffer => {
       if (!buffer || !voiceWanted || voiceSource || audio !== ctx) return;
-      const source = ctx.createBufferSource();
-      const gain = ctx.createGain();
-      source.buffer = buffer;
-      source.loop = true;
-      // The file fades in and out; the loop runs on the seamless body between.
-      source.loopStart = voiceLoop.start;
-      source.loopEnd = voiceLoop.end;
+      const { node, gain } = connect(ctx, buffer, 0, loopOver(voiceLoop));
       gain.gain.setValueAtTime(0, ctx.currentTime);
       gain.gain.linearRampToValueAtTime(voiceLevel * (trims[voiceFile] ?? 1), ctx.currentTime + .06);
-      source.connect(gain).connect(master);
-      live.add(source);
-      source.onended = () => live.delete(source);
+      track(node);
       // Start somewhere new each time so short lines don't repeat one syllable.
-      source.start(0, voiceLoop.start + Math.random() * (voiceLoop.end - voiceLoop.start));
-      voiceSource = source;
+      node.start(0, voiceLoop.start + Math.random() * (voiceLoop.end - voiceLoop.start));
+      voiceSource = node;
       voiceGain = gain;
     });
   }

@@ -20,7 +20,7 @@ The game plays each file at the level it was mixed at before normalising: `effec
 
 ## Interface sounds and background music
 
-These were made from code for WISHIFY: [`source/make_ui_and_music.py`](source/make_ui_and_music.py) renders every one of them (`python3 make_ui_and_music.py ..` from `source/`, with numpy, scipy and soundfile). The script writes the raw render to `raw/` and the edited file here, using the same steps as below.
+These were made from code for WISHIFY with a Python synthesis script (numpy, scipy and soundfile). It wrote each raw render to `raw/` and each edited file here, using the same steps as below.
 
 | Sound | Where it plays |
 | --- | --- |

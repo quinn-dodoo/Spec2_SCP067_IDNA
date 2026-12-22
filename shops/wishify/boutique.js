@@ -132,22 +132,39 @@ function messageFor(lines, pace) {
     const row = document.createElement("span");
     row.append(line);
     nodes.push(row);
-    const text = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
-    while (text.nextNode()) {
-      const node = text.currentNode;
-      for (const char of node.data) {
-        letters.push({ node, row, char, at });
-        at += pace + (/[!?…\.]/.test(char) ? 85 : char === "," ? 45 : 0);
-      }
-      node.data = "";
-    }
+    at = queueLetters(row, letters, at, pace);
   }
   return { nodes, letters, index: 0, elapsed: 0 };
+}
+
+// Empty each text node of a row and queue its letters with typing times.
+function queueLetters(row, letters, at, pace) {
+  const text = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+  while (text.nextNode()) {
+    const node = text.currentNode;
+    for (const char of node.data) {
+      letters.push({ node, row, char, at });
+      at += pace + (/[!?…\.]/.test(char) ? 85 : char === "," ? 45 : 0);
+    }
+    node.data = "";
+  }
+  return at;
 }
 
 function typeNext(now, instant = false) {
   const message = activeMessage;
   message.elapsed = now - message.started;
+  writeDueLetters(message, instant);
+  if (message.index < message.letters.length) {
+    typingFrame = requestAnimationFrame(typeNext);
+    return;
+  }
+  typingFrame = 0;
+  finishMessage(message, instant);
+}
+
+// Append every letter whose time has come, moving the cursor between rows.
+function writeDueLetters(message, instant) {
   while (message.index < message.letters.length) {
     const { node, row, char, at } = message.letters[message.index];
     if (!instant && !motionPreference.matches && at > message.elapsed) break;
@@ -159,11 +176,10 @@ function typeNext(now, instant = false) {
     node.appendData(char);
     message.index++;
   }
-  if (message.index < message.letters.length) {
-    typingFrame = requestAnimationFrame(typeNext);
-    return;
-  }
-  typingFrame = 0;
+}
+
+// The message is complete: stop the voice and show any replies.
+function finishMessage(message, instant) {
   wishEffects.voice(false);
   const moveFocus = document.activeElement === showFullText;
   showFullText.hidden = true;
@@ -172,9 +188,7 @@ function typeNext(now, instant = false) {
   if (message !== conversation) return;
   replies.classList.toggle("instant", instant);
   replies.hidden = false;
-  if (moveFocus) {
-    replies.firstElementChild?.focus({ preventScroll: true });
-  }
+  if (moveFocus) replies.firstElementChild?.focus({ preventScroll: true });
 }
 
 // Covers the bubble only while typing, so this click never counts as a reply.
@@ -220,21 +234,23 @@ function ask(lines, options, recommendation = null) {
   suggested?.button.classList.add("is-suggested");
   conversation = messageFor(lines, 23);
   replies.hidden = true;
-  replies.replaceChildren(...options.map(([label, respond]) => {
-    const answer = print(label, "button", "pill pill-violet");
-    answer.type = "button";
-    answer.addEventListener("click", event => {
-      if (replies.hidden || pressed || locked || scene.inert) return;
-      respond();
-      // Keep keyboard focus in the conversation.
-      if (event.detail === 0 && !answer.isConnected) {
-        if (replies.hidden) showFullText.focus({ preventScroll: true });
-        else replies.firstElementChild?.focus({ preventScroll: true });
-      }
-    });
-    return answer;
-  }));
+  replies.replaceChildren(...options.map(([label, respond]) => replyButton(label, respond)));
   resumeConversation();
+}
+
+function replyButton(label, respond) {
+  const answer = print(label, "button", "pill pill-violet");
+  answer.type = "button";
+  answer.addEventListener("click", event => {
+    if (replies.hidden || pressed || locked || scene.inert) return;
+    respond();
+    // Keep keyboard focus in the conversation.
+    if (event.detail === 0 && !answer.isConnected) {
+      if (replies.hidden) showFullText.focus({ preventScroll: true });
+      else replies.firstElementChild?.focus({ preventScroll: true });
+    }
+  });
+  return answer;
 }
 
 const paths = {
@@ -329,21 +345,20 @@ function describe(wish) {
 }
 
 function checkIn(wish) {
-  const options = [[wish.reactions[0], () => keepWish(wish)],
-    [wish.reactions[1], () => ask([wish.alternative, "I’ll keep " + titleOf(wish) + " selected until you try something else."],
-      [["Show me", () => recommend(wish.next)], ["Help me choose", greet], ["I’ll pass", declineWish]])]];
+  const options = [[wish.reactions[0], () => keepWish(wish)], [wish.reactions[1], () => offerAlternative(wish)]];
   if (previousSample) {
     const last = previousSample;
-    options.push(["I prefer " + last.name, () => {
-      previousSample = wish;
-      select(last);
-      keepWish(last);
-    }]);
+    options.push(["I prefer " + last.name, () => { previousSample = wish; select(last); keepWish(last); }]);
   }
   options.push(["I’m not sure", () => ask(["Take your time. What part of that feeling would you want to keep?",
     "You can try another wish, or leave this one here. There’s no rush."],
     [["Keep " + wish.name, () => keepWish(wish)], ["Help me choose", greet], ["I’ll pass", declineWish]])]);
   ask([wish.question, "I’ve set " + titleOf(wish) + " aside. We can talk, or you can click to claim it."], options);
+}
+
+function offerAlternative(wish) {
+  ask([wish.alternative, "I’ll keep " + titleOf(wish) + " selected until you try something else."],
+    [["Show me", () => recommend(wish.next)], ["Help me choose", greet], ["I’ll pass", declineWish]]);
 }
 
 function keepWish(wish) {
@@ -443,18 +458,28 @@ function release(input, cancelled = false) {
   hover = null;
   wish.button.classList.remove("is-hot", "is-holding", "is-full");
   react(null);
-  if (done) {
-    checkIn(wish);
-  } else if (cancelled) {
-    resumeConversation();
-  } else {
-    ask([titleOf(wish) + " caught your eye? " + wish.pitch,
-      "Hold the bottle for a second to see it spray, then let go."],
-      [["Tell me more", () => recommend(wish.id)], ["Help me choose", greet]], wish);
-  }
+  if (done) checkIn(wish);
+  else if (cancelled) resumeConversation();
+  else invite(wish);
+}
+
+// A short press only previews; suggest holding the bottle instead.
+function invite(wish) {
+  ask([titleOf(wish) + " caught your eye? " + wish.pitch,
+    "Hold the bottle for a second to see it spray, then let go."],
+    [["Tell me more", () => recommend(wish.id)], ["Help me choose", greet]], wish);
 }
 
 const perfumeButtons = wishes.map((wish, i) => {
+  const button = bottleButton(wish, i);
+  $(i < 4 ? ".perfume-grid-top" : ".perfume-grid-bottom").append(button);
+  bindBottlePointer(button, wish);
+  bindBottleKeys(button, wish);
+  return button;
+});
+
+// Build one bottle: its label, meter, collage and spray nozzle.
+function bottleButton(wish, i) {
   const button = document.createElement("button");
   button.className = "perfume";
   button.type = "button";
@@ -462,15 +487,23 @@ const perfumeButtons = wishes.map((wish, i) => {
   button.setAttribute("aria-pressed", "false");
   button.style.setProperty("--arrival-index", i);
   wishEffects.paint(button, keyOf(wish));
-  const vial = print("", "span", "vial");
-  const label = print(titleOf(wish), "span", "perfume-label");
-  label.append(print("", "span", "meter"));
-  vial.append(artFor(wish), label);
+  const vial = vialFor(wish);
   button.append(wishEffects.collage(keyOf(wish)), vial);
   wish.button = button;
   wish.nozzle = vial.querySelector(".nozzle");
   wishSpray.register(wish, vial.querySelector("img"));
-  $(i < 4 ? ".perfume-grid-top" : ".perfume-grid-bottom").append(button);
+  return button;
+}
+
+function vialFor(wish) {
+  const vial = print("", "span", "vial");
+  const label = print(titleOf(wish), "span", "perfume-label");
+  label.append(print("", "span", "meter"));
+  vial.append(artFor(wish), label);
+  return vial;
+}
+
+function bindBottlePointer(button, wish) {
   button.addEventListener("pointerenter", event => {
     if (event.isPrimary && event.pointerType !== "touch") preview(wish, event);
   });
@@ -482,9 +515,12 @@ const perfumeButtons = wishes.map((wish, i) => {
     wishSpray.follow(event.clientX, event.clientY);
   });
   button.addEventListener("pointerup", event => release(event.pointerId));
-  button.addEventListener("pointercancel", event => release(event.pointerId, true));
-  button.addEventListener("lostpointercapture", event => release(event.pointerId, true));
+  for (const type of ["pointercancel", "lostpointercapture"]) button.addEventListener(type, event => release(event.pointerId, true));
   button.addEventListener("contextmenu", event => event.preventDefault());
+}
+
+// Space or Enter holds a bottle from the keyboard; focus previews it.
+function bindBottleKeys(button, wish) {
   button.addEventListener("focus", () => { if (button.matches(":focus-visible")) preview(wish); });
   button.addEventListener("blur", () => {
     if (pressed?.wish === wish && typeof pressed.input === "string") release(pressed.input, true);
@@ -496,8 +532,7 @@ const perfumeButtons = wishes.map((wish, i) => {
     if (!event.repeat) hold(wish, event.key);
   });
   button.addEventListener("keyup", event => release(event.key));
-  return button;
-});
+}
 
 wishSpray.place(scene);
 
@@ -595,12 +630,7 @@ for (const id of ["#browse"]) {
 
 purchase.addEventListener("click", () => {
   if (locked || pressed) return;
-  if (!selected) {
-    ask(["Let’s find a wish you like first. Hold a bottle for a second, then let go.",
-      "The Purchase button will light up. It’s part of the game and costs nothing."],
-      [["Help me choose", greet], ["How to play", explain]]);
-    return;
-  }
+  if (!selected) return askToChooseFirst();
   const wish = selected;
   locked = true;
   showPanel(null);
@@ -609,6 +639,12 @@ purchase.addEventListener("click", () => {
     purchase.focus({ preventScroll:true });
   });
 });
+
+function askToChooseFirst() {
+  ask(["Let’s find a wish you like first. Hold a bottle for a second, then let go.",
+    "The Purchase button will light up. It’s part of the game and costs nothing."],
+    [["Help me choose", greet], ["How to play", explain]]);
+}
 
 function enterTemple(wish,preview=false) {
   wishSpray.hideDesires();
@@ -620,27 +656,34 @@ function enterTemple(wish,preview=false) {
   wishEffects.music(false);
   say("Come on in. Let’s see where " + titleOf(wish) + " takes you.");
   for (const el of scene.querySelectorAll(":scope > .brand, .top-controls, .perfume-grid, .purchase, .popover")) el.inert = true;
-  if(!preview) {
-    try { sessionStorage.setItem("selectedWish", wish.id); } catch { /* Private browsing can disable storage. */ }
-    window.dispatchEvent(new CustomEvent("wishify:purchase", { detail: { wish: wish.id } }));
-  }
+  if (!preview) recordPurchase(wish);
   $(".speech").inert = true;
-  ritual.transition(() => {
-    wishEffects.paint(experience, wish.id);
-    experience.setAttribute("aria-label", titleOf(wish) + " wish ritual");
-    experience.hidden = false;
-    prayer.enter(wish.id);
-  }, prayer.arrived).catch(error => {
-    console.error("Ritual artwork failed to load", error);
-    prayer.exit();
-    $("#claim-rain").hidden = true;
-    experience.hidden = true;
-    for (const el of scene.querySelectorAll("[inert]")) el.inert = false;
-    wish.button.classList.remove("is-locked");
-    locked = false;
-    react(null);
-    say("I couldn’t open the temple. Please reload to try again.");
-  });
+  ritual.transition(() => openTemple(wish), prayer.arrived).catch(error => templeFailed(wish, error));
+}
+
+function recordPurchase(wish) {
+  try { sessionStorage.setItem("selectedWish", wish.id); } catch { /* Private browsing can disable storage. */ }
+  window.dispatchEvent(new CustomEvent("wishify:purchase", { detail: { wish: wish.id } }));
+}
+
+function openTemple(wish) {
+  wishEffects.paint(experience, wish.id);
+  experience.setAttribute("aria-label", titleOf(wish) + " wish ritual");
+  experience.hidden = false;
+  prayer.enter(wish.id);
+}
+
+// The temple art could not load: give the shop back to the visitor.
+function templeFailed(wish, error) {
+  console.error("Ritual artwork failed to load", error);
+  prayer.exit();
+  $("#claim-rain").hidden = true;
+  experience.hidden = true;
+  for (const el of scene.querySelectorAll("[inert]")) el.inert = false;
+  wish.button.classList.remove("is-locked");
+  locked = false;
+  react(null);
+  say("I couldn’t open the temple. Please reload to try again.");
 }
 
 function newPlayer() {
@@ -656,6 +699,11 @@ function backToShop() {
   if(outcome==="lesson"){wishSpray.resetDesires();desire.reset();}
   experience.hidden = true;
   const previous = selected;
+  reopenShop(previous);
+  welcomeBack(outcome, previous);
+}
+
+function reopenShop(previous) {
   previous.button.classList.remove("is-locked");
   for (const el of scene.querySelectorAll("[inert]")) el.inert = false;
   locked = false;
@@ -665,6 +713,10 @@ function backToShop() {
   filterWishes();
   $("#menu-toggle").focus({ preventScroll: true });
   previousSample = null;
+}
+
+// What the shopkeeper says depends on how the ritual ended.
+function welcomeBack(outcome, previous) {
   if (outcome === "granted") {
     ask(["Want more???", "You got " + titleOf(previous) + ". I could open another bottle for you…"], [
       ["One more wish", greet], ["I have enough", enough], ["New player", newPlayer]
@@ -767,47 +819,47 @@ motionPreference.addEventListener("change", ({ matches }) => {
 });
 
 function prepareEntrance() {
-  const root = document.documentElement;
   const entrance = document.getElementById("shop-entrance");
   if (getComputedStyle(entrance).display === "none") {
-    delete root.dataset.intro;
+    delete document.documentElement.dataset.intro;
     greet(true);
     return;
   }
-
-  const listening = new AbortController();
-  const { signal } = listening;
+  const intro = { entrance, listening: new AbortController() };
   scene.inert = true;
+  listenForSkip(intro);
+  const begin = () => startIntro(intro);
+  if (document.readyState === "complete") begin();
+  else window.addEventListener("load", begin, { once: true, signal: intro.listening.signal });
+}
 
-  function finish() {
-    if (signal.aborted) return;
-    const returnFocus = entrance.contains(document.activeElement);
-    listening.abort();
-    delete root.dataset.intro;
-    scene.inert = false;
-    greet(true);
-    if (returnFocus) document.getElementById("menu-toggle").focus({ preventScroll: true });
-  }
+// A click, Esc or a switch to reduced motion skips the opening.
+function listenForSkip(intro) {
+  const finish = () => finishIntro(intro);
+  const { signal } = intro.listening;
+  intro.entrance.addEventListener("click", finish, { signal });
+  document.addEventListener("keydown", event => { if (event.key === "Escape") finish(); }, { signal });
+  motionPreference.addEventListener("change", ({ matches }) => { if (matches) finish(); }, { signal });
+}
 
-  function start() {
-    root.dataset.intro = "playing";
-    wishEffects.intro();
-    const finalBottle = perfumeButtons.at(-1);
-    const animation = finalBottle.getAnimations().find(({ animationName }) => animationName === "perfume-pop");
-    if (animation) animation.finished.then(finish, finish);
-    else finish();
-  }
+// Clouds part and the bottles pop in; the intro ends with the last bottle.
+function startIntro(intro) {
+  document.documentElement.dataset.intro = "playing";
+  wishEffects.intro();
+  const finalBottle = perfumeButtons.at(-1);
+  const animation = finalBottle.getAnimations().find(({ animationName }) => animationName === "perfume-pop");
+  if (animation) animation.finished.then(() => finishIntro(intro), () => finishIntro(intro));
+  else finishIntro(intro);
+}
 
-  entrance.addEventListener("click", finish, { signal });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") finish();
-  }, { signal });
-  motionPreference.addEventListener("change", ({ matches }) => {
-    if (matches) finish();
-  }, { signal });
-
-  if (document.readyState === "complete") start();
-  else window.addEventListener("load", start, { once: true, signal });
+function finishIntro(intro) {
+  if (intro.listening.signal.aborted) return;
+  const returnFocus = intro.entrance.contains(document.activeElement);
+  intro.listening.abort();
+  delete document.documentElement.dataset.intro;
+  scene.inert = false;
+  greet(true);
+  if (returnFocus) document.getElementById("menu-toggle").focus({ preventScroll: true });
 }
 
 if(location.hash==="#test-overload"||new URLSearchParams(location.search).get("test")==="overload"){

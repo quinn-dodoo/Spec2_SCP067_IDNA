@@ -146,33 +146,35 @@ const prayer = (() => {
     if (!["idle","casting","granted","production"].includes(state)) return;
     const points = hands.map(hand => ({x:(1-hand[9].x)*1404, y:hand[9].y*790}));
     ritual.hands(points);
-    if(state==="granted"){
-      // Rearm only after the hands part and join again.
-      if(hands.length!==2||!joined(hands[0],hands[1])){
-        if(!separated)separated=time;
-        if(time-separated>320)refillReady=true;
-        palmStart=0;
-      }else if(refillReady){
-        if(!palmStart)palmStart=time;
-        if(time-palmStart>520){palmStart=0;refillReady=false;double.click();}
-      }else separated=0;
-      return;
-    }
+    if(state==="granted")return trackRefill(hands,time);
     if(state==="production"){play.track(hands,time);return;}
     if (state !== "idle" || input !== null) return;
-    if (hands.length === 2 && joined(hands[0], hands[1])) {
-      if (!joinedAt) joinedAt = time;
-      const amount = (time-joinedAt)/420;
-      ritual.load(Math.min(amount,1));
-      if (amount >= 1) cast();
-      else tell("Hold that pose…");
-      return;
-    }
+    if (hands.length === 2 && joined(hands[0], hands[1])) return holdPrayer(time);
     joinedAt = 0;
     ritual.load(0);
     wishSpray.trail(wish, points, time);
     tell(hands.length === 2 ? "Palms together, fingertips pointing up." :
       hands.length ? "One hand found. Bring your other hand into view." : "Show both hands in front of the camera.");
+  }
+
+  // Rearm only after the hands part and join again.
+  function trackRefill(hands, time) {
+    if(hands.length!==2||!joined(hands[0],hands[1])){
+      if(!separated)separated=time;
+      if(time-separated>320)refillReady=true;
+      palmStart=0;
+    }else if(refillReady){
+      if(!palmStart)palmStart=time;
+      if(time-palmStart>520){palmStart=0;refillReady=false;double.click();}
+    }else separated=0;
+  }
+  // Joined palms charge the ring for 420 ms, then the wish is cast.
+  function holdPrayer(time) {
+    if (!joinedAt) joinedAt = time;
+    const amount = (time-joinedAt)/420;
+    ritual.load(Math.min(amount,1));
+    if (amount >= 1) cast();
+    else tell("Hold that pose…");
   }
 
   function loop(time) {
@@ -196,21 +198,21 @@ const prayer = (() => {
     cancelAnimationFrame(frame);
     ritual.clearTracking();
     if (input === null) ritual.load(0);
-    stream?.getTracks().forEach(track => track.stop());
-    stream = null;
-    video.srcObject = null;
-    handModel?.close();
-    handModel = null;
+    releaseCamera();
     if(state==="production"){play.disconnect();updateGuide();message="";}
     joinedAt = lastFrame = 0;
     previousTime = -1;
     camera.setAttribute("aria-pressed", "false");
     camera.textContent = "Use camera";
-    if (state === "setup") {
-      enable.disabled = false;
-      enable.textContent = "Try camera again";
-    }
+    if (state === "setup") { enable.disabled = false; enable.textContent = "Try camera again"; }
     tell(message);
+  }
+  function releaseCamera() {
+    stream?.getTracks().forEach(track => track.stop());
+    stream = null;
+    video.srcObject = null;
+    handModel?.close();
+    handModel = null;
   }
 
   camera.addEventListener("click", () => {
@@ -219,46 +221,52 @@ const prayer = (() => {
     startCamera();
   });
 
+  // Each attempt gets a generation number; a newer attempt or a stop makes older ones give up.
   async function startCamera() {
-    if (!navigator.mediaDevices?.getUserMedia) {
-      stopCamera("Camera unavailable here. You can still use the golden orb.");
-      return;
-    }
+    if (!navigator.mediaDevices?.getUserMedia) return stopCamera("Camera unavailable here. You can still use the golden orb.");
     const request = ++generation;
-    camera.setAttribute("aria-pressed", "true");
-    camera.textContent = "Cancel";
+    camera.setAttribute("aria-pressed", "true"); camera.textContent = "Cancel";
     tell("Allow camera access for hand tracking. Video stays on your device.");
     try {
-      const media = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false
-      });
-      if (request !== generation) { media.getTracks().forEach(track => track.stop()); return; }
-      stream = media;
-      stream.getVideoTracks()[0].addEventListener("ended", () => {
-        if (request === generation) stopCamera();
-      });
-      video.srcObject = stream;
-      await video.play();
-      if (request !== generation) return;
-      tell("Getting ready to read your hands…");
-      const { HandLandmarker, FilesetResolver } = await import("./assets/vision/vision_bundle.mjs");
-      const files = await FilesetResolver.forVisionTasks(new URL("assets/vision", document.baseURI).href);
-      if (request !== generation) return;
-      const model = await HandLandmarker.createFromOptions(files, {
-        baseOptions: { modelAssetPath: "assets/vision/hand_landmarker.task", delegate: "CPU" },
-        runningMode: "VIDEO", numHands: 2, minHandDetectionConfidence: .46,
-        minHandPresenceConfidence: .45, minTrackingConfidence: .48
-      });
-      if (request !== generation) { model.close(); return; }
+      if (!(await openStream(request))) return;
+      const model = await loadHandModel(request);
+      if (!model) return;
       handModel = model;
       camera.textContent = "Stop camera";
       if (state === "setup") leaveSetup(true);
       else frame = requestAnimationFrame(loop);
-    } catch (error) {
-      if (request !== generation) return;
-      const reason = error.name === "NotAllowedError" ? "Camera access is off." : "Camera or hand tracking unavailable.";
-      stopCamera(reason + (state === "setup" ? " Try again or use the orb instead." : " Hold the gold orb to pray."));
-    }
+    } catch (error) { cameraFailed(request, error); }
+  }
+  async function openStream(request) {
+    const media = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false
+    });
+    if (request !== generation) { media.getTracks().forEach(track => track.stop()); return false; }
+    stream = media;
+    stream.getVideoTracks()[0].addEventListener("ended", () => { if (request === generation) stopCamera(); });
+    video.srcObject = stream;
+    await video.play();
+    if (request !== generation) return false;
+    tell("Getting ready to read your hands…");
+    return true;
+  }
+  // MediaPipe hand tracking runs locally from assets/vision.
+  async function loadHandModel(request) {
+    const { HandLandmarker, FilesetResolver } = await import("./assets/vision/vision_bundle.mjs");
+    const files = await FilesetResolver.forVisionTasks(new URL("assets/vision", document.baseURI).href);
+    if (request !== generation) return null;
+    const model = await HandLandmarker.createFromOptions(files, {
+      baseOptions: { modelAssetPath: "assets/vision/hand_landmarker.task", delegate: "CPU" },
+      runningMode: "VIDEO", numHands: 2, minHandDetectionConfidence: .46,
+      minHandPresenceConfidence: .45, minTrackingConfidence: .48
+    });
+    if (request !== generation) { model.close(); return null; }
+    return model;
+  }
+  function cameraFailed(request, error) {
+    if (request !== generation) return;
+    const reason = error.name === "NotAllowedError" ? "Camera access is off." : "Camera or hand tracking unavailable.";
+    stopCamera(reason + (state === "setup" ? " Try again or use the orb instead." : " Hold the gold orb to pray."));
   }
 
 
@@ -385,6 +393,14 @@ const prayer = (() => {
     result.querySelector(".verdict").textContent = "Congratulations! Your wish came true.";
     const titleNode = result.querySelector("h1");
     titleNode.textContent = title();
+    offerRefill();
+    result.querySelector(".takeaway").textContent = handModel ?
+      "Open your hands, then join them once more. The factory does the rest." : "One free refill starts the whole factory.";
+    result.hidden = false;
+    titleNode.focus({ preventScroll:true });
+  }
+  // The rush of the granted wish fades after 2.65 s into the shopkeeper's offer.
+  function offerRefill() {
     const meaning=result.querySelector(".meaning");
     const [rush,offer]=invitations[wish];
     const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -395,10 +411,6 @@ const prayer = (() => {
       result.classList.add("faded");
       meaning.textContent=offer;
     },2650);
-    result.querySelector(".takeaway").textContent = handModel ?
-      "Open your hands, then join them once more. The factory does the rest." : "One free refill starts the whole factory.";
-    result.hidden = false;
-    titleNode.focus({ preventScroll:true });
   }
   function pause() {
     if (!state || state === "lesson") return;
@@ -439,10 +451,7 @@ const prayer = (() => {
     clearTimeout(offerTimer);
     const outcome = state==="receipt"?"lesson":state;
     if(preview){granted=null;preview=false;}
-    stopCues();
-    cancelPress();
-    stopCamera();
-    stopFactory();
+    stopCues();cancelPress();stopCamera();stopFactory();
     if(state==="production")wishEffects.silence();
     ritual.exit();
     reflection.hide();

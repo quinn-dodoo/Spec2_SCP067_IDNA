@@ -8,6 +8,31 @@ Hold a bottle to sample it. Choose **Click to claim** and either join your palms
 
 This is a static site. It uses the team's shared fonts and the local MediaPipe files in [assets/vision](assets/vision/). Camera tracking needs HTTPS or localhost. The portrait uses gesture coordinates and shop artwork. It contains no webcam frames.
 
+## Code
+
+`index.html` loads the scripts in this order. Each one keeps its state inside a single module, and the work is done by small named functions, generally under 15 lines.
+
+| File | What it does |
+| --- | --- |
+| `effects.js` | Wish colours and motifs, all sound playback, music and the shopkeeper's voice |
+| `particles.js` | The perfume spray and the pieces that follow the pointer |
+| `desire.js` | The charms that orbit the hands and the bloom when a wish is granted |
+| `portrait.js` | The desire portrait printed on the receipt |
+| `generative.js` | The temple's generative paths and web, and the pop-up offers |
+| `factory.js` | The blessing factory that copies the character |
+| `ritual.js` | The temple canvas: transition, sky, shrine, casting, melt and bursts |
+| `reflection.js` | The receipt, its hidden costs and the promise |
+| `overload.js` | The overload timer and lowering both hands to finish |
+| `prayer.js` | The camera, hand tracking, the golden orb and the free refill |
+| `boutique.js` | The shop: bottles, dialogue, menu and the opening |
+| `ui-sounds.js` | Interface sounds for every button |
+
+The stage is 16:9 and fills the window; its layout follows the IDNA grid at 1920 × 1080. Animation runs with `requestAnimationFrame`.
+
+## License
+
+WISHIFY's code is free software under the GNU General Public License 3.0; the full text is in [LICENSE](LICENSE). The MediaPipe Tasks Vision files in [assets/vision](assets/vision/) are unmodified and released under the Apache License 2.0 ([LICENSE](assets/vision/LICENSE), [NOTICE](assets/vision/NOTICE)). The code was written with AI assistance (Claude) for code, mathematics and physics; all AI output was reviewed and edited by Tran Thanh Tam.
+
 ## Sound
 
 Every sound is a WAV file in [sounds](sounds/), played through Web Audio. Each file is 48 kHz, trimmed, faded and peak-normalised to −3 dBFS, with its raw source in `sounds/raw/`. See [sounds/README.md](sounds/README.md) for the technical check of every file. The files load after the first click or key press. Buttons have their own glassy interface sounds, and a background loop made from code ("Boutique Daydream") plays in the shop, and a light wind blows as the opening clouds part; both are in [sounds/README.md](sounds/README.md#interface-sounds-and-background-music). **Sound on/off** in the menu mutes them all, music included.

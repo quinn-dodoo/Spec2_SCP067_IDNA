@@ -57,28 +57,27 @@ const wishSpray = (() => {
   };
 
   function register(wish, image) {
-    function prepare() {
-      if (!image.naturalWidth) return;
-      const parts = fragments[wish.id].map(([x, y, w, h, path]) => {
-        const cut = document.createElement("canvas");
-        cut.width = w + 4;
-        cut.height = h + 4;
-        const pen = cut.getContext("2d");
-        const mask = new Path2D(path);
-        pen.translate(2 - x, 2 - y);
-        pen.save();
-        pen.clip(mask);
-        pen.drawImage(image, 135 - wish.center * 2, 6 - wish.top * 2, 2160, 2160);
-        pen.restore();
-        pen.strokeStyle = "#fff9";
-        pen.lineWidth = 1.5;
-        pen.stroke(mask);
-        return cut;
-      });
-      bank.set(wish.id, parts);
-    }
+    const prepare = () => {
+      if (image.naturalWidth) bank.set(wish.id, fragments[wish.id].map(part => cutFragment(wish, image, part)));
+    };
     if (image.complete) prepare();
     else image.addEventListener("load", prepare, { once: true });
+  }
+
+  // Clip one traced piece out of the bottle photo, with a thin white edge.
+  function cutFragment(wish, image, [x, y, w, h, path]) {
+    const cut = document.createElement("canvas");
+    cut.width = w + 4;
+    cut.height = h + 4;
+    const pen = cut.getContext("2d");
+    const mask = new Path2D(path);
+    pen.translate(2 - x, 2 - y);
+    pen.save();
+    pen.clip(mask);
+    pen.drawImage(image, 135 - wish.center * 2, 6 - wish.top * 2, 2160, 2160);
+    pen.restore();
+    pen.strokeStyle = "#fff9"; pen.lineWidth = 1.5; pen.stroke(mask);
+    return cut;
   }
 
   function place(layer) {
@@ -97,31 +96,35 @@ const wishSpray = (() => {
   function emit(name, origin, quantity, mode) {
     const theme = wishEffects.theme(name);
     const assets = bank.get(name);
-    const reception = mode === "spray";
-    const strong = mode === "prayer";
     const count = reduced.matches ? Math.min(2, quantity) : quantity;
-    for (let i = 0; i < count; i++) {
-      const phase = random(0, tau);
-      const angle = reception ? random(-.82, .81) : phase;
-      const speed = reception ? random(3.05, 7.6) : strong ? random(4.2, 12.8) : random(2.5, 4);
-      const kind = Math.random();
-      const photo = assets && kind < .52 ? choose(assets) : null;
-      const size = photo ? random(23, 56) : kind < .82 ? random(30, 60) : random(9, 32);
-      const group = Math.floor(random(0, 3));
-      const side = reception ? 1 : Math.sign(Math.cos(angle));
-      particles.push({
-        x: origin.x, y: origin.y, ox: origin.x, oy: origin.y, side,
-        vx: speed * Math.cos(angle), vy: speed * Math.sin(angle) + (reception && origin.y < 190 ? 1.35 : -.85),
-        age: 0, life: reduced.matches ? 24 : random(66, 126),
-        phase, group, reception, behavior: theme.behavior, mode, photo,
-        motif: !photo && kind < .82 ? choose(theme.pieces) : null,
-        points: theme.behavior === "burst" ? 8 : choose([4, 5, 6]),
-        angle: random(-.55, .55), spin: random(-.024, .024),
-        color: choose(palette), size: size * (strong ? 1.34 : mode === "trail" ? .61 : 1)
-      });
-    }
+    for (let i = 0; i < count; i++) particles.push(particle(theme, assets, origin, mode));
     particles.splice(0, Math.max(0, particles.length - capacity));
     wake();
+  }
+
+  // The spray fans out from the nozzle; prayers and trails burst in every direction.
+  function particle(theme, assets, origin, mode) {
+    const reception = mode === "spray", strong = mode === "prayer";
+    const phase = random(0, tau);
+    const angle = reception ? random(-.82, .81) : phase;
+    const speed = reception ? random(3.05, 7.6) : strong ? random(4.2, 12.8) : random(2.5, 4);
+    const kind = Math.random();
+    const photo = assets && kind < .52 ? choose(assets) : null;
+    const size = photo ? random(23, 56) : kind < .82 ? random(30, 60) : random(9, 32);
+    const group = Math.floor(random(0, 3));
+    const motion = { x: origin.x, y: origin.y, ox: origin.x, oy: origin.y, side: reception ? 1 : Math.sign(Math.cos(angle)),
+      vx: speed * Math.cos(angle), vy: speed * Math.sin(angle) + (reception && origin.y < 190 ? 1.35 : -.85),
+      age: 0, life: reduced.matches ? 24 : random(66, 126), phase, group, reception, mode, photo };
+    return Object.assign(motion, looks(theme, photo, kind, size * (strong ? 1.34 : mode === "trail" ? .61 : 1)));
+  }
+
+  function looks(theme, photo, kind, size) {
+    return {
+      behavior: theme.behavior,
+      motif: !photo && kind < .82 ? choose(theme.pieces) : null,
+      points: theme.behavior === "burst" ? 8 : choose([4, 5, 6]),
+      angle: random(-.55, .55), spin: random(-.024, .024), color: choose(palette), size
+    };
   }
 
   // Smoothly interpolated noise keeps neighbouring wisps moving as a current.
@@ -137,107 +140,99 @@ const wishSpray = (() => {
       + ((1 - u) * hash(ix, iy + 1) + u * hash(ix + 1, iy + 1)) * v;
   }
 
+  // Each wish moves its particles its own way: a function nudges the velocity and returns the drag.
+  const behaviors = {
+    orbit(p, dt, m) {
+      // Curl towards a moving elliptical orbit after leaving the nozzle.
+      const radius = p.reception ? 58 + p.group * 30 : 136 + p.group * 54;
+      const a = p.phase + p.age * .046;
+      const cx = p.reception ? 175 + p.age * 1.5 : 0;
+      p.vx += (cx + Math.cos(a) * radius - m.dx) * .0031 * dt;
+      p.vy += (m.offset + Math.sin(a) * radius * .71 - m.dy) * .0035 * dt;
+      p.angle += .034 * dt;
+      return .94;
+    },
+    attraction(p, dt, m) {
+      p.vx += ((p.reception ? 266 : 0) - m.dx) * (p.reception ? .00089 : .00042) * dt;
+      p.vy += (m.offset + Math.cos(m.t) * 44 - m.dy) * (p.reception ? .00145 : .00059) * dt;
+      return p.reception ? .986 : .994;
+    },
+    stretch(p, dt, m) {
+      p.vy += Math.cos(m.t) * .17 * dt;
+      p.vx += Math.sin(m.t) * .045 * dt;
+      return 1;
+    },
+    bounce(p, dt) {
+      const floor = (p.reception ? 529 : 590) - p.size * .38;
+      p.vy += .184 * dt;
+      if (p.y > floor && p.vy > 0) { p.y = floor; p.vy *= -.84; }
+      return 1;
+    },
+    cluster(p, dt, m) {
+      const angle = p.group * tau / 3;
+      const x = (p.reception ? 200 : 0) + Math.cos(angle) * (p.reception ? 102 : 256) + Math.cos(p.phase) * 36;
+      const y = Math.sin(angle) * (p.reception ? 78 : 170) + Math.sin(p.phase) * 34;
+      p.vx += (x - m.dx) * .0023 * dt;
+      p.vy += (y - m.dy) * .0023 * dt;
+      return .956;
+    },
+    burst(p, dt, m) {
+      p.vx += p.side * .087 * dt;
+      p.vy += Math.sin(m.t) * .175 * dt;
+      p.angle += .031 * dt;
+      return 1;
+    },
+    flow(p, dt, m) {
+      const a = (noise(p.x * .004, p.y * .006 + m.time * .00033) - .5) * 5.25;
+      const mix = 1 - .97 ** dt;
+      p.vx += (Math.cos(a) * p.side * 2.4 - p.vx) * mix;
+      p.vy += (Math.sin(a) * 2.25 - p.vy) * mix;
+      return 1;
+    }
+  };
+
   function step(p, dt, time) {
     p.age += dt;
-    const t = p.age * .064 + p.phase;
-    const dx = p.x - p.ox, dy = p.y - p.oy;
-    const offset = p.reception && p.oy < 190 ? 82 : 0;
-    let drag = 1;
-    switch (p.behavior) {
-      case "orbit": {
-        // Curl towards a moving elliptical orbit after leaving the nozzle.
-        const radius = p.reception ? 58 + p.group * 30 : 136 + p.group * 54;
-        const a = p.phase + p.age * .046;
-        const cx = p.reception ? 175 + p.age * 1.5 : 0;
-        p.vx += (cx + Math.cos(a) * radius - dx) * .0031 * dt;
-        p.vy += (offset + Math.sin(a) * radius * .71 - dy) * .0035 * dt;
-        drag = .94;
-        p.angle += .034 * dt;
-        break;
-      }
-      case "attraction":
-        p.vx += ((p.reception ? 266 : 0) - dx) * (p.reception ? .00089 : .00042) * dt;
-        p.vy += (offset + Math.cos(t) * 44 - dy) * (p.reception ? .00145 : .00059) * dt;
-        drag = p.reception ? .986 : .994;
-        break;
-      case "stretch":
-        p.vy += Math.cos(t) * .17 * dt;
-        p.vx += Math.sin(t) * .045 * dt;
-        break;
-      case "bounce": {
-        const floor = (p.reception ? 529 : 590) - p.size * .38;
-        p.vy += .184 * dt;
-        if (p.y > floor && p.vy > 0) { p.y = floor; p.vy *= -.84; }
-        break;
-      }
-      case "cluster": {
-        const angle = p.group * tau / 3;
-        const x = (p.reception ? 200 : 0) + Math.cos(angle) * (p.reception ? 102 : 256) + Math.cos(p.phase) * 36;
-        const y = Math.sin(angle) * (p.reception ? 78 : 170) + Math.sin(p.phase) * 34;
-        p.vx += (x - dx) * .0023 * dt;
-        p.vy += (y - dy) * .0023 * dt;
-        drag = .956;
-        break;
-      }
-      case "burst":
-        p.vx += p.side * .087 * dt;
-        p.vy += Math.sin(t) * .175 * dt;
-        p.angle += .031 * dt;
-        break;
-      case "flow": {
-        const a = (noise(p.x * .004, p.y * .006 + time * .00033) - .5) * 5.25;
-        const mix = 1 - .97 ** dt;
-        p.vx += (Math.cos(a) * p.side * 2.4 - p.vx) * mix;
-        p.vy += (Math.sin(a) * 2.25 - p.vy) * mix;
-        break;
-      }
-    }
+    const m = { t: p.age * .064 + p.phase, dx: p.x - p.ox, dy: p.y - p.oy, offset: p.reception && p.oy < 190 ? 82 : 0, time };
+    const drag = behaviors[p.behavior]?.(p, dt, m) ?? 1;
     p.vx *= drag ** dt;
     p.vy *= drag ** dt;
-    const step = reduced.matches ? .37 * dt : dt;
-    p.x += p.vx * step;
-    p.y += p.vy * step;
-    p.angle += p.spin * step;
+    const move = reduced.matches ? .37 * dt : dt;
+    p.x += p.vx * move;
+    p.y += p.vy * move;
+    p.angle += p.spin * move;
   }
 
+  // A drawn shape for particles without a photo or motif: oval, bar or star.
   function vector(p, size) {
     const radius = size * .5;
     const fill = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
-    fill.addColorStop(0, "#fff");
-    fill.addColorStop(.83, p.color);
-    fill.addColorStop(1, "#fff");
+    fill.addColorStop(0, "#fff"); fill.addColorStop(.83, p.color); fill.addColorStop(1, "#fff");
     ctx.fillStyle = fill;
     ctx.strokeStyle = "#fff";
     ctx.lineWidth = .8;
     ctx.beginPath();
-    if (p.behavior === "flow" || p.behavior === "attraction") {
-      ctx.ellipse(0, 0, radius * .82, radius, 0, 0, tau);
-    } else if (p.behavior === "bounce" && p.group !== 1) {
-      ctx.roundRect(-radius * .28, -radius, radius * .56, size, 1.5);
-    } else {
-      for (let i = 0; i < p.points * 2; i++) {
-        const a = i * Math.PI / p.points;
-        const r = i % 2 ? radius * (.17 + .05 * p.group) : radius;
-        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-      }
-      ctx.closePath();
-    }
+    if (p.behavior === "flow" || p.behavior === "attraction") ctx.ellipse(0, 0, radius * .82, radius, 0, 0, tau);
+    else if (p.behavior === "bounce" && p.group !== 1) ctx.roundRect(-radius * .28, -radius, radius * .56, size, 1.5);
+    else star(p, radius);
     ctx.fill();
     ctx.stroke();
+  }
+
+  function star(p, radius) {
+    for (let i = 0; i < p.points * 2; i++) {
+      const a = i * Math.PI / p.points;
+      const r = i % 2 ? radius * (.17 + .05 * p.group) : radius;
+      ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
   }
 
   function draw(p) {
     ctx.save();
     ctx.globalAlpha = Math.min(1, p.age / 4, (p.life - p.age) / 33);
-    ctx.translate(p.x, p.y);
-    ctx.rotate(p.angle);
-    let size = p.size * Math.min(1, .22 + p.age * .065);
-    if (p.behavior === "stretch") {
-      const warp = Math.sin(p.age * .12 + p.phase);
-      ctx.scale(1 + warp * .55, 1 - warp * .25);
-    }
-    if (p.behavior === "bounce") size *= 1 + Math.sin(p.age * .15) * .2;
-    if (p.behavior === "burst") size *= 1 + p.age * .008;
+    ctx.translate(p.x, p.y); ctx.rotate(p.angle);
+    const size = drawnSize(p);
     if (p.photo) {
       const factor = size / Math.max(p.photo.width, p.photo.height);
       const w = p.photo.width * factor, h = p.photo.height * factor;
@@ -247,6 +242,18 @@ const wishSpray = (() => {
         200, 200, -size / 2, -size / 2, size, size);
     } else vector(p, size);
     ctx.restore();
+  }
+
+  // Particles grow in; stretch wobbles, bounce pulses and burst keeps growing.
+  function drawnSize(p) {
+    let size = p.size * Math.min(1, .22 + p.age * .065);
+    if (p.behavior === "stretch") {
+      const warp = Math.sin(p.age * .12 + p.phase);
+      ctx.scale(1 + warp * .55, 1 - warp * .25);
+    }
+    if (p.behavior === "bounce") size *= 1 + Math.sin(p.age * .15) * .2;
+    if (p.behavior === "burst") size *= 1 + p.age * .008;
+    return size;
   }
 
   // Desire follows you: one piece per discovery, using the spray's masks and clock.
@@ -298,24 +305,30 @@ const wishSpray = (() => {
     const cy = vial.top + vial.height * .55;
     follow(event?.clientX ?? cx, event?.clientY ?? cy);
     if (collected.has(wish.id)) return;
-    const { tile, photo, size } = keepsakes[wish.id];
-    const piece = document.createElement("span");
-    piece.dataset.desire = wish.id;
-    piece.style.width = size * 100 / W + "cqw";
-    const cutout = bank.get(wish.id)?.[photo];
-    if (cutout) {
-      piece.append(cutout);
-    } else {
-      const vector = document.createElement("i");
-      wishEffects.setMotif(vector, tile);
-      piece.append(vector);
-    }
+    const { size } = keepsakes[wish.id];
+    const piece = keepsake(wish.id);
     const box = room.getBoundingClientRect();
     const x = (cx - box.x) * W / box.width;
     const y = (cy - box.y) * H / box.height;
     collected.set(wish.id, { piece, x, y, cx: x, cy: y, age: 0, size });
     orbit.append(piece);
     wake();
+  }
+
+  // The photo cutout of a discovered wish, or its motif when the photo is not ready.
+  function keepsake(id) {
+    const { tile, photo, size } = keepsakes[id];
+    const piece = document.createElement("span");
+    piece.dataset.desire = id;
+    piece.style.width = size * 100 / W + "cqw";
+    const cutout = bank.get(id)?.[photo];
+    if (cutout) piece.append(cutout);
+    else {
+      const vector = document.createElement("i");
+      wishEffects.setMotif(vector, tile);
+      piece.append(vector);
+    }
+    return piece;
   }
 
   function moveDesires(dt) {
@@ -328,27 +341,32 @@ const wishSpray = (() => {
     const centerX = Math.max(inset, Math.min(W - inset, pointer.x));
     const centerY = Math.max(inset, Math.min(H - inset, pointer.y));
     let i = 0;
-    for (const item of collected.values()) {
-      // Later pieces lag further behind and ring loosely around a resting pointer.
-      const ease = still ? 1 : 1 - (.75 + i * .024) ** dt;
-      item.cx += (centerX - item.cx) * ease;
-      item.cy += (centerY - item.cy) * ease;
-      const a = -2.25 + i * tau / count + phase;
-      const distance = radius + (still ? 0 : Math.sin(phase * 5 + i * 2) * 6);
-      const slide = still ? 1 : 1 - .81 ** dt;
-      item.x += (item.cx + Math.cos(a) * distance - item.x) * slide;
-      item.y += (item.cy + Math.sin(a) * distance - item.y) * slide;
-      item.age += dt;
-      const appear = still ? 1 : Math.min(1, item.age / 22);
-      const scale = .12 + .88 * (1 - (1 - appear) ** 3) + Math.sin(appear * Math.PI) * .21;
-      const lift = Math.sin(appear * Math.PI) * 36;
-      const turn = Math.sin(a * 2 + i) * 13;
-      const x = item.x * 100 / item.size;
-      const y = (item.y - lift) * 100 / item.size;
-      item.piece.style.transform = "translate3d(" + x + "%," + y + "%,0) rotate(" + turn + "deg) scale(" + scale + ")";
-      i++;
-    }
+    for (const item of collected.values()) moveDesire(item, i++, { dt, still, count, radius, centerX, centerY });
     return !still;
+  }
+
+  // Later pieces lag further behind and ring loosely around a resting pointer.
+  function moveDesire(item, i, o) {
+    const ease = o.still ? 1 : 1 - (.75 + i * .024) ** o.dt;
+    item.cx += (o.centerX - item.cx) * ease;
+    item.cy += (o.centerY - item.cy) * ease;
+    const a = -2.25 + i * tau / o.count + phase;
+    const distance = o.radius + (o.still ? 0 : Math.sin(phase * 5 + i * 2) * 6);
+    const slide = o.still ? 1 : 1 - .81 ** o.dt;
+    item.x += (item.cx + Math.cos(a) * distance - item.x) * slide;
+    item.y += (item.cy + Math.sin(a) * distance - item.y) * slide;
+    item.age += o.dt;
+    placeDesire(item, a, i, o.still ? 1 : Math.min(1, item.age / 22));
+  }
+
+  // A new piece pops up with a small lift before joining the ring.
+  function placeDesire(item, a, i, appear) {
+    const scale = .12 + .88 * (1 - (1 - appear) ** 3) + Math.sin(appear * Math.PI) * .21;
+    const lift = Math.sin(appear * Math.PI) * 36;
+    const turn = Math.sin(a * 2 + i) * 13;
+    const x = item.x * 100 / item.size;
+    const y = (item.y - lift) * 100 / item.size;
+    item.piece.style.transform = "translate3d(" + x + "%," + y + "%,0) rotate(" + turn + "deg) scale(" + scale + ")";
   }
 
   function hideDesires() { orbit.hidden = true; }
@@ -364,14 +382,15 @@ const wishSpray = (() => {
   function tick(time) {
     const dt = Math.min(2.5, Math.max(0, time - last) / (1000 / 60));
     last = time;
-    if (stream && time >= stream.next) {
-      const interval = reduced.matches ? 240 : 60;
-      const batches = Math.min(2, 1 + Math.floor((time - stream.next) / interval));
-      stream.next = Math.max(time, stream.next + batches * interval);
-      emit(stream.name, stream.point(), batches * (stream.mode === "prayer" ? 3 : 2), stream.mode);
-    }
+    if (stream && time >= stream.next) spray(time);
     const following = moveDesires(dt);
     if (particles.length) ctx.clearRect(0, 0, W, H);
+    const kept = advance(dt, time);
+    frame = stream || kept || following ? requestAnimationFrame(tick) : 0;
+  }
+
+  // Move and draw every particle, keeping only those still alive and near the stage.
+  function advance(dt, time) {
     let kept = 0;
     for (const p of particles) {
       step(p, dt, time);
@@ -380,7 +399,15 @@ const wishSpray = (() => {
       particles[kept++] = p;
     }
     particles.length = kept;
-    frame = stream || kept || following ? requestAnimationFrame(tick) : 0;
+    return kept;
+  }
+
+  // Keep the stream going at a steady rate, catching up by at most two batches.
+  function spray(time) {
+    const interval = reduced.matches ? 240 : 60;
+    const batches = Math.min(2, 1 + Math.floor((time - stream.next) / interval));
+    stream.next = Math.max(time, stream.next + batches * interval);
+    emit(stream.name, stream.point(), batches * (stream.mode === "prayer" ? 3 : 2), stream.mode);
   }
 
   function start(name, point, mode = "spray") {
