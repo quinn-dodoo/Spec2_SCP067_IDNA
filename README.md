@@ -22,7 +22,6 @@ shops/
 shared/                    shared fonts.css and fonts/
 edited-media/assets/       original SVG exports used by the street and Serotonin
 designed-sounds/           existing Serotonin audio and provenance
-docs/                      handoff, structure and verification notes
 .nojekyll                  static GitHub Pages support
 ```
 
