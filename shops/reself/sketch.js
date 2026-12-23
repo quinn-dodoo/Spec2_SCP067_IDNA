@@ -164,8 +164,15 @@ function closeIdentitySavePanel() {
 
 document.getElementById('identity-save-close').addEventListener('click', closeIdentitySavePanel);
 document.getElementById('identity-save-cancel').addEventListener('click', closeIdentitySavePanel);
+// The panel opens on the canvas press, so the release of that same click lands on
+// the backdrop. Only close when the press also started on the backdrop.
+let identitySaveBackdropPressed = false;
+identitySaveModal.addEventListener('pointerdown', (event) => {
+  identitySaveBackdropPressed = event.target === identitySaveModal;
+});
 identitySaveModal.addEventListener('click', (event) => {
-  if (event.target === identitySaveModal) closeIdentitySavePanel();
+  if (event.target === identitySaveModal && identitySaveBackdropPressed) closeIdentitySavePanel();
+  identitySaveBackdropPressed = false;
 });
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && !identitySaveModal.hidden) closeIdentitySavePanel();
