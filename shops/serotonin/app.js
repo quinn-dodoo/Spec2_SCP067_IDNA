@@ -377,7 +377,7 @@
   'menu-reset':()=>{cart.clear();voucher=null;checkoutPhase='cart';updateBadge();renderCart();renderGrid();toast('Cart cleared.');},
   'watch-live':()=>{stopSound('host');shopping('live');}, 'skip-dialogue':finishDialogue,
   'live-tab':()=>shopping('live'), 'shop-tab':()=>shopping('shop'), 'back-full-live':()=>shopping('live'),
-  'home-logo':leaveShop, 'close-experience':()=>reception(), 'cart-toggle':openCart,
+  'home-logo':leaveShop, 'cart-toggle':openCart,
   'dismiss-cart-prompt':()=>{dismissCartPrompt();$('cart-toggle').focus({preventScroll:true});},
   'close-cart':()=>closeCart(), 'cart-backdrop':()=>closeCart(), 'revisit':()=>newVisit(),
   'sound-toggle':()=>{soundEnabled=!soundEnabled;updateSound();}, 'motion-toggle':()=>setMotion(!model.reduced)

@@ -92,7 +92,7 @@ body[data-view=ending]:has(#signal-intro:not([hidden])) .utility-controls{left:a
 .header #cart-badge{min-width:24px;height:24px;font-size:18px;line-height:24px;top:-4px;right:-2px}
 .header .header-right{gap:24px}
 .header .nav-tab{font-size:24px;width:168px;justify-self:center;padding:5px 12px;line-height:1.2}
-body:not([data-view=live]):not([data-view=shop]) .header nav,body:not([data-view=live]):not([data-view=shop]) .header #satisfaction,body:not([data-view=live]):not([data-view=shop]) #cart-toggle,body:not([data-view=live]):not([data-view=shop]) #close-experience{display:none}
+body:not([data-view=live]):not([data-view=shop]) .header nav,body:not([data-view=live]):not([data-view=shop]) .header #satisfaction,body:not([data-view=live]):not([data-view=shop]) #cart-toggle{display:none}
 body:not([data-view=live]):not([data-view=shop]) .header-right{grid-column:11 / 13}
 .reception-character{left:1122px;top:96px;width:726px;height:777px}
 .utility-controls{display:none}
