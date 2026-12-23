@@ -31,7 +31,7 @@ The stage is 16:9 and fills the window; its layout follows the IDNA grid at 1920
 
 ## License
 
-WISHIFY's code is free software under the GNU General Public License 3.0; the full text is in [LICENSE](LICENSE). The MediaPipe Tasks Vision files in [assets/vision](assets/vision/) are unmodified and released under the Apache License 2.0 ([LICENSE](assets/vision/LICENSE), [NOTICE](assets/vision/NOTICE)). The code was written with AI assistance (Claude) for code, mathematics and physics; all AI output was reviewed and edited by Tran Thanh Tam.
+WISHIFY's code is free software under the GNU General Public License 3.0, covered by the group's [LICENSE](../../LICENSE) at the top of the repository. The MediaPipe Tasks Vision files in [assets/vision](assets/vision/) are unmodified and released under the Apache License 2.0 ([LICENSE](assets/vision/LICENSE), [NOTICE](assets/vision/NOTICE)). The code was written with AI assistance (Claude) for code, mathematics and physics; all AI output was reviewed and edited by Tran Thanh Tam.
 
 ## Sound
 
