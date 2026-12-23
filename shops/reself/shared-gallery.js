@@ -34,7 +34,9 @@
       console.error('Supabase shared gallery request failed:', response.status, details);
       throw new Error('Could not connect to the shared gallery. Check its Supabase setup and try again.');
     }
-    return response.status === 204 ? null : response.json();
+    // Supabase answers some writes (such as return=minimal inserts) with an empty body.
+    const text = await response.text();
+    return text ? JSON.parse(text) : null;
   }
 
   async function saveIdentity(identity, imageDataUrl) {

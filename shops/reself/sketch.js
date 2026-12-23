@@ -1140,7 +1140,13 @@ async function saveIdentityAndOpenGallery(visitorName) {
     if (lastStorageError) throw new Error('Your browser could not store this artwork. Free some device storage and try again.');
     throw new Error('Your artwork could not be stored. Please try again.');
   }
-  identity.imageUrl = await window.ReselfSharedGallery.saveIdentity(identity, imageForSharedGallery);
+  // Share the identity online when possible; if the shared gallery cannot be
+  // reached, the save still works in this browser's own gallery.
+  try {
+    identity.imageUrl = await window.ReselfSharedGallery.saveIdentity(identity, imageForSharedGallery);
+  } catch (error) {
+    console.error('Could not add this identity to the shared gallery:', error);
+  }
   try {
       localStorage.setItem('reselfSavedGalleryIdentities', JSON.stringify(savedIdentities));
   } catch (error) {
