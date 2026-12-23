@@ -19,15 +19,16 @@ window.IDNASound = (() => {
   const music = { file: "music/idna-street-loop.mp3", level: .1, start: 0, end: 27.151375 };
   const cache = new Map();
   let audio = null, master = null, musicGain = null, musicSource = null;
-  // Music and sound effects switch separately; the browser remembers both.
+  // Music and sound effects start on. A choice to turn one off lasts for this visit only,
+  // so every new visit opens with the street music playing.
   let musicOn = readSetting("idna-music"), effectsOn = readSetting("idna-effects");
   let started = false, lastHover = 0, quietClose = 0;
 
   function readSetting(key) {
-    try { return localStorage.getItem(key) !== "off"; } catch { return true; }
+    try { return sessionStorage.getItem(key) !== "off"; } catch { return true; }
   }
   function saveSetting(key, on) {
-    try { localStorage.setItem(key, on ? "on" : "off"); } catch { /* storage may be blocked */ }
+    try { sessionStorage.setItem(key, on ? "on" : "off"); } catch { /* storage may be blocked */ }
   }
   function context() {
     const Context = window.AudioContext || window.webkitAudioContext;
@@ -89,12 +90,12 @@ window.IDNASound = (() => {
     musicSource = musicGain = null;
   }
 
-  // Browsers allow sound only after the first press, so the loop starts there.
-  function firstGesture() {
-    if (started) return;
-    started = true;
+  // The loop starts as soon as the street opens. Browsers that block sound until the
+  // first press hold it silently, and that first press lets it play.
+  function begin() {
     context();
-    Object.values(ui).forEach(([file]) => load(file));
+    if (!started) Object.values(ui).forEach(([file]) => load(file));
+    started = true;
     startMusic();
   }
   function setMusic(on) {
@@ -175,12 +176,13 @@ window.IDNASound = (() => {
     setTimeout(go, 220);
   }
 
-  addEventListener("pointerdown", firstGesture, { capture: true });
-  addEventListener("keydown", firstGesture, { capture: true });
+  for (const type of ["pointerdown", "keydown", "touchend"]) addEventListener(type, begin, { capture: true });
+  // Coming back from a shop with the browser's Back button restores the music too.
+  addEventListener("pageshow", e => { if (e.persisted) begin(); });
   document.addEventListener("pointerover", hover);
   document.addEventListener("click", press);
   document.addEventListener("DOMContentLoaded", () => {
-    watchDialogs(); watchMenu(); watchMovement(); watchVisibility(); showSettings();
+    watchDialogs(); watchMenu(); watchMovement(); watchVisibility(); showSettings(); begin();
   });
   return { play, leave, setMusic, setEffects, get music() { return musicOn; }, get effects() { return effectsOn; } };
 })();
