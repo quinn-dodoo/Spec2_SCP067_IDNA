@@ -1,49 +1,336 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IDNA — Explore the street</title><meta name="description" content="Explore five fictional shops in IDNA, an interactive shopping universe about identity and consumption."><link rel="icon" href="data:,"><link rel="stylesheet" href="../shared/fonts.css"><link rel="stylesheet" href="landing.css?v=20261222-ui"><link rel="stylesheet" href="../shared/ui.css?v=20261222"></head>
-<body>
-<div id="street-viewport"><main id="street-frame" aria-label="IDNA interactive shopping street" tabindex="-1">
- <div id="street-world">
-  <img class="sky" src="../edited-media/assets/Sky.svg" alt="" draggable="false">
-  <div id="storefronts"></div>
-  <img class="road" src="../edited-media/assets/Street.svg" alt="" draggable="false">
-  <div id="girl" aria-label="Your character"><img src="../edited-media/assets/Girl.svg" alt="Girl on a skateboard" draggable="false"></div>
- </div>
- <header class="street-header" inert><img class="group-logo" src="../edited-media/assets/Logo%20group.svg?v=20261219" alt="IDNA"><div class="street-tools"><button class="asset-button" data-dialog="information" aria-label="Project information" aria-haspopup="dialog"><img src="../edited-media/assets/Info.svg?v=20261222-i" alt=""></button><button class="asset-button" id="settings-toggle" aria-label="Settings" aria-controls="settings-menu" aria-expanded="false"><img src="../edited-media/assets/Setting.svg?v=20261219" alt=""></button></div></header>
- <section id="settings-menu" class="settings-menu idna-menu" aria-label="Settings" hidden>
-  <h2>Settings</h2>
-  <button class="setting-toggle idna-pill" id="music-setting" aria-pressed="true"><span>Music</span><span class="setting-state">On</span></button>
-  <button class="setting-toggle idna-pill" id="effects-setting" aria-pressed="true"><span>Sound effects</span><span class="setting-state">On</span></button>
-  <button class="setting-toggle idna-pill" id="less-motion" aria-pressed="false"><span>Reduce motion</span><span class="setting-state">Off</span></button>
- </section>
- <div id="street-loading" aria-label="Loading IDNA">
-  <img class="loading-logo" src="../edited-media/assets/Logo%20group.svg?v=20261219" alt="IDNA">
-  <div id="loading-progress" role="progressbar" aria-label="Loading the street" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="loading-fill"></span></div>
-  <p id="loading-status" class="sr-only" role="status">Opening the street…</p>
- </div>
- <div class="street-hud" hidden>
-  <div class="walk-hint"><span class="hint-keys"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M26 16H7M14 8l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M6 16h19M18 8l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Explore the street</div>
-  <button id="enter-shop" disabled><span id="shop-prompt">Find a glowing shop</span><kbd>SPACE</kbd></button>
-  <div class="movement-controls" aria-label="Movement controls"><button id="move-left" aria-label="Hold to move left"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M26 16H7M14 8l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="move-right" aria-label="Hold to move right"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M6 16h19M18 8l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
- </div>
- <p id="street-announcement" class="sr-only" role="status" aria-live="polite"></p>
-</main></div>
-<dialog id="instructions" class="street-panel" aria-labelledby="instructions-title">
- <header class="panel-titlebar" tabindex="0" aria-label="Move instructions window. Drag or use arrow keys."><h1 id="instructions-title">Welcome to IDNA</h1><button class="panel-close idna-close" aria-label="Close instructions">x</button></header>
- <div class="panel-content"><h2>A little shopping. A different perspective.</h2><p>Explore the street and step into each shop. Every door opens a different experience of identity, desire and consumption.</p>
-  <ol class="play-steps"><li><span class="key-pair"><kbd aria-label="Left arrow"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M26 16H7M14 8l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></kbd><kbd aria-label="Right arrow"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M6 16h19M18 8l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></kbd></span><div><strong>Hold an arrow key to move.</strong><p>Release it to coast a little, then slow to a stop. You can also hold the arrow buttons on screen.</p></div></li><li><span class="glow-symbol">✦</span><div><strong>Look for a glowing shop.</strong><p>A storefront lights up when you skate past it.</p></div></li><li><kbd>SPACE</kbd><div><strong>Press Space to step inside.</strong><p>Or click the shop name at the bottom. Go into each shop and experience it in your own way.</p></div></li></ol>
-  <p class="return-hint">Use the group logo or “Back to the street” inside Serotonin to return to where you left off. The ☰ menu turns the music, sound effects and decorative motion on or off.</p>
-  <button class="lime-button panel-done">Let’s explore →</button>
- </div><footer>IDNA · Five shops. Five perspectives.</footer>
-</dialog>
-<dialog id="information" class="street-panel" aria-labelledby="information-title">
- <header class="panel-titlebar" tabindex="0" aria-label="Move project information window. Drag or use arrow keys."><h1 id="information-title">IDNA — Project Information</h1><button class="panel-close idna-close" aria-label="Close project information">x</button></header>
- <div class="panel-content" tabindex="0">
- <section><h2>01 — PROJECT INFORMATION</h2><dl class="project-facts"><dt>Project Title</dt><dd>IDNA</dd><dt>Group Name</dt><dd>SCP 067</dd><dt>Group Members</dt><dd><ul><li>Trần Thanh Tâm — s3977954</li><li>Nguyễn Thanh Hoài Anh — s4025916</li><li>Phan Bảo Như Minh — s4112912</li><li>Nguyễn Hoàng Quỳnh Anh — s4184957</li><li>Đặng Trí Nhân — s4012968</li></ul></dd><dt>Course Code</dt><dd>COMM2754</dd><dt>Course Name</dt><dd>Digital Media Specialization 1</dd><dt>Academic Term</dt><dd>26t3</dd><dt>Affiliation</dt><dd>RMIT University Vietnam, Saigon South Campus, School of Communication and Design, Digital Media Program</dd><dt>Date</dt><dd>16/12/2026</dd></dl></section>
- <section><h2>02 — SUSTAINABLE DEVELOPMENT GOAL</h2><h3>SDG 12: Responsible Consumption and Production</h3><p><strong>UN Description</strong></p><p>Goal 12 is about ensuring sustainable consumption and production patterns, which is key to protecting the livelihoods of current and future generations.</p><p>Our planet is running out of resources while our population continues to grow. If the global population reaches 9.8 billion by 2050, we would need the equivalent of almost three planets to sustain our current lifestyles.</p><p><a href="https://sdgs.un.org/goals/goal12" target="_blank" rel="noopener noreferrer">UN Sustainable Development Goal 12 ↗</a></p></section>
- <section><h2>03 — SELECTED QUOTE</h2><blockquote>“The things you own end up owning you.”</blockquote><p>Chuck Palahniuk — <em>Fight Club</em> (1996)</p></section>
- <section><h2>04 — CONCEPT &amp; CALL TO ACTION</h2><p><strong>IDNA</strong> is an interactive digital shopping universe exploring the relationship between consumer culture, personal identity and overconsumption. Inspired by the quote “The things you own end up owning you,” the project questions how material possessions and commercial influences shape individual desires, behaviours and perceptions of self-worth.</p><p>The experience invites visitors to explore a collection of fictional shops, each presenting a different creative interpretation of consumerism through generative art, animation and interactive storytelling. Connected through a shared visual identity and shopping environment, these individual experiences reveal how the pursuit of happiness, belonging and self-expression can become intertwined with consumption.</p><p>By transforming familiar shopping interactions into thought-provoking digital experiences, IDNA encourages audiences to reconsider the influence of consumer culture and reflect on their relationship with material possessions.</p><div class="info-callout"><h3>CALL TO ACTION</h3><p><strong>Recognise the pattern. Question the consumption. Redefine your worth beyond material possessions.</strong></p></div></section>
- </div><footer>IDNA · COMM2754 · 26t3</footer>
-</dialog>
-<dialog id="shop-preview" class="street-panel compact-panel" aria-labelledby="preview-title"><header class="panel-titlebar"><h1 id="preview-title">Shop</h1><button class="panel-close idna-close" aria-label="Close shop preview">x</button></header><div class="panel-content"><p class="coming-soon">Coming soon</p><p id="preview-member"></p><p>This shop’s experience is still being prepared. Keep exploring the street — another door is waiting.</p><button class="lime-button panel-done">Back to the street</button></div></dialog>
-<script src="landing-config.js?v=20261223"></script><script src="landing-sound.js?v=street-3"></script><script src="landing.js?v=20261222-ui"></script>
-</body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>IDNA — Explore the street</title>
+    <meta
+      name="description"
+      content="Explore five fictional shops in IDNA, an interactive shopping universe about identity and consumption."
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../shared/fonts.css" />
+    <link rel="stylesheet" href="landing.css?v=20261222-ui" />
+    <link rel="stylesheet" href="../shared/ui.css?v=20261222" />
+  </head>
+  <body>
+    <!-- The street is wider than its fixed viewing frame. -->
+    <div id="street-viewport">
+      <main id="street-frame" aria-label="IDNA interactive shopping street" tabindex="-1">
+        <!-- AI assisted in separating world movement from the fixed controls. -->
+        <div id="street-world">
+          <img class="sky" src="../edited-media/assets/Sky.svg" alt="" draggable="false" />
+          <div id="storefronts"></div>
+          <img class="road" src="../edited-media/assets/Street.svg" alt="" draggable="false" />
+          <div id="girl" aria-label="Your character">
+            <img
+              src="../edited-media/assets/Girl.svg"
+              alt="Girl on a skateboard"
+              draggable="false"
+            />
+          </div>
+        </div>
+        <header class="street-header" inert>
+          <img
+            class="group-logo"
+            src="../edited-media/assets/Logo%20group.svg?v=20261219"
+            alt="IDNA"
+          />
+          <div class="street-tools">
+            <button
+              class="asset-button"
+              data-dialog="information"
+              aria-label="Project information"
+              aria-haspopup="dialog"
+            >
+              <img src="../edited-media/assets/Info.svg?v=20261222-i" alt="" /></button
+            ><button
+              class="asset-button"
+              id="settings-toggle"
+              aria-label="Settings"
+              aria-controls="settings-menu"
+              aria-expanded="false"
+            >
+              <img src="../edited-media/assets/Setting.svg?v=20261219" alt="" />
+            </button>
+          </div>
+        </header>
+        <section id="settings-menu" class="settings-menu idna-menu" aria-label="Settings" hidden>
+          <h2>Settings</h2>
+          <button class="setting-toggle idna-pill" id="music-setting" aria-pressed="true">
+            <span>Music</span><span class="setting-state">On</span>
+          </button>
+          <button class="setting-toggle idna-pill" id="effects-setting" aria-pressed="true">
+            <span>Sound effects</span><span class="setting-state">On</span>
+          </button>
+          <button class="setting-toggle idna-pill" id="less-motion" aria-pressed="false">
+            <span>Reduce motion</span><span class="setting-state">Off</span>
+          </button>
+        </section>
+        <!-- Keep the loading screen above the street until its pictures are ready. -->
+        <div id="street-loading" aria-label="Loading IDNA">
+          <img
+            class="loading-logo"
+            src="../edited-media/assets/Logo%20group.svg?v=20261219"
+            alt="IDNA"
+          />
+          <div
+            id="loading-progress"
+            role="progressbar"
+            aria-label="Loading the street"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <span id="loading-fill"></span>
+          </div>
+          <p id="loading-status" class="sr-only" role="status">Opening the street…</p>
+        </div>
+        <div class="street-hud" hidden>
+          <div class="walk-hint">
+            <span class="hint-keys"
+              ><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                <path
+                  d="M26 16H7M14 8l-8 8 8 8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+              ><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                <path
+                  d="M6 16h19M18 8l8 8-8 8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg></span
+            >Explore the street
+          </div>
+          <button id="enter-shop" disabled>
+            <span id="shop-prompt">Find a glowing shop</span><kbd>SPACE</kbd>
+          </button>
+          <div class="movement-controls" aria-label="Movement controls">
+            <button id="move-left" aria-label="Hold to move left">
+              <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                <path
+                  d="M26 16H7M14 8l-8 8 8 8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg></button
+            ><button id="move-right" aria-label="Hold to move right">
+              <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                <path
+                  d="M6 16h19M18 8l8 8-8 8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <p id="street-announcement" class="sr-only" role="status" aria-live="polite"></p>
+      </main>
+    </div>
+    <dialog id="instructions" class="street-panel" aria-labelledby="instructions-title">
+      <header
+        class="panel-titlebar"
+        tabindex="0"
+        aria-label="Move instructions window. Drag or use arrow keys."
+      >
+        <h1 id="instructions-title">Welcome to IDNA</h1>
+        <button class="panel-close idna-close" aria-label="Close instructions">x</button>
+      </header>
+      <div class="panel-content">
+        <h2>A little shopping. A different perspective.</h2>
+        <p>
+          Explore the street and step into each shop. Every door opens a different experience of
+          identity, desire and consumption.
+        </p>
+        <ol class="play-steps">
+          <li>
+            <span class="key-pair"
+              ><kbd aria-label="Left arrow"
+                ><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                  <path
+                    d="M26 16H7M14 8l-8 8 8 8"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  /></svg></kbd
+              ><kbd aria-label="Right arrow"
+                ><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                  <path
+                    d="M6 16h19M18 8l8 8-8 8"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  /></svg></kbd
+            ></span>
+            <div>
+              <strong>Hold an arrow key to move.</strong>
+              <p>
+                Release it to coast a little, then slow to a stop. You can also hold the arrow
+                buttons on screen.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="glow-symbol">✦</span>
+            <div>
+              <strong>Look for a glowing shop.</strong>
+              <p>A storefront lights up when you skate past it.</p>
+            </div>
+          </li>
+          <li>
+            <kbd>SPACE</kbd>
+            <div>
+              <strong>Press Space to step inside.</strong>
+              <p>
+                Or click the shop name at the bottom. Go into each shop and experience it in your
+                own way.
+              </p>
+            </div>
+          </li>
+        </ol>
+        <p class="return-hint">
+          Use the group logo or “Back to the street” inside Serotonin to return to where you left
+          off. The ☰ menu turns the music, sound effects and decorative motion on or off.
+        </p>
+        <button class="lime-button panel-done">Let’s explore →</button>
+      </div>
+      <footer>IDNA · Five shops. Five perspectives.</footer>
+    </dialog>
+    <dialog id="information" class="street-panel" aria-labelledby="information-title">
+      <header
+        class="panel-titlebar"
+        tabindex="0"
+        aria-label="Move project information window. Drag or use arrow keys."
+      >
+        <h1 id="information-title">IDNA — Project Information</h1>
+        <button class="panel-close idna-close" aria-label="Close project information">x</button>
+      </header>
+      <div class="panel-content" tabindex="0">
+        <section>
+          <h2>01 — PROJECT INFORMATION</h2>
+          <dl class="project-facts">
+            <dt>Project Title</dt>
+            <dd>IDNA</dd>
+            <dt>Group Name</dt>
+            <dd>SCP 067</dd>
+            <dt>Group Members</dt>
+            <dd>
+              <ul>
+                <li>Trần Thanh Tâm — s3977954</li>
+                <li>Nguyễn Thanh Hoài Anh — s4025916</li>
+                <li>Phan Bảo Như Minh — s4112912</li>
+                <li>Nguyễn Hoàng Quỳnh Anh — s4184957</li>
+                <li>Đặng Trí Nhân — s4012968</li>
+              </ul>
+            </dd>
+            <dt>Course Code</dt>
+            <dd>COMM2754</dd>
+            <dt>Course Name</dt>
+            <dd>Digital Media Specialization 1</dd>
+            <dt>Academic Term</dt>
+            <dd>26t3</dd>
+            <dt>Affiliation</dt>
+            <dd>
+              RMIT University Vietnam, Saigon South Campus, School of Communication and Design,
+              Digital Media Program
+            </dd>
+            <dt>Date</dt>
+            <dd>16/12/2026</dd>
+          </dl>
+        </section>
+        <section>
+          <h2>02 — SUSTAINABLE DEVELOPMENT GOAL</h2>
+          <h3>SDG 12: Responsible Consumption and Production</h3>
+          <p><strong>UN Description</strong></p>
+          <p>
+            Goal 12 is about ensuring sustainable consumption and production patterns, which is key
+            to protecting the livelihoods of current and future generations.
+          </p>
+          <p>
+            Our planet is running out of resources while our population continues to grow. If the
+            global population reaches 9.8 billion by 2050, we would need the equivalent of almost
+            three planets to sustain our current lifestyles.
+          </p>
+          <p>
+            <a href="https://sdgs.un.org/goals/goal12" target="_blank" rel="noopener noreferrer"
+              >UN Sustainable Development Goal 12 ↗</a
+            >
+          </p>
+        </section>
+        <section>
+          <h2>03 — SELECTED QUOTE</h2>
+          <blockquote>“The things you own end up owning you.”</blockquote>
+          <p>Chuck Palahniuk — <em>Fight Club</em> (1996)</p>
+        </section>
+        <section>
+          <h2>04 — CONCEPT &amp; CALL TO ACTION</h2>
+          <p>
+            <strong>IDNA</strong> is an interactive digital shopping universe exploring the
+            relationship between consumer culture, personal identity and overconsumption. Inspired
+            by the quote “The things you own end up owning you,” the project questions how material
+            possessions and commercial influences shape individual desires, behaviours and
+            perceptions of self-worth.
+          </p>
+          <p>
+            The experience invites visitors to explore a collection of fictional shops, each
+            presenting a different creative interpretation of consumerism through generative art,
+            animation and interactive storytelling. Connected through a shared visual identity and
+            shopping environment, these individual experiences reveal how the pursuit of happiness,
+            belonging and self-expression can become intertwined with consumption.
+          </p>
+          <p>
+            By transforming familiar shopping interactions into thought-provoking digital
+            experiences, IDNA encourages audiences to reconsider the influence of consumer culture
+            and reflect on their relationship with material possessions.
+          </p>
+          <div class="info-callout">
+            <h3>CALL TO ACTION</h3>
+            <p>
+              <strong
+                >Recognise the pattern. Question the consumption. Redefine your worth beyond
+                material possessions.</strong
+              >
+            </p>
+          </div>
+        </section>
+      </div>
+      <footer>IDNA · COMM2754 · 26t3</footer>
+    </dialog>
+    <dialog id="shop-preview" class="street-panel compact-panel" aria-labelledby="preview-title">
+      <header class="panel-titlebar">
+        <h1 id="preview-title">Shop</h1>
+        <button class="panel-close idna-close" aria-label="Close shop preview">x</button>
+      </header>
+      <div class="panel-content">
+        <p class="coming-soon">Coming soon</p>
+        <p id="preview-member"></p>
+        <p>
+          This shop’s experience is still being prepared. Keep exploring the street — another door
+          is waiting.
+        </p>
+        <button class="lime-button panel-done">Back to the street</button>
+      </div>
+    </dialog>
+    <script src="landing-config.js?v=20261223"></script>
+    <script src="landing-sound.js?v=street-3"></script>
+    <script src="landing.js?v=20261222-ui"></script>
+  </body>
+</html>

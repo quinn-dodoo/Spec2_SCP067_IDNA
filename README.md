@@ -44,4 +44,4 @@ From the repository root, run `python3 -m http.server 8000`, then open http://lo
 
 All site paths are relative so they work beneath `/Spec2_SCP067_IDNA/`. Each shop's storefront links to its `index.html` through `landing/landing-config.js`.
 
-The team's code is under [LICENSE](LICENSE) (GPL-3.0), which lists every member's name and SID. Third-party licenses sit beside the files that use them: `shops/serotonin/licenses/`, `shops/rainbow-electronics/licenses/`, `shops/repercussions/vendor/LICENSE.txt` and `shops/wishify/assets/vision/`.
+The team's code is under [LICENSE](LICENSE) (GPL-3.0), which lists every member's name and SID. Third-party licenses sit beside the files that use them: `shops/serotonin/assets/licenses/`, `shops/rainbow-electronics/licenses/`, `shops/repercussions/vendor/LICENSE.txt` and `shops/wishify/assets/vision/`.
