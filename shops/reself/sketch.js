@@ -1120,6 +1120,7 @@ async function saveIdentityAndOpenGallery(visitorName) {
   const webpSupported = artwork.canvas.toDataURL('image/webp', .8).startsWith('data:image/webp');
   const qualitySteps = webpSupported ? [.9, .78, .65, .5, .35] : [null];
   let imageSaved = false;
+  let imageForSharedGallery = '';
   let lastStorageError;
   for (const quality of qualitySteps) {
     const image = quality === null
@@ -1127,6 +1128,7 @@ async function saveIdentityAndOpenGallery(visitorName) {
       : artwork.canvas.toDataURL('image/webp', quality);
     try {
       await window.ReselfIdentityStorage.putImage(identity.id, image);
+      imageForSharedGallery = image;
       imageSaved = true;
       break;
     } catch (error) {
@@ -1138,6 +1140,7 @@ async function saveIdentityAndOpenGallery(visitorName) {
     if (lastStorageError) throw new Error('Your browser could not store this artwork. Free some device storage and try again.');
     throw new Error('Your artwork could not be stored. Please try again.');
   }
+  identity.imageUrl = await window.ReselfSharedGallery.saveIdentity(identity, imageForSharedGallery);
   try {
       localStorage.setItem('reselfSavedGalleryIdentities', JSON.stringify(savedIdentities));
   } catch (error) {

@@ -497,6 +497,14 @@ async function initializeGalleryIdentities() {
     const storedIdentities = JSON.parse(localStorage.getItem('reselfSavedGalleryIdentities') || '[]');
     identities = Array.isArray(storedIdentities) ? storedIdentities : [];
   } catch {}
+  try {
+    const sharedIdentities = await window.ReselfSharedGallery.listIdentities();
+    const identitiesById = new Map(identities.map((identity) => [identity.id, identity]));
+    sharedIdentities.forEach((identity) => identitiesById.set(identity.id, identity));
+    identities = [...identitiesById.values()];
+  } catch (error) {
+    console.error('Could not load the shared gallery:', error);
+  }
   hasOlderCroppedSave = identities.some((identity) => identity?.format === 'dna-veins-transparent-v1' && identity.image);
 
   let imageById = new Map(identities

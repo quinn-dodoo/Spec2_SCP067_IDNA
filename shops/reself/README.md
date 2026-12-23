@@ -26,9 +26,18 @@ Then open [http://localhost:8000](http://localhost:8000). You can also open the 
 
 The pages use local images, fonts, and sound files. An internet connection is needed for p5.js, the Adobe font stylesheet, and the optional MediaPipe face tracking resources. Camera access works on `localhost` or a secure HTTPS site, subject to browser permission.
 
-## Browser storage
+## Shared gallery setup
 
-Saved identities and gallery positions are kept in this browser. Artwork images are stored in IndexedDB; identity names and other small details are stored in local storage. Gallery saves are not synced between browsers or devices. Clearing this site’s browser data removes its saved gallery identities.
+The Identity Gallery uses Supabase so visitors can see identities saved by other visitors. To enable it:
+
+1. Create a Supabase project.
+2. In the Supabase SQL Editor, run [`supabase-setup.sql`](supabase-setup.sql).
+3. Copy the Project URL and publishable key from **Project Settings → API Keys** into `supabase-config.js`.
+4. Deploy the updated site to GitHub Pages.
+
+The publishable key is intended for browser use. Never put a Supabase secret or service-role key in this site. The SQL policies allow public gallery reads, public inserts, and uploads to the gallery bucket. New identities become visible to everyone after the save completes.
+
+Gallery card positions and camera view remain local to each browser. Supabase stores shared names and artwork. Existing browser-only saves stay in that browser unless saved again after the shared gallery is configured.
 
 ## Project structure
 
@@ -40,6 +49,9 @@ Saved identities and gallery positions are kept in this browser. Artwork images 
 ├── sketch.js              # Generative network, controls, and save flow
 ├── gallery.js             # Gallery cards, connections, pan, and zoom
 ├── identity-storage.js    # IndexedDB storage for artwork images
+├── shared-gallery.js      # Supabase shared gallery integration
+├── supabase-config.js     # Supabase Project URL and publishable key
+├── supabase-setup.sql     # Shared gallery table, bucket, and RLS policies
 ├── user-face.js           # Optional camera and face capture
 ├── ui-sounds.js           # Shared interface sounds
 ├── css/                   # Page and dialog styles
