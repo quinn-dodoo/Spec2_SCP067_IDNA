@@ -7,7 +7,7 @@ try{
 const p=await browser.newPage({viewport:{width:1920,height:1080}}),errors=[],failed=[];
 p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400)failed.push(r.url())});
 await p.addInitScript(()=>{window.blips=[];window.uiFiles=[];window.yellowStrokes=0;const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(this._name==='blip')blips.push(this);if(this._name==='ui')uiFiles.push(this.src);return play.call(this)};const stroke=CanvasRenderingContext2D.prototype.stroke;CanvasRenderingContext2D.prototype.stroke=function(){if(this.strokeStyle==='#ffce00')yellowStrokes++;return stroke.call(this)};});
-await p.goto(process.env.A2_URL || 'http://127.0.0.1:8768/Spec2_SCP067_IDNA/shops/serotonin/index.html');
+await p.goto(process.env.A2_URL || 'http://localhost:8000/shops/serotonin/index.html');
 await p.locator('#reception').click({position:{x:50,y:200}});await p.click('#watch-live');await p.waitForFunction(()=>Serotonin.getState().ready);await p.click('#shop-tab');await p.waitForSelector('#product-grid [data-add]');
 const state=()=>p.evaluate(()=>Serotonin.getState());
 assert.equal((await state()).screenLag.strength,0);assert.ok(!(await state()).audio.some(a=>a.name==='noise'));
@@ -20,7 +20,7 @@ for(let n=1;n<=15;n++){
  if(n===1)await p.screenshot({path:'/tmp/serotonin-shop-first-add.png'});
 }
 assert.ok(levels.every((v,i)=>!i||v>levels[i-1]));let s=await state();assert.ok(s.audio.find(a=>a.name==='noise').level>s.audio.find(a=>a.name==='host').level);
-let size=await p.locator('#close-experience').evaluate(e=>{const s=getComputedStyle(e);return [s.width,s.height,s.fontFamily]});assert.equal(size[0],'52px');assert.equal(size[1],'52px');assert.match(size[2],/Commonsans/);
+assert.equal(await p.locator('#close-experience').count(),0);await p.click('[data-panel=info]');assert.match(await p.locator('[aria-label="Close information"]').evaluate(e=>getComputedStyle(e).fontFamily),/Commonsans/);await p.keyboard.press('Escape');
 await p.click('#cart-toggle');await p.click('#checkout');await p.click('#confirm-checkout');await p.waitForFunction(()=>Serotonin.getState().endingStage==='final');await p.click('#view-receipt');await p.waitForFunction(()=>Serotonin.getState().endingStage==='receipt');await p.click('#receipt-pause');await p.waitForTimeout(2000);
 s=await state();assert.ok(!s.audio.some(a=>['noise','host','beep'].includes(a.name)));assert.ok(s.audio.some(a=>a.name==='ambience'));assert.equal(await p.evaluate(()=>blips.length),0);
 let before=s.receiptArtwork;assert.equal(before.units,15);assert.ok(before.pointers.every(p=>p.visible));assert.ok(await p.evaluate(()=>yellowStrokes>0));await p.screenshot({path:'/tmp/serotonin-receipt-lines.png'});
@@ -33,7 +33,7 @@ await p.locator('#receipt-stage').focus();await p.keyboard.press('Enter');assert
 await p.locator('[data-panel=settings]').click();await p.click('#settings-sound');await p.keyboard.press('Escape');await p.waitForTimeout(800);await p.locator('#receipt-stage').focus();await p.keyboard.press('Enter');assert.equal(await p.evaluate(()=>blips.length),2);await p.waitForTimeout(1900);assert.equal((await state()).receiptArtwork.dissolved.length,0);
 const download=p.waitForEvent('download');await p.click('#receipt-save');assert.ok((await download).suggestedFilename().endsWith('.png'));
 await p.locator('[data-panel=settings]').click();await p.click('#settings-motion');await p.keyboard.press('Escape');await p.locator('#receipt-stage').focus();await p.keyboard.press('Enter');await p.waitForTimeout(400);assert.equal((await state()).receiptArtwork.dissolved.length,0);assert.equal((await state()).receiptArtwork.units,15);
-assert.ok((await p.evaluate(()=>uiFiles)).some(u=>u.includes('/wishify/sounds/ui/ui-panel-open.wav')));assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
-console.log(JSON.stringify({result:'PASS',noiseLevels:levels,uiSounds:await p.evaluate(()=>[...new Set(uiFiles)]),receiptUnits:15,checks:'progressive glitch/noise, host ducking, matched X, pointers, pixel dissolve/respawn, keyboard, mute, reduced motion, PNG export, assets and console'}));
+assert.ok((await p.evaluate(()=>uiFiles)).some(u=>u.includes('/serotonin/sounds/ui/ui-panel-open.wav')));assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
+console.log(JSON.stringify({result:'PASS',noiseLevels:levels,uiSounds:await p.evaluate(()=>[...new Set(uiFiles)]),receiptUnits:15,checks:'progressive glitch/noise, host ducking, panel close style, pointers, pixel dissolve/respawn, keyboard, mute, reduced motion, PNG export, assets and console'}));
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

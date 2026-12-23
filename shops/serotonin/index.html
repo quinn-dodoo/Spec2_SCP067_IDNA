@@ -1,68 +1,450 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Serotonin Club — Mega Live Sale</title><meta name="description" content="Serotonin: an interactive shopping-inspired artwork about consumption and identity."><link rel="icon" href="data:,"><script src="asset-loader.js"></script><link rel="stylesheet" href="style.css?v=20261223-noclose"><link rel="stylesheet" href="grid.css?v=20261223-noclose"><link rel="stylesheet" href="../../shared/ui.css?v=20261222"></head>
-<body class="booting">
-<div id="asset-loading" role="status" aria-label="Loading IDNA"><img src="../../edited-media/assets/Logo%20group.svg?v=20261219" alt="IDNA"><div class="load-track"><span></span></div><p id="load-status">Loading…</p><button id="load-retry" hidden>Retry</button></div>
-<div id="viewport" inert><main id="composition" aria-label="The Serotonin Club interactive artwork">
-<header class="header"><button id="home-logo" class="logo-button" aria-label="Go to group landing page"><img src="../../edited-media/assets/Logo%20group.svg?v=20261219" alt="IDNA group"></button><nav aria-label="Shop views"><button id="live-tab" class="nav-tab active" aria-pressed="true">Livestream</button><button id="shop-tab" class="nav-tab" aria-pressed="false">Shop</button></nav> <section id="satisfaction" aria-label="Fictional shopping excitement"><svg class="pixel-heart" viewBox="0 0 13 12" aria-hidden="true" shape-rendering="crispEdges"><path fill="#1d23ff" d="M2 0h3v1h3V0h3v1h1v1h1v4h-1v2h-2v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H1V6H0V2h1V1h1z"/><path fill="#ff00ba" d="M2 2h3v1h3V2h3v4h-1v1H9v1H8v1H7v1H6V9H5V8H4V7H3V6H2z"/><path fill="#ffffff" d="M2 2h3v1H3v2H2z"/></svg><div class="serotonin-track" id="serotonin-level" role="meter" aria-label="Serotonin level, fictional shopping excitement" aria-valuemin="0" aria-valuemax="100" aria-valuenow="18"><div class="meter-well"><div class="meter-empty" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div id="serotonin-fill" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div></div></section><div class="header-right"><button id="cart-toggle" aria-label="Open cart" aria-haspopup="dialog"><img src="../../edited-media/assets/Shopping%20cart.svg?v=20261219" alt=""><span id="cart-badge">0</span></button><button class="asset-icon" data-panel="info" aria-label="About and how to play" aria-haspopup="dialog"><img src="../../edited-media/assets/Info.svg?v=20261219" alt=""></button><button class="asset-icon" data-panel="settings" aria-label="Settings" aria-haspopup="dialog"><img src="../../edited-media/assets/Setting.svg?v=20261219" alt=""></button></div><aside id="cart-prompt" hidden aria-label="Checkout reminder"><p id="cart-prompt-message" role="status">Quick! grab the items and check out before the deals are over!</p><button id="dismiss-cart-prompt" class="purple-button">Dismiss</button></aside></header>
-<!-- Shelves and banners enter before the host speaks. -->
-<section id="reception" aria-label="Reception">
- <img class="wallpaper" src="assets/redesign/Bg_shop.webp" alt="">
- <img class="shelves" src="../../edited-media/assets/Shelf.svg" alt="">
- <img class="sold-sticker sold-one" src="../../edited-media/assets/Sold%20out.svg" alt="Sold out">
- <img class="sold-sticker sold-two" src="../../edited-media/assets/Sold%20out.svg" alt="Sold out">
- <img class="sold-sticker sold-three" src="../../edited-media/assets/Sold%20out.svg" alt="Sold out">
- <span class="sale-sticker sale-one">SALE 20%</span><span class="sale-sticker sale-two">SALE 70%</span><span class="sale-sticker sale-three">SALE 50%</span>
- <div id="reception-character" class="reception-character" aria-hidden="true"><div class="reception-body"><img class="pose-smile" src="assets/redesign/Reception_Smile.webp" alt=""><img class="pose-talk" src="assets/redesign/Reception_Talk.webp" alt=""></div></div>
- <img class="counter" src="../../edited-media/assets/Table.svg" alt="The Serotonin Club branded counter">
- <img class="counter-crt" src="assets/redesign/Laptop.webp" alt="Pink CRT on the reception counter">
- <div id="dialogue" class="dialogue" hidden><p id="dialogue-text"></p><p class="sr-only">We’re closing the shop for our Mega Live Sale! We’ve got loads of deals on our livestream. Want to check it out?</p><button id="skip-dialogue" class="skip-button">Show full message</button><div id="reception-actions" class="reception-actions" hidden><button class="street-exit lime-button">Back to the street</button><button id="watch-live" class="purple-button">Watch livestream</button></div></div>
-</section>
-<!-- Live and Shop share the cart, reward meter and broadcast canvas. -->
-<section id="experience" hidden aria-label="Live shopping">
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>The Serotonin Club — Mega Live Sale</title>
+    <meta
+      name="description"
+      content="Serotonin: an interactive shopping-inspired artwork about consumption and identity."
+    />
+    <link rel="icon" href="data:," />
+    <script src="assets/loader.js?v=20261223-cleanup"></script>
+    <link rel="stylesheet" href="styles.css?v=20261223-cleanup" />
+    <link rel="stylesheet" href="layout.css?v=20261223-cleanup" />
+    <link rel="stylesheet" href="../../shared/ui.css?v=20261222" />
+  </head>
+  <body class="booting">
+    <div id="asset-loading" role="status" aria-label="Loading IDNA">
+      <img src="../../edited-media/assets/Logo%20group.svg?v=20261219" alt="IDNA" />
+      <div class="load-track"><span></span></div>
+      <p id="load-status">Loading…</p>
+      <button id="load-retry" hidden>Retry</button>
+    </div>
+    <div id="viewport" inert>
+      <main id="composition" aria-label="The Serotonin Club interactive artwork">
+        <header class="header">
+          <button id="home-logo" class="logo-button" aria-label="Go to group landing page">
+            <img src="../../edited-media/assets/Logo%20group.svg?v=20261219" alt="IDNA group" />
+          </button>
+          <nav aria-label="Shop views">
+            <button id="live-tab" class="nav-tab active" aria-pressed="true">Livestream</button
+            ><button id="shop-tab" class="nav-tab" aria-pressed="false">Shop</button>
+          </nav>
+          <section id="satisfaction" aria-label="Fictional shopping excitement">
+            <svg
+              class="pixel-heart"
+              viewBox="0 0 13 12"
+              aria-hidden="true"
+              shape-rendering="crispEdges"
+            >
+              <path
+                fill="#1d23ff"
+                d="M2 0h3v1h3V0h3v1h1v1h1v4h-1v2h-2v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H1V6H0V2h1V1h1z"
+              />
+              <path fill="#ff00ba" d="M2 2h3v1h3V2h3v4h-1v1H9v1H8v1H7v1H6V9H5V8H4V7H3V6H2z" />
+              <path fill="#ffffff" d="M2 2h3v1H3v2H2z" />
+            </svg>
+            <div
+              class="serotonin-track"
+              id="serotonin-level"
+              role="meter"
+              aria-label="Serotonin level, fictional shopping excitement"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="18"
+            >
+              <div class="meter-well">
+                <div class="meter-empty" aria-hidden="true">
+                  <i></i><i></i><i></i><i></i><i></i>
+                </div>
+                <div id="serotonin-fill" aria-hidden="true">
+                  <i></i><i></i><i></i><i></i><i></i>
+                </div>
+              </div>
+            </div>
+          </section>
+          <div class="header-right">
+            <button id="cart-toggle" aria-label="Open cart" aria-haspopup="dialog">
+              <img src="../../edited-media/assets/Shopping%20cart.svg?v=20261219" alt="" /><span
+                id="cart-badge"
+                >0</span
+              ></button
+            ><button
+              class="asset-icon"
+              data-panel="info"
+              aria-label="About and how to play"
+              aria-haspopup="dialog"
+            >
+              <img src="../../edited-media/assets/Info.svg?v=20261219" alt="" /></button
+            ><button
+              class="asset-icon"
+              data-panel="settings"
+              aria-label="Settings"
+              aria-haspopup="dialog"
+            >
+              <img src="../../edited-media/assets/Setting.svg?v=20261219" alt="" />
+            </button>
+          </div>
+          <aside id="cart-prompt" hidden aria-label="Checkout reminder">
+            <p id="cart-prompt-message" role="status">
+              Quick! grab the items and check out before the deals are over!
+            </p>
+            <button id="dismiss-cart-prompt" class="purple-button">Dismiss</button>
+          </aside>
+        </header>
+        <!-- Shelves and banners enter before the host speaks. -->
+        <section id="reception" aria-label="Reception">
+          <img class="wallpaper" src="assets/redesign/Bg_shop.webp" alt="" />
+          <img class="shelves" src="../../edited-media/assets/Shelf.svg" alt="" />
+          <img
+            class="sold-sticker sold-one"
+            src="../../edited-media/assets/Sold%20out.svg"
+            alt="Sold out"
+          />
+          <img
+            class="sold-sticker sold-two"
+            src="../../edited-media/assets/Sold%20out.svg"
+            alt="Sold out"
+          />
+          <img
+            class="sold-sticker sold-three"
+            src="../../edited-media/assets/Sold%20out.svg"
+            alt="Sold out"
+          />
+          <span class="sale-sticker sale-one">SALE 20%</span
+          ><span class="sale-sticker sale-two">SALE 70%</span
+          ><span class="sale-sticker sale-three">SALE 50%</span>
+          <div id="reception-character" class="reception-character" aria-hidden="true">
+            <div class="reception-body">
+              <img class="pose-smile" src="assets/redesign/Reception_Smile.webp" alt="" /><img
+                class="pose-talk"
+                src="assets/redesign/Reception_Talk.webp"
+                alt=""
+              />
+            </div>
+          </div>
+          <img
+            class="counter"
+            src="../../edited-media/assets/Table.svg"
+            alt="The Serotonin Club branded counter"
+          />
+          <img
+            class="counter-crt"
+            src="assets/redesign/Laptop.webp"
+            alt="Pink CRT on the reception counter"
+          />
+          <div id="dialogue" class="dialogue" hidden>
+            <p id="dialogue-text"></p>
+            <p class="sr-only">
+              We’re closing the shop for our Mega Live Sale! We’ve got loads of deals on our
+              livestream. Want to check it out?
+            </p>
+            <button id="skip-dialogue" class="skip-button">Show full message</button>
+            <div id="reception-actions" class="reception-actions" hidden>
+              <button class="street-exit lime-button">Back to the street</button
+              ><button id="watch-live" class="purple-button">Watch livestream</button>
+            </div>
+          </div>
+        </section>
+        <!-- Live and Shop share the cart, reward meter and broadcast canvas. -->
+        <section id="experience" hidden aria-label="Live shopping">
+          <div id="live-screen">
+            <div id="live-stage-slot" class="live-stage-slot"></div>
+            <aside class="chat-panel" aria-label="Fictional live chat">
+              <div class="chat-heading">
+                <h1>Live Chat</h1>
+                <span>✦</span>
+              </div>
+              <p class="fiction-label">Fictional viewers · your messages stay here</p>
+              <ol id="chat-feed" aria-label="Chat messages"></ol>
+            </aside>
+            <section id="live-deals" class="live-deals" aria-label="Current deals"></section>
+            <div class="chat-composer">
+              <form id="chat-form">
+                <label class="sr-only" for="chat-input">Type a chat message</label
+                ><input
+                  id="chat-input"
+                  maxlength="180"
+                  placeholder="Type to chat... buy buy buy"
+                  autocomplete="off"
+                /><button id="send-chat" type="submit" aria-label="Send message">➤</button>
+              </form>
+              <div class="audience">
+                <span id="viewer-count">2,400</span
+                ><svg viewBox="0 0 50 28" aria-label="Fictional viewers">
+                  <path
+                    d="M2 14Q25-10 48 14Q25 38 2 14Z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"
+                  />
+                  <circle cx="25" cy="14" r="7" fill="currentColor" />
+                </svg>
+              </div>
+            </div>
+            <div
+              class="sale-ticker"
+              aria-label="CHI MOT DEM DUY NHAT. CHOT DON. DEAL SOC DEAL SOC. MUA 1 TANG 1. GIA SAP SAN. NHANH TAY KEO HET. SAN SALE LIEN TAY. CHOT NGAY KEO LO. SO LUONG CO HAN. FREESHIP HOM NAY."
+            >
+              <div class="sale-ticker-track" aria-hidden="true">
+                <span
+                  >CHI MOT DEM DUY NHAT * CHOT DON * DEAL SOC DEAL SOC * MUA 1 TANG 1 * GIA SAP SAN
+                  * NHANH TAY KEO HET * SAN SALE LIEN TAY * CHOT NGAY KEO LO * SO LUONG CO HAN *
+                  FREESHIP HOM NAY * </span
+                ><span
+                  >CHI MOT DEM DUY NHAT * CHOT DON * DEAL SOC DEAL SOC * MUA 1 TANG 1 * GIA SAP SAN
+                  * NHANH TAY KEO HET * SAN SALE LIEN TAY * CHOT NGAY KEO LO * SO LUONG CO HAN *
+                  FREESHIP HOM NAY *
+                </span>
+              </div>
+            </div>
+          </div>
+          <div id="shop-screen" hidden>
+            <div id="shop-glitter" aria-hidden="true"></div>
+            <div class="glitter-gutter"></div>
+            <div class="shop-center">
+              <aside class="shop-sidebar">
+                <div class="live-preview">
+                  <div id="shop-stage-slot"></div>
+                  <span class="live-pill">Live</span
+                  ><button id="back-full-live">Back to full live <span>↗</span></button>
+                </div>
+                <h2 class="deals-heading">DEALS !!!</h2>
+                <div class="voucher">
+                  <span>FREE<br />SHIP</span>
+                  <div>
+                    <h3>Free shipping</h3>
+                    <p>For orders over 500,000 VND</p>
+                    <small>Demo voucher · no delivery</small>
+                  </div>
+                  <button
+                    class="round-plus"
+                    aria-pressed="false"
+                    data-voucher="shipping"
+                    aria-label="Apply free shipping voucher"
+                  >
+                    <span aria-hidden="true"></span>
+                  </button>
+                </div>
+                <div class="voucher">
+                  <span>CLUB<br />DEAL</span>
+                  <div>
+                    <h3>A little extra</h3>
+                    <p>Spend 500,000 VND to unlock</p>
+                    <small>Fictional live-sale offer</small>
+                  </div>
+                  <button
+                    class="round-plus"
+                    aria-pressed="false"
+                    data-voucher="club"
+                    aria-label="Claim club voucher"
+                  >
+                    <span aria-hidden="true"></span>
+                  </button>
+                </div>
+                <div class="voucher">
+                  <span>−50%</span>
+                  <div>
+                    <h3>Discount 50%</h3>
+                    <p>For orders over 500,000 VND</p>
+                    <small>Demo discount at checkout</small>
+                  </div>
+                  <button
+                    class="round-plus"
+                    aria-pressed="false"
+                    data-voucher="half"
+                    aria-label="Apply 50 percent voucher"
+                  >
+                    <span aria-hidden="true"></span>
+                  </button>
+                </div>
+                <p id="voucher-status" role="status"></p>
+              </aside>
+              <section class="catalog">
+                <div class="catalog-heading">
+                  <h1>MEGA SALE</h1>
+                  <div class="product-search-field">
+                    <label class="sr-only" for="product-search">Search for products</label
+                    ><input
+                      id="product-search"
+                      type="search"
+                      placeholder="Type to search for products"
+                    /><button id="search-toggle" class="asset-icon" aria-label="Search products">
+                      <img src="../../edited-media/assets/Search.svg?v=20261219" alt="" />
+                    </button>
+                  </div>
+                </div>
+                <div id="product-grid" class="product-grid"></div>
+                <p id="no-results" hidden>No matches. Try “Fishy”, “shoes” or “clip”.</p>
+              </section>
+            </div>
+            <div class="glitter-gutter"></div>
+          </div>
+        </section>
+        <div id="broadcast" class="broadcast">
+          <div id="p5-stage" aria-label="Animated live host and featured product"></div>
+          <p id="host-caption"></p>
+          <span class="signal-meter" id="signal-meter">LIVE</span>
+        </div>
+        <!-- Typed CTA holds until See receipt or Back to the street is chosen. -->
+        <section id="ending" hidden aria-label="Your purchased items and final reflection">
+          <p id="receipt-loading" class="receipt-loading" role="status">Signal Lost…</p>
+          <div id="receipt-error" hidden>
+            <p>The artwork could not load.</p>
+            <button id="receipt-error-reflect">Continue to reflection</button>
+          </div>
+          <div id="signal-intro" hidden inert>
+            <div class="reflection-device">
+              <img
+                class="reflection-laptop"
+                src="../../edited-media/assets/Laptop.svg"
+                alt="Pink Serotonin laptop"
+              /><span class="signal-pill">Signal Lost</span>
+              <div class="reflection-copy">
+                <h1
+                  id="ending-question"
+                  tabindex="-1"
+                  aria-label="Do you really want these things, or the version of yourself they promised?"
+                >
+                  <span id="reflection-first" aria-hidden="true"></span
+                  ><span id="reflection-second" aria-hidden="true"></span>
+                </h1>
+                <p id="ending-support" aria-hidden="true"></p>
+                <div id="final-actions" hidden>
+                  <button id="view-receipt" class="purple-button">See receipt</button
+                  ><button class="street-exit lime-button">← Back to the street</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="receipt-page" hidden inert>
+            <div
+              id="receipt-stage"
+              tabindex="-1"
+              role="group"
+              aria-label="Click an item or press Enter to dissolve it. Your receipt: the original tongue photo connected to products from your confirmed fictional purchases"
+              aria-describedby="receipt-list"
+            ></div>
+            <ol id="receipt-list" class="sr-only" aria-label="Complete purchase history"></ol>
+            <div class="receipt-controls">
+              <button id="receipt-pause" aria-pressed="false">Pause artwork</button
+              ><button id="receipt-save">Save receipt ↓</button
+              ><button id="receipt-reflect">Take a moment</button
+              ><button class="street-exit" id="receipt-exit">← Back to the street</button>
+            </div>
+          </div>
+        </section>
+        <section id="departure" hidden></section>
 
+        <div id="screen-lag-overlay" hidden aria-hidden="true"></div>
+        <div id="add-banner" hidden aria-hidden="true">
+          <div id="add-stars"></div>
+          <strong id="add-word">CHOT DON!</strong>
+        </div>
+        <div id="failure-overlay" hidden aria-label="Signal failing">
+          <span>CONNECTION LOST</span>
+        </div>
+        <div id="cart-backdrop" hidden></div>
+        <section
+          id="cart-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cart-title"
+          hidden
+        >
+          <div class="drawer-heading">
+            <h2 id="cart-title">Your cart</h2>
+            <button id="close-cart" class="idna-close" aria-label="Close cart">x</button>
+          </div>
+          <p class="demo-label">Demo only · no payment or personal details</p>
+          <div id="cart-content"></div>
+          <div id="cart-totals"></div>
+          <div id="checkout-actions"></div>
+        </section>
+        <div class="utility-controls">
+          <button id="sound-toggle" aria-pressed="true">Sound on</button
+          ><button id="motion-toggle" aria-pressed="false">Reduce motion</button>
+        </div>
+        <div id="toast" class="toast" role="status" hidden></div>
+        <span id="a11y-status" class="sr-only" role="status" aria-live="polite"></span>
+      </main>
+    </div>
 
+    <!-- AI assisted in placing readable dialogs outside the scaled artwork. -->
+    <dialog id="info-panel" class="club-panel" aria-labelledby="info-title">
+      <header class="panel-titlebar" tabindex="0" aria-label="Move information panel">
+        <h2 id="info-title">✦ SEROTONIN ✦</h2>
+        <button class="panel-close idna-close" aria-label="Close information">x</button>
+      </header>
+      <div class="panel-content" tabindex="0">
+        <div class="info-columns">
+          <section class="info-concept">
+            <h3>THE CONCEPT</h3>
+            <p class="info-question">Can one more purchase make you <em>happy?</em></p>
+            <p>
+              <strong>SEROTONIN</strong> is a generative shopping experience about the promise of a
+              new purchase: happiness, belonging, a different version of yourself.
+            </p>
+            <p>
+              A livestream sale keeps offering one more thing. Each addition brings a brief rush,
+              then the feeling fades. How much will you buy before it feels like enough?
+            </p>
+            <p>Inspired by Chuck Palahniuk’s line, “The things you own end up owning you.”</p>
+          </section>
+          <section class="info-play">
+            <h3>HOW TO PLAY</h3>
+            <ol>
+              <li>
+                Choose <strong>Watch livestream</strong>. Open <strong>Shop</strong> to browse the
+                products.
+              </li>
+              <li>
+                Press <strong>+</strong> or <strong>Buy now</strong> to add items. Buy as many
+                things as you want… see what happens.
+              </li>
+              <li>
+                Open your <strong>cart</strong>, choose <strong>Checkout</strong>, then
+                <strong>Confirm order</strong>. You can keep shopping after an order.
+              </li>
+              <li>
+                When the stream ends, read the message and choose <strong>See receipt</strong>.
+                Click a purchased item to hear a blip and watch it dissolve. Pause the artwork to
+                look closer, or <strong>Save receipt</strong> to keep the full receipt.
+              </li>
+            </ol>
+            <p class="info-nav">
+              Use the <strong>menu</strong> to change sound, clear your cart or start a new session.
+              Select the <strong>IDNA logo</strong> to return to the street.
+            </p>
+          </section>
+        </div>
+      </div>
+      <footer>
+        <span>SEROTONIN by Nguyen Hoang Quynh Anh</span
+        ><span>All purchases are fictional. No payment is needed.</span>
+      </footer>
+    </dialog>
+    <dialog
+      id="settings-panel"
+      class="club-panel settings-panel idna-menu"
+      aria-labelledby="settings-title"
+    >
+      <header class="panel-titlebar" tabindex="0" aria-label="Move menu">
+        <h2 id="settings-title">Menu</h2>
+        <button class="panel-close idna-close" aria-label="Close menu">x</button>
+      </header>
+      <div class="panel-content menu-actions">
+        <button id="menu-street" class="idna-pill">Back to the street</button
+        ><button id="settings-sound" class="idna-pill" aria-pressed="true">Sound on</button
+        ><button id="settings-motion" class="idna-pill" aria-pressed="false">Reduce motion</button
+        ><button id="menu-reset" class="idna-pill idna-pill-pink">Reset cart</button
+        ><button id="menu-new" class="idna-pill">New player</button>
+      </div>
+    </dialog>
 
- <div id="live-screen"><div id="live-stage-slot" class="live-stage-slot"></div><aside class="chat-panel" aria-label="Fictional live chat"><div class="chat-heading"><h1>Live Chat</h1><span>✦</span></div><p class="fiction-label">Fictional viewers · your messages stay here</p><ol id="chat-feed" aria-label="Chat messages"></ol></aside><section id="live-deals" class="live-deals" aria-label="Current deals"></section><div class="chat-composer"><form id="chat-form"><label class="sr-only" for="chat-input">Type a chat message</label><input id="chat-input" maxlength="180" placeholder="Type to chat... buy buy buy" autocomplete="off"><button id="send-chat" type="submit" aria-label="Send message">➤</button></form><div class="audience"><span id="viewer-count">2,400</span><svg viewBox="0 0 50 28" aria-label="Fictional viewers"><path d="M2 14Q25-10 48 14Q25 38 2 14Z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="25" cy="14" r="7" fill="currentColor"/></svg></div></div><div class="sale-ticker" aria-label="CHI MOT DEM DUY NHAT. CHOT DON. DEAL SOC DEAL SOC. MUA 1 TANG 1. GIA SAP SAN. NHANH TAY KEO HET. SAN SALE LIEN TAY. CHOT NGAY KEO LO. SO LUONG CO HAN. FREESHIP HOM NAY."><div class="sale-ticker-track" aria-hidden="true"><span>CHI MOT DEM DUY NHAT * CHOT DON * DEAL SOC DEAL SOC * MUA 1 TANG 1 * GIA SAP SAN * NHANH TAY KEO HET * SAN SALE LIEN TAY * CHOT NGAY KEO LO * SO LUONG CO HAN * FREESHIP HOM NAY * </span><span>CHI MOT DEM DUY NHAT * CHOT DON * DEAL SOC DEAL SOC * MUA 1 TANG 1 * GIA SAP SAN * NHANH TAY KEO HET * SAN SALE LIEN TAY * CHOT NGAY KEO LO * SO LUONG CO HAN * FREESHIP HOM NAY * </span></div></div></div>
- <div id="shop-screen" hidden><div id="shop-glitter" aria-hidden="true"></div><div class="glitter-gutter"></div><div class="shop-center"><aside class="shop-sidebar"><div class="live-preview"><div id="shop-stage-slot"></div><span class="live-pill">Live</span><button id="back-full-live">Back to full live <span>↗</span></button></div><h2 class="deals-heading">DEALS !!!</h2><div class="voucher"><span>FREE<br>SHIP</span><div><h3>Free shipping</h3><p>For orders over 500,000 VND</p><small>Demo voucher · no delivery</small></div><button class="round-plus" aria-pressed="false" data-voucher="shipping" aria-label="Apply free shipping voucher"><span aria-hidden="true"></span></button></div><div class="voucher"><span>CLUB<br>DEAL</span><div><h3>A little extra</h3><p>Spend 500,000 VND to unlock</p><small>Fictional live-sale offer</small></div><button class="round-plus" aria-pressed="false" data-voucher="club" aria-label="Claim club voucher"><span aria-hidden="true"></span></button></div><div class="voucher"><span>−50%</span><div><h3>Discount 50%</h3><p>For orders over 500,000 VND</p><small>Demo discount at checkout</small></div><button class="round-plus" aria-pressed="false" data-voucher="half" aria-label="Apply 50 percent voucher"><span aria-hidden="true"></span></button></div><p id="voucher-status" role="status"></p></aside><section class="catalog"><div class="catalog-heading"><h1>MEGA SALE</h1><div class="product-search-field"><label class="sr-only" for="product-search">Search for products</label><input id="product-search" type="search" placeholder="Type to search for products"><button id="search-toggle" class="asset-icon" aria-label="Search products"><img src="../../edited-media/assets/Search.svg?v=20261219" alt=""></button></div></div><div id="product-grid" class="product-grid"></div><p id="no-results" hidden>No matches. Try “Fishy”, “shoes” or “clip”.</p></section></div><div class="glitter-gutter"></div></div>
-</section>
-<div id="broadcast" class="broadcast"><div id="p5-stage" aria-label="Animated live host and featured product"></div><p id="host-caption"></p><span class="signal-meter" id="signal-meter">LIVE</span></div>
-<!-- Typed CTA holds until See receipt or Back to the street is chosen. -->
-<section id="ending" hidden aria-label="Your purchased items and final reflection">
- <p id="receipt-loading" class="receipt-loading" role="status">Signal Lost…</p>
- <div id="receipt-error" hidden><p>The artwork could not load.</p><button id="receipt-error-reflect">Continue to reflection</button></div>
- <div id="signal-intro" hidden inert><div class="reflection-device"><img class="reflection-laptop" src="../../edited-media/assets/Laptop.svg" alt="Pink Serotonin laptop"><span class="signal-pill">Signal Lost</span><div class="reflection-copy"><h1 id="ending-question" tabindex="-1" aria-label="Do you really want these things, or the version of yourself they promised?"><span id="reflection-first" aria-hidden="true"></span><span id="reflection-second" aria-hidden="true"></span></h1><p id="ending-support" aria-hidden="true"></p><div id="final-actions" hidden><button id="view-receipt" class="purple-button">See receipt</button><button class="street-exit lime-button">← Back to the street</button></div></div></div></div>
- <div id="receipt-page" hidden inert><div id="receipt-stage" tabindex="-1" role="group" aria-label="Click an item or press Enter to dissolve it. Your receipt: the original tongue photo connected to products from your confirmed fictional purchases" aria-describedby="receipt-list"></div><ol id="receipt-list" class="sr-only" aria-label="Complete purchase history"></ol><div class="receipt-controls"><button id="receipt-pause" aria-pressed="false">Pause artwork</button><button id="receipt-save">Save receipt ↓</button><button id="receipt-reflect">Take a moment</button><button class="street-exit" id="receipt-exit">← Back to the street</button></div></div>
-</section>
-<section id="departure" hidden></section>
-
-<div id="screen-lag-overlay" hidden aria-hidden="true"></div>
-<div id="add-banner" hidden aria-hidden="true"><div id="add-stars"></div><strong id="add-word">CHOT DON!</strong></div>
-<div id="failure-overlay" hidden aria-label="Signal failing"><span>CONNECTION LOST</span></div>
-<div id="cart-backdrop" hidden></div><section id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" hidden><div class="drawer-heading"><h2 id="cart-title">Your cart</h2><button id="close-cart" class="idna-close" aria-label="Close cart">x</button></div><p class="demo-label">Demo only · no payment or personal details</p><div id="cart-content"></div><div id="cart-totals"></div><div id="checkout-actions"></div></section>
-<div class="utility-controls"><button id="sound-toggle" aria-pressed="true">Sound on</button><button id="motion-toggle" aria-pressed="false">Reduce motion</button></div><div id="toast" class="toast" role="status" hidden></div><span id="a11y-status" class="sr-only" role="status" aria-live="polite"></span>
-</main></div>
-
-<!-- Dialogs sit outside the scaled artwork so their text remains readable. -->
-<dialog id="info-panel" class="club-panel" aria-labelledby="info-title">
- <header class="panel-titlebar" tabindex="0" aria-label="Move information panel"><h2 id="info-title">✦ SEROTONIN ✦</h2><button class="panel-close idna-close" aria-label="Close information">x</button></header>
- <div class="panel-content" tabindex="0"><div class="info-columns">
- <section class="info-concept"><h3>THE CONCEPT</h3><p class="info-question">Can one more purchase make you <em>happy?</em></p>
- <p><strong>SEROTONIN</strong> is a generative shopping experience about the promise of a new purchase: happiness, belonging, a different version of yourself.</p>
- <p>A livestream sale keeps offering one more thing. Each addition brings a brief rush, then the feeling fades. How much will you buy before it feels like enough?</p>
- <p>Inspired by Chuck Palahniuk’s line, “The things you own end up owning you.”</p></section>
- <section class="info-play"><h3>HOW TO PLAY</h3><ol>
- <li>Choose <strong>Watch livestream</strong>. Open <strong>Shop</strong> to browse the products.</li>
- <li>Press <strong>+</strong> or <strong>Buy now</strong> to add items. Buy as many things as you want… see what happens.</li>
- <li>Open your <strong>cart</strong>, choose <strong>Checkout</strong>, then <strong>Confirm order</strong>. You can keep shopping after an order.</li>
- <li>When the stream ends, read the message and choose <strong>See receipt</strong>. Click a purchased item to hear a blip and watch it dissolve. Pause the artwork to look closer, or <strong>Save receipt</strong> to keep the full receipt.</li>
- </ol><p class="info-nav">Use the <strong>menu</strong> to change sound, clear your cart or start a new session. Select the <strong>IDNA logo</strong> to return to the street.</p></section>
- </div></div><footer><span>SEROTONIN by Nguyen Hoang Quynh Anh</span><span>All purchases are fictional. No payment is needed.</span></footer>
-</dialog>
-<dialog id="settings-panel" class="club-panel settings-panel idna-menu" aria-labelledby="settings-title">
- <header class="panel-titlebar" tabindex="0" aria-label="Move menu"><h2 id="settings-title">Menu</h2><button class="panel-close idna-close" aria-label="Close menu">x</button></header>
- <div class="panel-content menu-actions"><button id="menu-street" class="idna-pill">Back to the street</button><button id="settings-sound" class="idna-pill" aria-pressed="true">Sound on</button><button id="settings-motion" class="idna-pill" aria-pressed="false">Reduce motion</button><button id="menu-reset" class="idna-pill idna-pill-pink">Reset cart</button><button id="menu-new" class="idna-pill">New player</button></div>
-</dialog>
-
-<!-- Load shared drawing tools before the receipt and shop controllers. -->
-<script src="vendor/p5.min.js"></script><script src="config.js?v=20261222-release"></script><script src="catalogue.js"></script><script src="print-treatment.js"></script><script src="taste-backgrounds.js"></script><script src="ending-palette.js"></script><script src="satisfaction.js"></script><script src="receipt.js?v=20261222-release"></script><script src="artwork.js"></script><script src="preload-manifest.js"></script><script src="app.js?v=20261223-noclose"></script><script src="panels.js?v=20261220-ui"></script>
-</body></html>
+    <!-- Load shared drawing tools before the receipt and shop controllers. -->
+    <script src="assets/vendor/p5.min.js"></script>
+    <script src="sketch.js?v=20261223-cleanup"></script>
+  </body>
+</html>
