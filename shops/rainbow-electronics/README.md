@@ -26,7 +26,7 @@ Use a 1920 × 1080 display, 100% zoom and F11 for the intended presentation. The
 
 ## Credits and licence
 
-Original project code is released under [GNU GPL version 3](LICENSE). Third-party libraries, fonts, the IDNA identity and media retain their own terms. Contact Đặng Trí Nhân through RMIT Teams using s4012968.
+Original project code is released under GNU GPL version 3, covered by the group's [LICENSE](../../LICENSE) at the top of the repository. Third-party libraries, fonts, the IDNA identity and media retain their own terms. Contact Đặng Trí Nhân through RMIT Teams using s4012968.
 
 - Đặng Trí Nhân directed the work and supplied the product photos, sound library and A1 source material. OpenAI Codex assisted with development, revisions, audio editing, documentation and testing. The receptionist voice and interface sounds are credited separately in [Sound sources](SOUND-SOURCES.md).
 - The IDNA team supplied the logo, control artwork and typography through its Illustrator file and shared style guide. The shared type files are Commonsans Regular and Britti Sans Trial Regular and Bold. Confirm redistribution rights before public release. See the [team font notes](https://github.com/quinn-dodoo/Spec2_SCP067_IDNA/blob/main/THIRD_PARTY_NOTICES.md).
