@@ -28,7 +28,7 @@ This is a static site using the team's shared fonts and artwork. The IDNA loadin
 | 10 | Reception, dialogue, music, voices, shopping, checkout, glitch and the ending |
 | 11 | The information panel and settings menu |
 
-[index.html](index.html) loads the page, [assets/loader.js](assets/loader.js) prepares media, and [assets/vendor/p5.min.js](assets/vendor/p5.min.js) draws the animated canvases. [styles.css](styles.css) styles the scenes and [layout.css](layout.css) sets the grid and panel placement. The `assets` folder also holds artwork, direct file preview bundles and library notices. `tools` rebuilds the preview bundles; `tests` contains optional browser checks used during development.
+[index.html](index.html) loads the page, [assets/loader.js](assets/loader.js) prepares media, and [assets/vendor/p5.min.js](assets/vendor/p5.min.js) draws the animated canvases. [styles.css](styles.css) styles the scenes and [layout.css](layout.css) sets the grid and panel placement. The `assets` folder also holds artwork, direct file preview bundles and library notices.
 
 The stage is 1920 × 1080 and scales to fit the window without stretching. Use the browser's fullscreen command for presentation. The grid has 12 columns, 24 px gutters and 72 px margins. Canvas animation targets 30 fps; actual delivery depends on the browser and device.
 
